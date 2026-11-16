@@ -1,0 +1,20 @@
+{
+  "phase": "training",
+  "order": [
+    "L",
+    "B",
+    "S",
+    "T"
+  ],
+  "model": "L",
+  "gpus": 8,
+  "selected": {
+    "L": 8,
+    "B": 8,
+    "S": 8,
+    "T": 8
+  },
+  "micro_batch_per_gpu": 4,
+  "effective_global_batch": 32,
+  "config": "/var/lib/sentinelx/bear-v2-coco/configs/L-g8-b4-full.yml"
+}

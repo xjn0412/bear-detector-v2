@@ -1,10 +1,12 @@
 # V2 COCO training and GPU scaling
 
+[Eight-GPU batch4/GPU test](V2_BATCH_CAPACITY.md): global batch32 fit and measured82.36images/s versus23.86 at global batch8 (3.45×). The user subsequently selected batch32 for official L→B→S→T training; subsequent accuracy is monitored each epoch.
+
 [Execution optimization results and acceptance gates](V2_TRAINING_OPTIMIZATION.md): selected runtime profile measured +8.49% throughput over80 timed windows; full-epoch speed and subsequent AP remain pending. L epoch1 EMA AP50:95=49.32%, AP50=66.13%.
 
-COCO training launched2026-11-16 in the requested **L → B → S → T** sequence. Each selected run uses8 RTX5090 GPUs, input640, micro-batch1/GPU and effective global batch8. Each model has an independent fresh detector initialized with its corresponding DINOv3 ConvNeXt backbone. Timing updates are discarded before formal training.
+COCO training launched2026-11-16 in the requested **L → B → S → T** sequence. The initial runs used8 RTX5090 GPUs, input640, micro-batch1/GPU and global batch8. Following the successful capacity test and user instruction, formal training now uses micro-batch4/GPU and global batch32. Each model has an independent fresh detector initialized with its corresponding DINOv3 ConvNeXt backbone. Timing updates are discarded before formal training.
 
-Detection supervision is **COCO train2017 only** (118,287 images); every formal epoch validates the selected EMA on all5,000 val2017 images. Maximum100 epochs/model; stop after20 consecutive epochs without AP50:95 improvement. V2 weights and AP are not yet available. DINOv3 representation pretraining uses external LVD data, as disclosed for v1.
+Detection supervision is **COCO train2017 only** (118,287 images); every formal epoch validates the selected EMA on all5,000 val2017 images. Maximum100 epochs/model; stop after20 consecutive epochs without AP50:95 improvement. L epoch1 EMA AP50:95=49.32%, AP50=66.13%; final v2 results and released weights remain pending. DINOv3 representation pretraining uses external LVD data, as disclosed for v1.
 
 ## Four versus eight GPUs
 

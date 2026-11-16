@@ -1,0 +1,13 @@
+{
+  "gpus": 8,
+  "micro_batch_per_gpu": {
+    "L": 4,
+    "B": 4,
+    "S": 4,
+    "T": 4
+  },
+  "effective_global_batch": 32,
+  "accumulation": 1,
+  "reason": "User instructed official batch4/GPU after successful eight-GPU trial",
+  "resume_epoch": 1
+}

@@ -102,13 +102,32 @@ def main():
         done = out / 'COMPLETE.json'
         if done.exists():
             continue
-        status('training', model=size, gpus=gpus, selected=selected)
+        # Formal-batch overrides are separate from historical 4/8-GPU timings.
+        training_config = work/'configs'/f'{size}-g{gpus}-full.yml'
+        accumulation = 8//gpus
+        formal_profile = work/'training-batch.json'
+        if formal_profile.exists():
+            batch_profile=json.loads(formal_profile.read_text())
+            gpus=int(batch_profile.get('gpus',gpus))
+            micro=int(batch_profile['micro_batch_per_gpu'][size])
+            if gpus not in [4,8] or micro < 1:
+                raise ValueError('Invalid formal GPU/micro-batch profile')
+            cfg=yaml.safe_load((work/'configs'/f'{size}-g{gpus}-full.yml').read_text())
+            cfg['train_dataloader']['total_batch_size']=gpus*micro
+            training_config=work/'configs'/f'{size}-g{gpus}-b{micro}-full.yml'
+            training_config.write_text(yaml.safe_dump(cfg,sort_keys=False))
+            accumulation=1
+        else:
+            micro=1
+        status('training', model=size, gpus=gpus, selected=selected,
+               micro_batch_per_gpu=micro, effective_global_batch=gpus*micro*accumulation,
+               config=str(training_config))
         resume = out / 'last.pth'
         command = [sys.executable, '-m', 'torch.distributed.run', '--standalone', f'--nproc_per_node={gpus}',
-                   str(root / 'tools/train_v2.py'), '--config', str(work/'configs'/f'{size}-g{gpus}-full.yml'),
+                   str(root / 'tools/train_v2.py'), '--config', str(training_config),
                    '--resume' if resume.exists() else '--checkpoint',
                    str(resume if resume.exists() else work / 'weights' / f'v2-{size.lower()}-initial.pt'),
-                   '--amp', 'auto', '--accumulate', str(8//gpus), '--patience', str(a.patience)]
+                   '--amp', 'auto', '--accumulate', str(accumulation), '--patience', str(a.patience)]
         run(command, work / 'logs' / f'train-{size}.log', gpus)
         if not (out / 'best.pt').exists():
             raise RuntimeError('Training exited without a validated best EMA checkpoint')

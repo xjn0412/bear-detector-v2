@@ -1,6 +1,6 @@
 # Bear Detector v2
 
-V2 is an experimental development branch of [Bear Detector](https://github.com/xjn0412/bear-detector). It retains upstream DEIMv2/DINOv3 attribution and license terms. V1 configurations remain available; v1 detector checkpoints are not compatible with the new v2 architecture. No trained v2 detector or v2 AP result is published yet.
+V2 is developed in the independent private `xjn0412/bear-detector-v2` repository. [Bear Detector v1](https://github.com/xjn0412/bear-detector) remains separate. It retains upstream DEIMv2/DINOv3 attribution and license terms. V1 configurations remain available; v1 detector checkpoints are not compatible with the new v2 architecture. The current private L training snapshot reaches53.95% EMA AP50:95 at epoch3; final results and release weights remain pending.
 
 ## Four scales from backbone to head
 
@@ -48,11 +48,11 @@ The TensorRT exporter protects all four projection scopes, the pooled context, d
 
 ## Initialize and train
 
-Install the dependencies using the existing [installation guide](../getting-started/INSTALL.md). Check out the v2 branch rather than using an older published Docker image that does not contain v2.
+Install the dependencies using the existing [installation guide](../getting-started/INSTALL.md). Clone this private repository using an authorized GitHub account. Older published v1 Docker images do not contain v2.
 
 ```bash
-git clone --branch v2 https://github.com/xjn0412/bear-detector.git
-cd bear-detector
+git clone https://github.com/xjn0412/bear-detector-v2.git
+cd bear-detector-v2
 python tools/initialize.py --config configs/V2-L.yml --pretrained --output weights/v2-l-initial.pt
 torchrun --standalone --nproc_per_node=8 tools/train_v2.py --config configs/V2-L.yml --checkpoint weights/v2-l-initial.pt --amp auto
 ```

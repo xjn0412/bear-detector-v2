@@ -1,22 +1,6 @@
-name: Verify and publish fine-tuning image
+name: Private v2 image (manual only)
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - Dockerfile
-      - .dockerignore
-      - docker/**
-      - requirements.txt
-      - constraints-tested.txt
-      - backbone.py
-      - runtime.py
-      - compat.py
-      - configs/**
-      - source/**
-      - tools/**
-      - tests/**
-      - .github/workflows/container.yml
 concurrency:
   group: bear-container-${{ github.ref }}
   cancel-in-progress: false
