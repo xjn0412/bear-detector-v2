@@ -1,0 +1,132 @@
+"""DINOv3 ViT-L/16 with four exchanges with stride-4 and stride-8 CNN features."""
+import torch
+import timm
+from torch import nn
+from torch.nn import functional as F
+from torch.utils.checkpoint import checkpoint
+from engine.core import register
+from backbone_v2 import SafeProjection
+
+
+class SpatialExchange(nn.Module):
+    """One ViT patch attends to the 16 P2 and four P3 cells covering it."""
+    def __init__(self, width=192, final_ffn=False):
+        super().__init__()
+        self.num_heads = 4
+        assert width % self.num_heads == 0
+        self.detail_ffn = None
+        if final_ffn:
+            self.detail_ffn = nn.Sequential(nn.LayerNorm(width), nn.Linear(width, 2 * width),
+                                            nn.GELU(), nn.Linear(2 * width, width))
+            self.ffn_scale = nn.Parameter(torch.zeros(width))
+        self.norm = nn.LayerNorm(1024)
+        self.query = nn.Linear(1024, width)
+        self.keys = nn.ModuleList(nn.Conv2d(width, width, 1) for _ in range(2))
+        self.values = nn.ModuleList(nn.Conv2d(width, width, 1) for _ in range(2))
+        self.inject = nn.Linear(width, 1024)
+        self.extract = nn.ModuleList(nn.Linear(1024, width) for _ in range(2))
+        self.local_gate = nn.ModuleList(nn.Conv2d(width, width, 1) for _ in range(2))
+        self.inject_scale = nn.Parameter(torch.full((1024,), .01))
+        self.extract_scale = nn.Parameter(torch.full((2, width), .1))
+
+    @staticmethod
+    def windows(x, patch):
+        batch, channels, height, width = x.shape
+        cells = x.reshape(batch, channels, height // patch, patch, width // patch, patch)
+        return cells.permute(0, 2, 4, 3, 5, 1).reshape(batch, -1, patch * patch, channels)
+
+    def forward(self, tokens, p2, p3, head_blend):
+        spatial = (p2, p3)
+        q = self.query(self.norm(tokens)).unsqueeze(2)
+        keys = torch.cat([self.windows(proj(x), size) for proj, x, size in zip(self.keys, spatial, (4, 2))], dim=2)
+        values = torch.cat([self.windows(proj(x), size) for proj, x, size in zip(self.values, spatial, (4, 2))], dim=2)
+        heads = self.num_heads
+        head_dim = q.shape[-1] // heads
+        products = q * keys
+        if head_blend < 1:
+            weights = (products.sum(-1) * q.shape[-1] ** -.5).softmax(dim=2)
+            detail = (weights.unsqueeze(-1) * values).sum(2)
+        if head_blend > 0:
+            logits = products.unflatten(-1, (heads, head_dim)).sum(-1) * head_dim ** -.5
+            weights = logits.softmax(dim=2)
+            independent = (values.unflatten(-1, (heads, head_dim)) * weights.unsqueeze(-1)).sum(2).flatten(-2)
+            detail = independent if head_blend == 1 else torch.lerp(detail, independent, head_blend)
+        if self.detail_ffn is not None:
+            detail = detail + self.ffn_scale * self.detail_ffn(detail)
+        tokens = tokens + self.inject(detail) * self.inject_scale.to(tokens.dtype)
+        normalized = self.norm(tokens)
+        outputs = []
+        for i, x in enumerate(spatial):
+            context = self.extract[i](normalized).transpose(1, 2).reshape(x.shape[0], -1, 40, 40)
+            context = F.interpolate(context, size=x.shape[-2:], mode='bilinear', align_corners=False)
+            outputs.append(x + context * self.local_gate[i](x).sigmoid() * self.extract_scale[i,:,None,None].to(x.dtype))
+        return tokens, *outputs
+
+
+@register()
+class VitLargeSpatial(nn.Module):
+    def __init__(self, exchange_width=96, emit_mix_features=False):
+        super().__init__()
+        self.emit_mix_features = emit_mix_features
+        # Construct just the original ConvNeXt-L stem and first two stages.
+        from timm.models.convnext import ConvNeXt
+        self.body = ConvNeXt(depths=(3,3,0,0), dims=(192,384,768,1536), num_classes=0)
+        self.body.stages = self.body.stages[:2]
+        self.body.head = nn.Identity()
+        self.vit = timm.create_model('vit_large_patch16_dinov3.lvd1689m', pretrained=False, num_classes=0, img_size=640)
+        self.to_detail = nn.ModuleList(SafeProjection(c, exchange_width) for c in (192,384))
+        # Keep three channels per normalization group when extending the trained 96-wide branch.
+        if exchange_width == 192:
+            for projection in self.to_detail:
+                projection[1] = nn.GroupNorm(64, exchange_width)
+        self.exchanges = nn.ModuleList(SpatialExchange(exchange_width, final_ffn=(i == 3)) for i in range(4))
+        self.register_buffer("head_blend", torch.tensor(1.0))
+        self.detail_out = nn.ModuleList(SafeProjection(exchange_width,384) for _ in range(2))
+        self.laterals = nn.ModuleList(SafeProjection(c,384) for c in (192,384))
+        self.semantic = SafeProjection(1024,384)
+        self.down = nn.Sequential(nn.Conv2d(384,384,3,2,1,bias=False),nn.GroupNorm(32,384),nn.SiLU())
+
+    def forward(self, image):
+        if image.shape[-2:] != (640,640):
+            raise ValueError('Expected 640 x 640 input')
+        c2 = self.body.stages[0](self.body.stem(image))
+        c3 = self.body.stages[1](c2)
+        p2, p3 = [proj(x) for proj, x in zip(self.to_detail,(c2,c3))]
+        vit = self.vit
+        tokens, rope = vit._pos_embed(vit.patch_embed(image))
+        tokens = vit.norm_pre(tokens)
+        prefix = vit.num_prefix_tokens
+        head_blend = self.head_blend.item()
+        for i, block in enumerate(vit.blocks):
+            if self.training and torch.is_grad_enabled():
+                tokens = checkpoint(block, tokens, rope=rope, use_reentrant=False)
+            else:
+                tokens = block(tokens, rope=rope)
+            if (i+1) % 6 == 0:
+                exchange = self.exchanges[i//6]
+                patch = tokens[:,prefix:]
+                if self.training and torch.is_grad_enabled():
+                    patch, p2, p3 = checkpoint(exchange, patch, p2, p3, head_blend, use_reentrant=False)
+                else:
+                    patch, p2, p3 = exchange(patch, p2, p3, head_blend)
+                tokens = torch.cat((tokens[:,:prefix],patch),dim=1)
+        final = vit.norm(tokens[:,prefix:]).transpose(1,2).reshape(image.shape[0],1024,40,40)
+        p4 = self.semantic(final)
+        pyramid = (self.laterals[0](c2) + self.detail_out[0](p2),
+                self.laterals[1](c3) + self.detail_out[1](p3), p4, self.down(p4))
+        if self.emit_mix_features:
+            return pyramid + (p2, p3, final)
+        return pyramid
+
+
+@register()
+class SpatialPyramid(nn.Module):
+    __inject__ = ['pyramid']
+    def __init__(self, pyramid):
+        super().__init__()
+        self.pyramid = pyramid
+
+    def forward(self, features):
+        if len(features) == 7:
+            return tuple(self.pyramid(features[:4])) + features[4:]
+        return self.pyramid(features)

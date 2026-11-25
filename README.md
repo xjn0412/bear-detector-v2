@@ -7,6 +7,8 @@
 V2 is developed in this **independent private repository**. Keep its source, checkpoints and training records private until the owner explicitly authorizes publication. Stable v1 remains in [bear-detector](https://github.com/xjn0412/bear-detector). V1 detector weights do not match the v2 architecture.
 
 
+[Legacy ViT-L/16 + ConvNeXt-L spatial model, COCO results and checkpoint records](validation/training/legacy-l-mix-20261125/README.md)
+
 **Official COCO training:** L → B → S → T, eight RTX5090 GPUs, four images/GPU, global batch32, accumulation1, maximum100 epochs and patience20. The full P2 neck and checked AMP/FP32 protections remain enabled.
 
 | L epoch | Global batch | EMA AP50:95 | AP50 | Train + validation |
