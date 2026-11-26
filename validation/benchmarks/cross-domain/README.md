@@ -26,6 +26,26 @@ Each dataset contributes one eighth of the overall score. We average the eight h
 
 ## Coverage
 
-The four original datasets have published patience-20 measurements and a fixed-100 comparison in progress. Expansion runs use each model’s original COCO checkpoint. The Aquarium RT-DETRv4-S result covers all 127 validation images and 63 held-out images. Each results file includes verified model–dataset pairs as they finish. The expansion excludes an archived Aquarium pilot that used the CR7 warmup iteration count. Bear and RT-DETRv4 use three warmup epochs scaled to the training split.
+The four original datasets have published patience-20 measurements and verified fixed-100 results for all 40 model–dataset pairs. Expansion runs use each model’s original COCO checkpoint. The Aquarium RT-DETRv4-S result covers all 127 validation images and 63 held-out images. Each results file includes verified model–dataset pairs as they finish. The expansion excludes an archived Aquarium pilot that used the CR7 warmup iteration count. Bear and RT-DETRv4 use three warmup epochs scaled to the training split.
 
-[Four-dataset patience-20 results](../industrial-comparison.csv) · [Four-dataset fixed-100 progress](fixed100-progress.csv) · [Expansion fixed-100 progress](expansion-progress.csv)
+[Four-dataset patience-20 results](../industrial-comparison.csv) · [Four-dataset fixed-100 results](fixed100-progress.csv) · [Expansion fixed-100 progress](expansion-progress.csv)
+
+
+## Original four datasets at 100 epochs
+
+The table gives each dataset equal weight. The checkpoint with the highest validation AP across training supplies each held-out score. The change column compares held-out AP against the original patience-20 benchmark.
+
+| Model | Val AP | Val AP50 | Test AP | Test AP50 | Test AP75 | Test AP change vs patience 20 |
+|---|---:|---:|---:|---:|---:|---:|
+| Bear v2 L | 49.46 | 81.98 | 49.03 | 80.63 | 51.57 | 0.00 |
+| RT-DETRv4-L | 48.28 | 79.65 | 48.58 | 78.51 | 51.34 | 0.00 |
+| Bear v2 S | 48.14 | 81.24 | 47.23 | 77.60 | 47.27 | 0.00 |
+| RT-DETRv4-X | 46.56 | 76.30 | 46.13 | 74.71 | 47.05 | 0.00 |
+| RT-DETRv4-M | 47.74 | 78.67 | 45.99 | 77.03 | 46.23 | 0.00 |
+| RT-DETRv4-S | 46.94 | 80.59 | 45.82 | 76.95 | 46.42 | 0.00 |
+| YOLO26s | 41.58 | 75.14 | 38.60 | 70.35 | 36.76 | 0.08 |
+| YOLO26m | 40.33 | 72.04 | 37.90 | 68.82 | 35.16 | 0.00 |
+| YOLO26l | 40.37 | 71.40 | 36.91 | 67.58 | 34.26 | 0.09 |
+| YOLO26x | 40.28 | 70.29 | 36.14 | 65.59 | 34.47 | 1.16 |
+
+[All 40 validation and held-out results](fixed100-progress.csv) · [Four-dataset means and changes from patience 20](fixed100-four-dataset-means.csv)

@@ -38,6 +38,8 @@ Bear Detector v2 是私有目标检测项目。空间融合模型将 ConvNeXt �
 
 以上为耐心值 20 的基线。平均列为四个数据集等权的验证 / 测试 AP50:95。[八个数据集说明与固定 100 轮评分方法](validation/benchmarks/cross-domain/README.md)
 
+原四个数据集的 40 组固定 100 轮实验已完成。Bear v2 L 的四数据集测试集平均 AP 为 49.03，AP50 为 80.63，在十个模型中排名第一。[固定 100 轮结果及与耐心值 20 的比较](validation/benchmarks/cross-domain/README.md#original-four-datasets-at-100-epochs)
+
 [全部 40 组验证与测试 AP、AP50、AP75](validation/benchmarks/industrial-comparison.csv) · [Bear 与 YOLO 的评测方法及推理速度](validation/benchmarks/spatial-industrial-20261125/README.md) · [RT-DETRv4 评测方法与检查点](validation/benchmarks/rtdetrv4-industrial/README.md)
 
 ## 模型与权重

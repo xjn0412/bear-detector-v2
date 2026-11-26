@@ -38,6 +38,8 @@ Bold marks the highest held-out test AP50:95 on each dataset.
 
 The mean column gives equally weighted validation / test AP50:95 across the four patience-20 benchmarks. [Eight dataset descriptions and fixed-100 scoring](validation/benchmarks/cross-domain/README.md)
 
+The fixed-100 comparison is complete for all 40 original runs. Bear v2 L leads the four-dataset held-out mean with 49.03 AP and 80.63 AP50. [Fixed-100 results and comparison with patience 20](validation/benchmarks/cross-domain/README.md#original-four-datasets-at-100-epochs)
+
 [Validation and test AP, AP50 and AP75 for all 40 runs](validation/benchmarks/industrial-comparison.csv) · [Bear and YOLO protocol and inference speed](validation/benchmarks/spatial-industrial-20261125/README.md) · [RT-DETRv4 protocol and checkpoints](validation/benchmarks/rtdetrv4-industrial/README.md)
 
 ## Models and checkpoints
