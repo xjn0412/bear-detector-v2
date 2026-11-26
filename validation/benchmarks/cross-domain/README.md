@@ -18,7 +18,7 @@ The suite compares ten COCO-initialized detectors at 640 pixels: Bear v2 S and L
 - **LoHi-WELD.** Both resolutions use official fold 0 for training and inner validation and the authors’ separate test split. All 605 test images are retained. The official lists place some low-resolution views from the same capture in different splits. With test taking precedence over validation, and validation over training, the audit excluded 59 validation views and 466 training views. High-resolution production series occur across splits. One zero-area validation box was excluded. The authors allow research and commercial use with citation. [Authors’ data and terms](https://github.com/foxnz/LoHi-Weld)
 - **Aquarium Combined.** The benchmark uses the ODinW raw release and its original three splits. The seven foreground classes retain their names. Two zero-area held-out annotations were excluded. All 63 held-out images remain in the evaluation. The source annotations specify CC BY 4.0. [ODinW Aquarium](https://huggingface.co/GLIPModel/GLIP/tree/main/odinw/Aquarium)
 - **MinneApple.** The two held-back training sequences are `20150921_131346` and `20150921_131729`, selected by sorting the ten sequence IDs by SHA-256 before training. Each instance mask supplies one training or validation box. The 331 test images use the authors’ published detection boxes. The test annotations specify CC BY-NC-SA 3.0 US. [Official dataset](https://rsn.umn.edu/MinneApple)
-- **RSOD.** The public mirror inspected so far contains 936 images. Its coverage falls short of the 976 listed by the authors. RSOD jobs await a complete, audited source. [Authors’ per-class counts](https://github.com/RSIA-LIESMARS-WHU/RSOD-Dataset-)
+- **RSOD.** A second mirror contains all 976 image files but supplies VOC annotations for only 936. The 40 missing annotations are all playground images. Its per-class object totals also differ from the authors’ published counts. RSOD training awaits verified annotations. [Audited mirror revision](https://github.com/aaa989/Weed-Detection-System/tree/c266dfd22d6f291a3aee63facdd4ee01f099eb5e/backend/data/rsod) [Authors’ per-class counts](https://github.com/RSIA-LIESMARS-WHU/RSOD-Dataset-)
 
 ## Scoring
 
@@ -26,6 +26,6 @@ Each dataset contributes one eighth of the overall score. We average the eight h
 
 ## Coverage
 
-The four original datasets have published patience-20 measurements and a fixed-100 comparison in progress. All 40 model–dataset pairs for LoHi-WELD, Aquarium Combined, RSOD and MinneApple are queued. New fixed-budget scores will be posted after split, checkpoint and evaluation checks.
+The four original datasets have published patience-20 measurements and a fixed-100 comparison in progress. Expansion runs use each model’s original COCO checkpoint. The Aquarium RT-DETRv4-S result covers all 127 validation images and 63 held-out images. Each results file includes verified model–dataset pairs as they finish. The expansion excludes an archived Aquarium pilot that used the CR7 warmup iteration count. Bear and RT-DETRv4 use three warmup epochs scaled to the training split.
 
-[Original four-dataset measurements](../industrial-comparison.csv)
+[Four-dataset patience-20 results](../industrial-comparison.csv) · [Four-dataset fixed-100 progress](fixed100-progress.csv) · [Expansion fixed-100 progress](expansion-progress.csv)
