@@ -1,6 +1,6 @@
 # RT-DETRv4 industrial defect benchmark
 
-Sixteen fine-tuning runs compare S, M, L and X on the same industrial splits used for Bear v2 and YOLO26. Training is in progress. The first eight runs have completed at least one validation epoch. Held-out test scores become available after checkpoint selection.
+Sixteen fine-tuning runs compare S, M, L and X on the same industrial splits used for Bear v2 and YOLO26. Eleven of 16 runs have completed held-out testing. CR7-DET X, GC10-DET L and X, NEU-DET S, and KSDD2 S are training.
 
 [Recorded validation epochs](epochs.csv) · [Bear v2 and YOLO26 results](../spatial-industrial-20261125/README.md)
 
@@ -10,6 +10,24 @@ Sixteen fine-tuning runs compare S, M, L and X on the same industrial splits use
 | GC10-DET | 10 | 1,833 | 230 | 230 |
 | NEU-DET | 6 | 1,437 | 181 | 181 |
 | KSDD2 | 1 | 2,098 | 233 | 1,004 |
+
+## Completed results
+
+| Dataset | Size | Selected epoch | Validation AP | Test AP |
+|---|---|---:|---:|---:|
+| CR7-DET | S | 8 | 59.27 | 57.57 |
+| CR7-DET | M | 10 | 59.36 | 57.11 |
+| CR7-DET | L | 7 | 60.11 | 57.79 |
+| GC10-DET | S | 27 | 36.27 | 37.61 |
+| GC10-DET | M | 18 | 36.45 | 41.13 |
+| NEU-DET | M | 12 | 49.92 | 47.46 |
+| NEU-DET | L | 28 | 51.45 | 47.71 |
+| NEU-DET | X | 13 | 51.06 | 46.90 |
+| KSDD2 | M | 7 | 45.23 | 38.26 |
+| KSDD2 | L | 24 | 44.83 | 47.17 |
+| KSDD2 | X | 26 | 39.78 | 42.43 |
+
+[Validation and test AP50:95, AP50 and AP75](comparison.csv) · [Selected checkpoint and split hashes](provenance.json)
 
 ## Protocol
 
