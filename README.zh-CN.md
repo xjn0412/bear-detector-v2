@@ -1,6 +1,6 @@
 # 🐻 Bear Detector v2
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [文档导航](docs/README.md) · [验证记录](validation/README.md) · [稳定版 v1](https://github.com/xjn0412/bear-detector)
+[English](README.md) · [简体中文](README.zh-CN.md) · [权重下载](https://github.com/xjn0412/bear-detector-v2/releases) · [文档导航](docs/README.md) · [验证记录](validation/README.md) · [稳定版 v1](https://github.com/xjn0412/bear-detector)
 
 Bear Detector v2 是私有目标检测项目。空间融合模型将 ConvNeXt 的局部细节与 DINOv3 ViT 的图像块特征融合，再交给 P2–P5 四尺度查询解码器。检测训练使用 COCO train2017，主干使用外部预训练权重。
 

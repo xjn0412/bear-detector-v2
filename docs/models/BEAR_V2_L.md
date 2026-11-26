@@ -6,6 +6,8 @@ The selected Bear v2 L is the width-768 epoch-44 calibrated EMA checkpoint. It p
 |---|---:|---:|---:|---:|
 | 5,000 images | 63.3315 | 80.7469 | 69.4660 | 47.2264 |
 
+Weight releases for this private repository are listed under [Releases](https://github.com/xjn0412/bear-detector-v2/releases). Use the size and checksum below to verify the file.
+
 | Checkpoint | Value |
 |---|---|
 | Original file | `width768-e39/run/best.pt` |
