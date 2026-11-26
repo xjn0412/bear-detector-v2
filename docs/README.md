@@ -4,12 +4,13 @@
 
 | Task / 主题 | Guide or evidence / 文档与数据 |
 |---|---|
-| Find the historical spatial L checkpoint / 查询历史 L | [Architecture, COCO results and SHA-256 manifest](../validation/training/legacy-l-mix-20261125/README.md) |
+| Bear v2 L | [Selected checkpoint and configuration](models/BEAR_V2_L.md) |
 | Compare spatial S epochs / 查看历史 S 逐轮结果 | [Model and best epoch](../validation/training/legacy-s-spatial-20261125/README.md) · [87 epochs](../validation/training/legacy-s-spatial-20261125/epochs.csv) |
-| Track the smaller native-640 L / 查看双路原生 640 的轻量化 L | [Compute profile and both LR histories](../validation/training/native640-l-20261126/README.md) |
 | Compare industrial fine-tuning / 对比工业缺陷微调 | [Validation, test, latency and throughput](../validation/benchmarks/spatial-industrial-20261125/README.md) |
 | Train the earlier pooled-context family / 训练早期池化上下文模型 | [Architecture, precision and commands](models/ARCHITECTURE_V2.md) · [COCO training policy](benchmarks/V2_COCO_TRAINING.md) · [Batch capacity](benchmarks/V2_BATCH_CAPACITY.md) |
 | Check the pooled-context implementation / 查看早期模型验证 | [Numerical checks and compute profile](../validation/v2/README.md) |
+
+[Archived native-640 training experiment](../validation/training/native640-l-20261126/README.md)
 
 ## Stable v1 reference · v1 参考资料
 

@@ -6,7 +6,8 @@ These are recorded measurements and execution checks, not live training status. 
 
 ## Bear v2
 
-- [Historical spatial L and checkpoint manifest](training/legacy-l-mix-20261125/README.md)
+- [Selected Bear v2 L](../docs/models/BEAR_V2_L.md)
+- [Archived L training lineage and checkpoint manifest](training/legacy-l-mix-20261125/README.md)
 - [Historical spatial S and all 87 epochs](training/legacy-s-spatial-20261125/README.md)
 - [Native-640 L snapshot](training/native640-l-20261126/README.md)
 - [Industrial fine-tuning, validation and test](benchmarks/spatial-industrial-20261125/README.md)
