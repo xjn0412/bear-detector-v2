@@ -28,6 +28,13 @@ Validation / held-out test bbox AP50:95 at 640. The comparison uses the benchmar
 | NEU-DET | 50.06 / 47.45 | 51.33 / 46.79 | 44.55 / 42.16 | 45.93 / 44.65 | 47.21 / 43.90 | 47.33 / 45.91 |
 | KSDD2 | 46.57 / 47.73 | 49.24 / 51.84 | 33.02 / 22.24 | 28.17 / 18.29 | 29.12 / 17.34 | 27.21 / 11.07 |
 
+| Dataset | RT-DETRv4-S | RT-DETRv4-M | RT-DETRv4-L | RT-DETRv4-X |
+|---|---:|---:|---:|---:|
+| CR7-DET | 59.27 / 57.57 | 59.36 / 57.11 | 60.11 / 57.79 | 59.32 / 57.98 |
+| GC10-DET | 36.27 / 37.61 | 36.45 / 41.13 | 36.72 / 41.64 | 36.09 / 37.21 |
+| NEU-DET | 50.16 / 44.87 | 49.92 / 47.46 | 51.45 / 47.71 | 51.06 / 46.90 |
+| KSDD2 | 42.07 / 43.22 | 45.23 / 38.26 | 44.83 / 47.17 | 39.78 / 42.43 |
+
 [Protocol, split sizes and all six models](validation/benchmarks/spatial-industrial-20261125/README.md) · [AP, latency and throughput for all 24 runs](validation/benchmarks/spatial-industrial-20261125/comparison.csv) · [RT-DETRv4 S, M, L and X fine-tuning results](validation/benchmarks/rtdetrv4-industrial/README.md)
 
 ## Models and checkpoints

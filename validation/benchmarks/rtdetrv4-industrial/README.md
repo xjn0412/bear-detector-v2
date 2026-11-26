@@ -1,6 +1,6 @@
 # RT-DETRv4 industrial defect benchmark
 
-Sixteen fine-tuning runs compare S, M, L and X on the same industrial splits used for Bear v2 and YOLO26. Eleven of 16 runs have completed held-out testing. CR7-DET X, GC10-DET L and X, NEU-DET S, and KSDD2 S are training.
+Sixteen fine-tuning runs compare S, M, L and X on the same industrial splits used for Bear v2 and YOLO26. All 16 runs completed held-out testing. The archive contains 579 validation epochs.
 
 [Recorded validation epochs](epochs.csv) · [Bear v2 and YOLO26 results](../spatial-industrial-20261125/README.md)
 
@@ -15,17 +15,22 @@ Sixteen fine-tuning runs compare S, M, L and X on the same industrial splits use
 
 | Dataset | Size | Selected epoch | Validation AP | Test AP |
 |---|---|---:|---:|---:|
-| CR7-DET | S | 8 | 59.27 | 57.57 |
-| CR7-DET | M | 10 | 59.36 | 57.11 |
-| CR7-DET | L | 7 | 60.11 | 57.79 |
-| GC10-DET | S | 27 | 36.27 | 37.61 |
-| GC10-DET | M | 18 | 36.45 | 41.13 |
-| NEU-DET | M | 12 | 49.92 | 47.46 |
-| NEU-DET | L | 28 | 51.45 | 47.71 |
-| NEU-DET | X | 13 | 51.06 | 46.90 |
-| KSDD2 | M | 7 | 45.23 | 38.26 |
-| KSDD2 | L | 24 | 44.83 | 47.17 |
-| KSDD2 | X | 26 | 39.78 | 42.43 |
+| CR7-DET | S | [8](runs/cr7/S/epochs.json) | 59.27 | 57.57 |
+| CR7-DET | M | [10](runs/cr7/M/epochs.json) | 59.36 | 57.11 |
+| CR7-DET | L | [7](runs/cr7/L/epochs.json) | 60.11 | 57.79 |
+| CR7-DET | X | [9](runs/cr7/X/epochs.json) | 59.32 | 57.98 |
+| GC10-DET | S | [27](runs/gc10/S/epochs.json) | 36.27 | 37.61 |
+| GC10-DET | M | [18](runs/gc10/M/epochs.json) | 36.45 | 41.13 |
+| GC10-DET | L | [11](runs/gc10/L/epochs.json) | 36.72 | 41.64 |
+| GC10-DET | X | [14](runs/gc10/X/epochs.json) | 36.09 | 37.21 |
+| NEU-DET | S | [31](runs/neu-det/S/epochs.json) | 50.16 | 44.87 |
+| NEU-DET | M | [12](runs/neu-det/M/epochs.json) | 49.92 | 47.46 |
+| NEU-DET | L | [28](runs/neu-det/L/epochs.json) | 51.45 | 47.71 |
+| NEU-DET | X | [13](runs/neu-det/X/epochs.json) | 51.06 | 46.90 |
+| KSDD2 | S | [14](runs/ksdd2/S/epochs.json) | 42.07 | 43.22 |
+| KSDD2 | M | [7](runs/ksdd2/M/epochs.json) | 45.23 | 38.26 |
+| KSDD2 | L | [24](runs/ksdd2/L/epochs.json) | 44.83 | 47.17 |
+| KSDD2 | X | [26](runs/ksdd2/X/epochs.json) | 39.78 | 42.43 |
 
 [Validation and test AP50:95, AP50 and AP75](comparison.csv) · [Selected checkpoint and split hashes](provenance.json)
 
