@@ -1,6 +1,6 @@
-# Bear Detector v2
+# Bear Detector v2 · pooled-context architecture
 
-V2 is developed in the independent private `xjn0412/bear-detector-v2` repository. [Bear Detector v1](https://github.com/xjn0412/bear-detector) remains separate. It retains upstream DEIMv2/DINOv3 attribution and license terms. V1 configurations remain available; v1 detector checkpoints are not compatible with the new v2 architecture. The current private L training snapshot reaches53.95% EMA AP50:95 at epoch3; final results and release weights remain pending.
+V2 is developed in the independent private `xjn0412/bear-detector-v2` repository. [Bear Detector v1](https://github.com/xjn0412/bear-detector) remains separate. It retains upstream DEIMv2/DINOv3 attribution and license terms. V1 configurations remain available; v1 detector checkpoints are not compatible with the new v2 architecture. The November 17 pooled-context L snapshot reached 53.95 EMA AP50:95 at epoch 3. Later spatial models and their COCO results are listed on the [project homepage](../../README.md).
 
 ## Four scales from backbone to head
 

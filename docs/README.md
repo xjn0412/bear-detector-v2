@@ -1,8 +1,19 @@
-# Documentation · 文档导航
+# Bear Detector v2 documentation · 文档导航
 
-[Project home / 项目主页](../README.md) · [中文首页](../README.zh-CN.md)
+[English homepage](../README.md) · [中文首页](../README.zh-CN.md) · [Validation records / 验证记录](../validation/README.md)
 
-Start with Docker for a ready-made NVIDIA environment, or installation for a source checkout. Then choose weights, prepare your own classes and fine-tune. / 先选Docker或源码安装，再下载权重、准备类别和微调。
+| Task / 主题 | Guide or evidence / 文档与数据 |
+|---|---|
+| Find the historical spatial L checkpoint / 查询历史 L | [Architecture, COCO results and SHA-256 manifest](../validation/training/legacy-l-mix-20261125/README.md) |
+| Compare spatial S epochs / 查看历史 S 逐轮结果 | [Model and best epoch](../validation/training/legacy-s-spatial-20261125/README.md) · [87 epochs](../validation/training/legacy-s-spatial-20261125/epochs.csv) |
+| Track the smaller native-640 L / 查看双路原生 640 的轻量化 L | [Compute profile and both LR histories](../validation/training/native640-l-20261126/README.md) |
+| Compare industrial fine-tuning / 对比工业缺陷微调 | [Validation, test, latency and throughput](../validation/benchmarks/spatial-industrial-20261125/README.md) |
+| Train the earlier pooled-context family / 训练早期池化上下文模型 | [Architecture, precision and commands](models/ARCHITECTURE_V2.md) · [COCO training policy](benchmarks/V2_COCO_TRAINING.md) · [Batch capacity](benchmarks/V2_BATCH_CAPACITY.md) |
+| Check the pooled-context implementation / 查看早期模型验证 | [Numerical checks and compute profile](../validation/v2/README.md) |
+
+## Stable v1 reference · v1 参考资料
+
+The following guides document the original Bear v1 releases, images and deployment benchmarks. / 以下指南对应 v1 的权重、镜像及部署评测。
 
 | Topic / 主题 | English | 简体中文 |
 |---|---|---|
@@ -28,7 +39,7 @@ Shared references / 通用索引:
 - [Raw validation evidence / 原始验证资料](../validation/README.md)
 - [Contributing / 贡献指南](../CONTRIBUTING.md)
 
-All T/S/B/L selected EMA weights are published; no model remains in training. / T/S/B/L最佳EMA均已发布，训练已结束。
+The v1 releases include the selected T/S/B/L EMA weights. / v1 发布页提供 T/S/B/L 的最佳 EMA 权重。
 
 Layout follows task-oriented documentation and model-zoo conventions used by [Ultralytics YOLO](https://github.com/ultralytics/ultralytics), [EdgeCrafter / ECDet](https://github.com/Intellindust-AI-Lab/EdgeCrafter) and [DEIMv2](https://github.com/Intellindust-AI-Lab/DEIMv2); this does not imply their code or licensing was copied.
 

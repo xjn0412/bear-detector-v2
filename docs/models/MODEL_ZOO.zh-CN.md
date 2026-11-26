@@ -1,4 +1,6 @@
-# 模型列表与实测结果
+# 模型列表与实测结果 · v1
+
+本页记录 v1 发布版本。[查看 v2 模型与检查点](../../README.zh-CN.md)。
 
 [English](MODEL_ZOO.md) | [简体中文](MODEL_ZOO.zh-CN.md) | [文档索引](../README.md)
 

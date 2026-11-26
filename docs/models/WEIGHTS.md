@@ -1,4 +1,6 @@
-# Pretrained weights
+# Pretrained weights · v1
+
+This page covers the v1 releases. [Browse v2 models and checkpoint records](../../README.md).
 
 [English](WEIGHTS.md) | [简体中文](WEIGHTS.zh-CN.md)
 

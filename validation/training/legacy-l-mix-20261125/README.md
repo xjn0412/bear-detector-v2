@@ -10,6 +10,8 @@ This record covers COCO detection fine-tuning at 640 × 640 on eight RTX 5090 GP
 
 All scores are AP points on the 5,000-image COCO val2017 split using calibrated EMA weights. The mixed branch peaked 0.0708 AP below the earlier best. These successive fine-tunes do not isolate the effect of the mixer.
 
+The earlier width-768 model has 397,790,616 full parameters in its migration log. The mixed-head continuation has 408,035,740 full parameters.
+
 ## Architecture at 640
 
 The backbone uses the ConvNeXt-L stem and first two stages for spatial detail, plus a DINOv3 ViT-L/16 with a 40 × 40 grid of 1,024-channel patch tokens. Four exchanges, after ViT blocks 6, 12, 18 and 24, couple the tokens to the 192-channel P2 and P3 detail branches. Each patch attends to its 16 P2 and four P3 cells using four heads. The last exchange includes a detail FFN.

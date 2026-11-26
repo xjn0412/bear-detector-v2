@@ -1,4 +1,6 @@
-# 预训练权重
+# 预训练权重 · v1
+
+本页记录 v1 发布版本。[查看 v2 模型与检查点](../../README.zh-CN.md)。
 
 [English](WEIGHTS.md) | [简体中文](WEIGHTS.zh-CN.md)
 

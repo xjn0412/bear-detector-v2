@@ -1,4 +1,6 @@
-# Model zoo and measured results
+# Model zoo and measured results · v1
+
+This page covers the v1 releases. [Browse v2 models and checkpoint records](../../README.md).
 
 [English](MODEL_ZOO.md) | [简体中文](MODEL_ZOO.zh-CN.md) | [Documentation index](../README.md)
 

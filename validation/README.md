@@ -4,6 +4,16 @@
 
 These are recorded measurements and execution checks, not live training status. Raw evidence files were moved without changing their bytes; paths inside historical JSON are provenance, not guaranteed local paths. / 这些是历史测量和执行记录，并非实时训练状态。原始文件移动时字节保持不变，JSON中的历史路径仅用于溯源。
 
+## Bear v2
+
+- [Historical spatial L and checkpoint manifest](training/legacy-l-mix-20261125/README.md)
+- [Historical spatial S and all 87 epochs](training/legacy-s-spatial-20261125/README.md)
+- [Native-640 L snapshot](training/native640-l-20261126/README.md)
+- [Industrial fine-tuning, validation and test](benchmarks/spatial-industrial-20261125/README.md)
+- [Pooled-context implementation checks](v2/README.md) · [Pooled L training snapshot](training/v2-private-migration-20261117/L-epochs.csv)
+
+## Stable v1 evidence · v1 验证记录
+
 | Directory / 目录 | Evidence / 内容 | Entry / 入口 |
 |---|---|---|
 | `benchmarks/base41/` | Same Base41 checkpoint, PyTorch/TensorRT, fixed1,000-image subset / 同权重后端对比 | [Results](benchmarks/base41/RESULTS.md) |
