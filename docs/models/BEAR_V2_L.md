@@ -14,6 +14,10 @@ Weight releases for this private repository are listed under [Releases](https://
 | Size | 1,592,674,865 bytes |
 | SHA-256 | `0a057726dbe9728a0a748d846c50e086855b8a505dd536ebc8e77266d2acb906` |
 
+### Checkpoint size
+
+The epoch-44 file stores one calibrated EMA model state, the epoch and metadata. It contains 398,005,096 FP32 values, including model buffers. At four bytes each, they account for 1,592,020,384 bytes. The ViT-L/16 branch alone uses 1.212 GB, or 76.1% of the file. The decoder uses 194.2 MB, the pyramid 140.6 MB, and the rest of the backbone 45.0 MB. These sizes use decimal units.
+
 The configuration below comes from the selected epoch-44 run. Dataset and output paths are relative to the checkout. The archived mixed-head continuation uses a different configuration.
 
 [Epoch-44 configuration](../../validation/training/legacy-l-mix-20261125/epoch44.yml) · [Epoch history](../../validation/training/legacy-l-mix-20261125/ancestor-width768-epochs.csv) · [Training lineage](../../validation/training/legacy-l-mix-20261125/README.md)

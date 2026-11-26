@@ -1,13 +1,13 @@
 # Industrial defect fine-tuning · Bear v2 S and L
 
-Four datasets, six models and separate validation and test scores. Each cell gives validation / test bbox AP50:95 in points. The CSV also includes YOLO26s, YOLO26m and YOLO26l. YOLO26x was evaluated from the archived fine-tuned checkpoint for each dataset.
+Four datasets, six models and separate validation and test scores. Each cell gives validation / test bbox AP50:95 in points. YOLO26x was evaluated from the archived fine-tuned checkpoint for each dataset.
 
-| Dataset | Bear v2 S | Bear v2 L | YOLO26x |
-|---|---:|---:|---:|
-| CR7-DET | 59.40 / 57.33 | 59.35 / 57.90 | 53.99 / 51.80 |
-| GC10-DET | 36.52 / 36.43 | 37.91 / 39.60 | 29.21 / 31.14 |
-| NEU-DET | 50.06 / 47.45 | 51.33 / 46.79 | 47.33 / 45.91 |
-| KSDD2 | 46.57 / 47.73 | 49.24 / 51.84 | 27.21 / 11.07 |
+| Dataset | Bear v2 S | Bear v2 L | YOLO26s | YOLO26m | YOLO26l | YOLO26x |
+|---|---:|---:|---:|---:|---:|---:|
+| CR7-DET | 59.40 / 57.33 | 59.35 / 57.90 | 55.89 / 53.48 | 55.27 / 54.16 | 55.29 / 53.76 | 53.99 / 51.80 |
+| GC10-DET | 36.52 / 36.43 | 37.91 / 39.60 | 32.48 / 36.20 | 31.97 / 34.52 | 27.92 / 32.27 | 29.21 / 31.14 |
+| NEU-DET | 50.06 / 47.45 | 51.33 / 46.79 | 44.55 / 42.16 | 45.93 / 44.65 | 47.21 / 43.90 | 47.33 / 45.91 |
+| KSDD2 | 46.57 / 47.73 | 49.24 / 51.84 | 33.02 / 22.24 | 28.17 / 18.29 | 29.12 / 17.34 | 27.21 / 11.07 |
 
 | Dataset | Validation images | Test images |
 |---|---:|---:|

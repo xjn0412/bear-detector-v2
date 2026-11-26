@@ -19,12 +19,12 @@ Best recorded checkpoints on the 5,000-image validation split at 640 × 640. AP 
 
 Validation / held-out test bbox AP50:95 at 640. The comparison uses the benchmark’s selected fine-tuned checkpoint for each model and dataset.
 
-| Dataset | Bear v2 S | Bear v2 L | YOLO26x |
-|---|---:|---:|---:|
-| CR7-DET | 59.40 / 57.33 | 59.35 / 57.90 | 53.99 / 51.80 |
-| GC10-DET | 36.52 / 36.43 | 37.91 / 39.60 | 29.21 / 31.14 |
-| NEU-DET | 50.06 / 47.45 | 51.33 / 46.79 | 47.33 / 45.91 |
-| KSDD2 | 46.57 / 47.73 | 49.24 / 51.84 | 27.21 / 11.07 |
+| Dataset | Bear v2 S | Bear v2 L | YOLO26s | YOLO26m | YOLO26l | YOLO26x |
+|---|---:|---:|---:|---:|---:|---:|
+| CR7-DET | 59.40 / 57.33 | 59.35 / 57.90 | 55.89 / 53.48 | 55.27 / 54.16 | 55.29 / 53.76 | 53.99 / 51.80 |
+| GC10-DET | 36.52 / 36.43 | 37.91 / 39.60 | 32.48 / 36.20 | 31.97 / 34.52 | 27.92 / 32.27 | 29.21 / 31.14 |
+| NEU-DET | 50.06 / 47.45 | 51.33 / 46.79 | 44.55 / 42.16 | 45.93 / 44.65 | 47.21 / 43.90 | 47.33 / 45.91 |
+| KSDD2 | 46.57 / 47.73 | 49.24 / 51.84 | 33.02 / 22.24 | 28.17 / 18.29 | 29.12 / 17.34 | 27.21 / 11.07 |
 
 [Protocol, split sizes and all six models](validation/benchmarks/spatial-industrial-20261125/README.md) · [AP, latency and throughput for all 24 runs](validation/benchmarks/spatial-industrial-20261125/comparison.csv)
 
