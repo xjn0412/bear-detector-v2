@@ -8,10 +8,17 @@ The suite compares ten COCO-initialized detectors at 640 pixels: Bear v2 S and L
 | GC10-DET | Ten metallic surface-defect classes including holes, oil spots and creases | 230 validation and 230 test images |
 | NEU-DET | Six steel surface-defect classes including crazing, rolled-in scale and scratches | 181 validation and 181 test images |
 | KSDD2 | One defect class on production surfaces, including defect-free examples | 233 validation and 1,004 test images |
-| [LoHi-WELD](https://github.com/SylvioBlock/LoHi-Weld) | Four weld-bead defects captured by low- and high-resolution cameras during robotic welding | 3,022 images in the source dataset |
-| [Aquarium Combined](https://public.roboflow.com/object-detection/aquarium) | Seven animal classes photographed at two aquariums | 638 images in the source dataset |
+| [LoHi-WELD](https://github.com/SylvioBlock/LoHi-Weld) | Four weld-bead defects captured by low- and high-resolution cameras during robotic welding | 1,467 train / 425 validation / 605 test after the paired-view audit |
+| [Aquarium Combined](https://public.roboflow.com/object-detection/aquarium) | Seven animal classes photographed at two aquariums | 448 train / 127 validation / 63 test |
 | [RSOD](https://github.com/RSIA-LIESMARS-WHU/RSOD-Dataset-) | Aerial detection of aircraft, oil tanks, playgrounds and overpasses | 976 images in the source dataset |
-| [MinneApple](https://rsn.umn.edu/MinneApple) | Detecting individual apples in orchard scenes with clustered fruit and occlusion | About 1,000 detection images with over 41,000 instances |
+| [MinneApple](https://rsn.umn.edu/MinneApple) | Detecting individual apples in orchard scenes with clustered fruit and occlusion | 548 train / 122 validation / 331 official test images |
+
+## Expansion split provenance
+
+- **LoHi-WELD.** Both resolutions use official fold 0 for training and inner validation and the authors’ separate test split. All 605 test images are retained. The official lists place some low-resolution views from the same capture in different splits. With test taking precedence over validation, and validation over training, the audit excluded 59 validation views and 466 training views. High-resolution production series occur across splits. One zero-area validation box was excluded. The authors allow research and commercial use with citation. [Authors’ data and terms](https://github.com/foxnz/LoHi-Weld)
+- **Aquarium Combined.** The benchmark uses the ODinW raw release and its original three splits. The seven foreground classes retain their names. Two zero-area held-out annotations were excluded. All 63 held-out images remain in the evaluation. The source annotations specify CC BY 4.0. [ODinW Aquarium](https://huggingface.co/GLIPModel/GLIP/tree/main/odinw/Aquarium)
+- **MinneApple.** The two held-back training sequences are `20150921_131346` and `20150921_131729`, selected by sorting the ten sequence IDs by SHA-256 before training. Each instance mask supplies one training or validation box. The 331 test images use the authors’ published detection boxes. The test annotations specify CC BY-NC-SA 3.0 US. [Official dataset](https://rsn.umn.edu/MinneApple)
+- **RSOD.** The public mirror inspected so far contains 936 images. Its coverage falls short of the 976 listed by the authors. RSOD jobs await a complete, audited source. [Authors’ per-class counts](https://github.com/RSIA-LIESMARS-WHU/RSOD-Dataset-)
 
 ## Scoring
 
