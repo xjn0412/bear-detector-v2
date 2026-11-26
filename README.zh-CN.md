@@ -8,10 +8,12 @@ Bear Detector v2 是私有目标检测项目。空间融合模型将 ConvNeXt �
 
 输入 640 × 640，在全部 5,000 张验证图像上评估。每行按边界框 AP50:95 选出最佳轮次，AP50 和小目标 AP 都取自同一轮。表内 AP 均按百分制表示。
 
-| 模型 | 完整参数量 | 最佳轮次 | AP50:95 | AP50 | 小目标 AP |
-|---|---:|---:|---:|---:|---:|
-| [Bear v2 L](docs/models/BEAR_V2_L.md) | 397.79M | 44 | **63.33** | 80.75 | 47.23 |
-| [S · ConvNeXt-Small + ViT-S+/16](validation/training/legacy-s-spatial-20261125/README.md) | 45.27M | 71 | **57.93** | 75.71 | 40.33 |
+| 模型 | 完整参数量 | GFLOPs/图 | 最佳轮次 | AP50:95 | AP50 | 小目标 AP |
+|---|---:|---:|---:|---:|---:|---:|
+| [Bear v2 L](docs/models/BEAR_V2_L.md) | 397.79M | [1,894.22](validation/training/legacy-l-mix-20261125/epoch44-deploy-profile.json) | 44 | **63.33** | 80.75 | 47.23 |
+| [S · ConvNeXt-Small + ViT-S+/16](validation/training/legacy-s-spatial-20261125/README.md) | 45.27M | [298.73](validation/training/legacy-s-spatial-20261125/deploy-profile.json) | 71 | **57.93** | 75.71 | 40.33 |
+
+计算量按部署模型对单张 640 × 640 图像执行一次前向推理统计，每次乘加计为 2 FLOPs。
 
 [L 模型与第 44 轮检查点](docs/models/BEAR_V2_L.md) · [S 全部 87 轮结果](validation/training/legacy-s-spatial-20261125/epochs.csv)
 

@@ -8,10 +8,12 @@ Bear Detector v2 is a private object detection project. Its spatial models combi
 
 Best recorded checkpoints on the 5,000-image validation split at 640 × 640. AP is in points. Each row reports all metrics from the epoch selected by bbox AP50:95.
 
-| Model | Full params | Best epoch | AP50:95 | AP50 | AP-small |
-|---|---:|---:|---:|---:|---:|
-| [Bear v2 L](docs/models/BEAR_V2_L.md) | 397.79M | 44 | **63.33** | 80.75 | 47.23 |
-| [S · ConvNeXt-Small + ViT-S+/16](validation/training/legacy-s-spatial-20261125/README.md) | 45.27M | 71 | **57.93** | 75.71 | 40.33 |
+| Model | Full params | GFLOPs/image | Best epoch | AP50:95 | AP50 | AP-small |
+|---|---:|---:|---:|---:|---:|---:|
+| [Bear v2 L](docs/models/BEAR_V2_L.md) | 397.79M | [1,894.22](validation/training/legacy-l-mix-20261125/epoch44-deploy-profile.json) | 44 | **63.33** | 80.75 | 47.23 |
+| [S · ConvNeXt-Small + ViT-S+/16](validation/training/legacy-s-spatial-20261125/README.md) | 45.27M | [298.73](validation/training/legacy-s-spatial-20261125/deploy-profile.json) | 71 | **57.93** | 75.71 | 40.33 |
+
+GFLOPs count one deployed forward pass per 640 × 640 image, with two FLOPs per multiply–accumulate.
 
 [L model and epoch-44 checkpoint](docs/models/BEAR_V2_L.md) · [All 87 S epochs](validation/training/legacy-s-spatial-20261125/epochs.csv)
 
