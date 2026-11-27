@@ -1,6 +1,6 @@
 # Eight-dataset detection benchmark
 
-The suite compares ten COCO-initialized detectors at 640 pixels: Bear v2 S and L, YOLO26s/m/l/x, and RT-DETRv4-S/M/L/X. Each dataset receives a separate fine-tune. The fixed-budget protocol uses 100 epochs, batch 8 and disabled early stopping. Each model's best validation checkpoint supplies its held-out test metrics.
+The suite compares ten COCO-initialized detectors at 640 pixels: Bear v2 S and L, YOLO26s/m/l/x, and RT-DETRv4-S/M/L/X. Each dataset receives a separate fine-tune. The protocol uses batch 8 and a 100-epoch budget with automatic early stopping disabled. Bear v2 L on LoHi-WELD was manually stopped after epoch 97 and evaluated from epoch 11, its validation-best checkpoint. The other 79 runs completed 100 epochs. Each model's best validation checkpoint supplies its held-out test metrics.
 
 | Dataset | Detection task | Coverage |
 |---|---|---|
@@ -24,11 +24,13 @@ The suite compares ten COCO-initialized detectors at 640 pixels: Bear v2 S and L
 
 Each dataset contributes one eighth of the overall score. We average the eight held-out bbox AP50:95 values in percentage points, using full-precision results before rounding. Validation AP, AP50 and AP75 are reported separately. An overall rank requires all eight held-out results for that model. The original four-dataset patience-20 mean is a separate baseline.
 
+[Final eight-dataset ranking](../../../README.md#cross-dataset-detection-rankings) · [All 80 results and actual epoch counts](eight-dataset-results.csv) · [Eight-dataset means](eight-dataset-means.csv)
+
 ## Coverage
 
-The four original datasets have published patience-20 measurements and verified fixed-100 results for all 40 model–dataset pairs. Expansion runs use each model’s original COCO checkpoint. The Aquarium RT-DETRv4-S result covers all 127 validation images and 63 held-out images. Each results file includes verified model–dataset pairs as they finish. The expansion excludes an archived Aquarium pilot that used the CR7 warmup iteration count. Bear and RT-DETRv4 use three warmup epochs scaled to the training split.
+The four original datasets have published patience-20 measurements and verified fixed-100 results for all 40 model–dataset pairs. Expansion runs use each model’s original COCO checkpoint. The Aquarium RT-DETRv4-S result covers all 127 validation images and 63 held-out images. All 80 pairs have verified validation and held-out measurements. The expansion excludes an archived Aquarium pilot that used the CR7 warmup iteration count. Bear and RT-DETRv4 use three warmup epochs scaled to the training split.
 
-[Four-dataset patience-20 results](../industrial-comparison.csv) · [Four-dataset fixed-100 results](fixed100-progress.csv) · [Expansion fixed-100 progress](expansion-progress.csv)
+[Four-dataset patience-20 results](../industrial-comparison.csv) · [Four-dataset fixed-100 results](fixed100-progress.csv) · [Expansion results and training lengths](expansion-progress.csv)
 
 
 ## Original four datasets at 100 epochs
