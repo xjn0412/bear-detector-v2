@@ -6,22 +6,22 @@ Bear Detector v2 is a private object detection project. Its spatial models combi
 
 ## Cross-dataset detection rankings
 
-**Bear v2 L leads all ten models on the seven shared datasets with 54.77 mean test AP, 3.55 points ahead of Bear v2 S.** The suite has 79 verified results across eight datasets. Only Bear v2 L’s LoHi-WELD test result is pending.
+**Bear v2 L ranks first across eight datasets with 51.39 mean held-out AP50:95, 3.10 points ahead of Bear v2 S.** All 80 model–dataset results are verified. Each detector was fine-tuned from its own COCO checkpoint at 640 × 640 and batch 8. Seventy-nine runs trained for 100 epochs. Bear v2 L on LoHi-WELD stopped after epoch 97 and used its best validation checkpoint from epoch 11. Validation AP50:95 selects each checkpoint. The ranking weights each test dataset equally and uses unrounded mean test AP50:95.
 
-Each detector starts from its own COCO weights and trains for 100 epochs per dataset at 640 × 640 and batch 8. Validation AP50:95 selects the checkpoint for held-out testing. Each dataset has equal weight. The ranking uses unrounded mean test AP50:95 across the same seven datasets for all models, excluding LoHi-WELD. Eight-dataset means include LoHi-WELD and require all eight results.
-
-| 7-set rank | Model | 7-set test AP | 7-set test AP50 | 8-set test AP | 8-set test AP50 |
+| Rank | Model | Val AP | Test AP | Test AP50 | Test AP75 |
 |---:|---|---:|---:|---:|---:|
-| 1 | Bear v2 L | 54.77 | 84.88 | Pending | — |
-| 2 | Bear v2 S | 51.22 | 81.21 | 48.29 | 79.14 |
-| 3 | RT-DETRv4-L | 50.61 | 80.50 | 47.62 | 78.31 |
-| 4 | RT-DETRv4-X | 49.97 | 78.76 | 47.10 | 76.79 |
-| 5 | RT-DETRv4-M | 48.77 | 79.00 | 45.67 | 76.11 |
-| 6 | RT-DETRv4-S | 48.02 | 78.32 | 45.29 | 76.22 |
-| 7 | YOLO26s | 45.18 | 76.57 | 42.81 | 74.76 |
-| 8 | YOLO26m | 45.07 | 76.14 | 42.64 | 74.19 |
-| 9 | YOLO26l | 44.70 | 75.10 | 42.38 | 73.45 |
-| 10 | YOLO26x | 44.63 | 73.99 | 42.31 | 72.43 |
+| 1 | Bear v2 L | 51.34 | 51.39 | 82.33 | 54.36 |
+| 2 | Bear v2 S | 48.66 | 48.29 | 79.14 | 48.93 |
+| 3 | RT-DETRv4-L | 48.29 | 47.62 | 78.31 | 49.39 |
+| 4 | RT-DETRv4-X | 47.65 | 47.10 | 76.79 | 47.96 |
+| 5 | RT-DETRv4-M | 47.17 | 45.67 | 76.11 | 46.20 |
+| 6 | RT-DETRv4-S | 45.68 | 45.29 | 76.22 | 45.55 |
+| 7 | YOLO26s | 44.47 | 42.81 | 74.76 | 42.35 |
+| 8 | YOLO26m | 43.90 | 42.64 | 74.19 | 41.55 |
+| 9 | YOLO26l | 44.37 | 42.38 | 73.45 | 41.52 |
+| 10 | YOLO26x | 44.45 | 42.31 | 72.43 | 42.02 |
+
+[All 80 scores and training lengths](validation/benchmarks/cross-domain/eight-dataset-results.csv) · [Eight-dataset means CSV](validation/benchmarks/cross-domain/eight-dataset-means.csv)
 
 ## Results by dataset
 
@@ -168,21 +168,22 @@ Aircraft, oil tanks, playgrounds and overpasses in aerial images. The benchmark 
 </details>
 
 <details>
-<summary><strong>LoHi-WELD</strong> · Bear v2 S · 27.76 test AP (9/10)</summary>
+<summary><strong>LoHi-WELD</strong> · Bear v2 S · 27.764 test AP (10/10)</summary>
 
 Four robotic weld-bead defects across low- and high-resolution camera views. Validation / test images · 425 / 605.
 
 | Rank | Model | Val AP | Val AP50 | Val AP75 | Test AP | Test AP50 | Test AP75 |
 |---:|---|---:|---:|---:|---:|---:|---:|
-| 1 | Bear v2 S | 26.63 | 62.87 | 16.35 | 27.76 | 64.71 | 18.63 |
-| 2 | RT-DETRv4-X | 25.77 | 61.68 | 15.82 | 27.00 | 63.05 | 17.69 |
-| 3 | RT-DETRv4-L | 25.51 | 60.17 | 16.47 | 26.63 | 62.93 | 17.55 |
-| 4 | RT-DETRv4-S | 24.51 | 59.23 | 14.93 | 26.18 | 61.48 | 16.31 |
-| 5 | YOLO26s | 24.97 | 60.52 | 15.39 | 26.17 | 62.10 | 16.93 |
-| 6 | YOLO26l | 25.05 | 60.51 | 14.69 | 26.16 | 61.96 | 16.69 |
-| 7 | YOLO26x | 24.66 | 59.81 | 14.82 | 26.07 | 61.55 | 16.71 |
-| 8 | YOLO26m | 23.97 | 58.37 | 13.88 | 25.61 | 60.55 | 16.23 |
-| 9 | RT-DETRv4-M | 23.26 | 55.36 | 14.37 | 23.93 | 55.88 | 16.23 |
+| 1 | Bear v2 S | 26.63 | 62.87 | 16.35 | 27.764 | 64.71 | 18.63 |
+| 2 | Bear v2 L | 26.97 | 63.64 | 17.52 | 27.758 | 64.51 | 19.47 |
+| 3 | RT-DETRv4-X | 25.77 | 61.68 | 15.82 | 27.002 | 63.05 | 17.69 |
+| 4 | RT-DETRv4-L | 25.51 | 60.17 | 16.47 | 26.631 | 62.93 | 17.55 |
+| 5 | RT-DETRv4-S | 24.51 | 59.23 | 14.93 | 26.177 | 61.48 | 16.31 |
+| 6 | YOLO26s | 24.97 | 60.52 | 15.39 | 26.170 | 62.10 | 16.93 |
+| 7 | YOLO26l | 25.05 | 60.51 | 14.69 | 26.162 | 61.96 | 16.69 |
+| 8 | YOLO26x | 24.66 | 59.81 | 14.82 | 26.074 | 61.55 | 16.71 |
+| 9 | YOLO26m | 23.97 | 58.37 | 13.88 | 25.611 | 60.55 | 16.23 |
+| 10 | RT-DETRv4-M | 23.26 | 55.36 | 14.37 | 23.931 | 55.88 | 16.23 |
 
 </details>
 
