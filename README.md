@@ -23,6 +23,25 @@ Bear Detector v2 is a private object detection project. Its spatial models combi
 
 [All 80 scores and training lengths](validation/benchmarks/cross-domain/eight-dataset-results.csv) · [Eight-dataset means CSV](validation/benchmarks/cross-domain/eight-dataset-means.csv)
 
+## COCO val2017 detection ranking
+
+The same ten detectors are ranked by bounding-box AP50:95 on COCO val2017 (5,000 images, 80 classes, input size 640). AP is in points on a 0–100 scale. Bear scores come from this project’s evaluations. The other scores come from the model authors, whose evaluation implementations can differ.
+
+| Rank | Model | AP50:95 | AP50 | AP75 | Evaluation source |
+|---:|---|---:|---:|---:|---|
+| 1 | Bear v2 L | 63.33 | 80.75 | 69.47 | [Project · epoch 44](docs/models/BEAR_V2_L.md) |
+| 2 | Bear v2 S | 57.93 | 75.71 | 63.43 | [Project · epoch 71](validation/training/legacy-s-spatial-20261125/README.md) |
+| 3 | YOLO26x | 57.5 | — | — | [Ultralytics](https://docs.ultralytics.com/models/yolo26/#performance-metrics) |
+| 4 | RT-DETRv4-X | 57.0 | 74.6 | 62.1 | [RT-DETRv4 authors](https://github.com/AIMIA-PKU/RT-DETRv4/blob/55fefaaed7efe2a5f72d0a18fd4e05965e35c292/README.md) |
+| 5 | RT-DETRv4-L | 55.4 | 73.0 | 60.3 | [RT-DETRv4 authors](https://github.com/AIMIA-PKU/RT-DETRv4/blob/55fefaaed7efe2a5f72d0a18fd4e05965e35c292/README.md) |
+| 6 | YOLO26l | 55.0 | — | — | [Ultralytics](https://docs.ultralytics.com/models/yolo26/#performance-metrics) |
+| 7 | RT-DETRv4-M | 53.7 | 71.0 | 58.4 | [RT-DETRv4 authors](https://github.com/AIMIA-PKU/RT-DETRv4/blob/55fefaaed7efe2a5f72d0a18fd4e05965e35c292/README.md) |
+| 8 | YOLO26m | 53.1 | — | — | [Ultralytics](https://docs.ultralytics.com/models/yolo26/#performance-metrics) |
+| 9 | RT-DETRv4-S | 49.8 | 67.1 | 54.0 | [RT-DETRv4 authors](https://github.com/AIMIA-PKU/RT-DETRv4/blob/55fefaaed7efe2a5f72d0a18fd4e05965e35c292/README.md) |
+| 10 | YOLO26s | 48.6 | — | — | [Ultralytics](https://docs.ultralytics.com/models/yolo26/#performance-metrics) |
+
+YOLO26 entries use the standard validation AP column in the Ultralytics detection table. A dash means the cited table omits that metric. Bear v2 L’s COCO entry uses its best epoch-44 checkpoint. The eight-dataset fine-tunes started from its mixed-head epoch-49 checkpoint, which scored 63.2607 COCO AP. [L checkpoint comparison](validation/training/legacy-l-mix-20261125/README.md)
+
 ## Results by dataset
 
 Expand a dataset for validation and held-out test scores, sorted by that dataset’s test AP50:95.

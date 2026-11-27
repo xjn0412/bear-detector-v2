@@ -23,6 +23,25 @@ Bear Detector v2 是私有目标检测项目。空间融合模型将 ConvNeXt �
 
 [全部 80 组成绩与训练轮数](validation/benchmarks/cross-domain/eight-dataset-results.csv) · [八集平均成绩 CSV](validation/benchmarks/cross-domain/eight-dataset-means.csv)
 
+## COCO val2017 检测排名
+
+同一组十款检测器按 COCO val2017 边界框 AP50:95 降序排列。验证集含 5,000 张图像、80 个类别，输入尺寸为 640，AP 以百分制表示。Bear 使用本项目实测成绩，其他模型使用各自作者公布的成绩，各来源的评估实现可能不同。
+
+| 排名 | 模型 | AP50:95 | AP50 | AP75 | 成绩来源 |
+|---:|---|---:|---:|---:|---|
+| 1 | Bear v2 L | 63.33 | 80.75 | 69.47 | [本项目 · 第 44 轮](docs/models/BEAR_V2_L.md) |
+| 2 | Bear v2 S | 57.93 | 75.71 | 63.43 | [本项目 · 第 71 轮](validation/training/legacy-s-spatial-20261125/README.md) |
+| 3 | YOLO26x | 57.5 | — | — | [Ultralytics 官方](https://docs.ultralytics.com/models/yolo26/#performance-metrics) |
+| 4 | RT-DETRv4-X | 57.0 | 74.6 | 62.1 | [RT-DETRv4 官方](https://github.com/AIMIA-PKU/RT-DETRv4/blob/55fefaaed7efe2a5f72d0a18fd4e05965e35c292/README.md) |
+| 5 | RT-DETRv4-L | 55.4 | 73.0 | 60.3 | [RT-DETRv4 官方](https://github.com/AIMIA-PKU/RT-DETRv4/blob/55fefaaed7efe2a5f72d0a18fd4e05965e35c292/README.md) |
+| 6 | YOLO26l | 55.0 | — | — | [Ultralytics 官方](https://docs.ultralytics.com/models/yolo26/#performance-metrics) |
+| 7 | RT-DETRv4-M | 53.7 | 71.0 | 58.4 | [RT-DETRv4 官方](https://github.com/AIMIA-PKU/RT-DETRv4/blob/55fefaaed7efe2a5f72d0a18fd4e05965e35c292/README.md) |
+| 8 | YOLO26m | 53.1 | — | — | [Ultralytics 官方](https://docs.ultralytics.com/models/yolo26/#performance-metrics) |
+| 9 | RT-DETRv4-S | 49.8 | 67.1 | 54.0 | [RT-DETRv4 官方](https://github.com/AIMIA-PKU/RT-DETRv4/blob/55fefaaed7efe2a5f72d0a18fd4e05965e35c292/README.md) |
+| 10 | YOLO26s | 48.6 | — | — | [Ultralytics 官方](https://docs.ultralytics.com/models/yolo26/#performance-metrics) |
+
+YOLO26 采用官方检测表中的常规验证 AP 列。表中「—」表示引用的表格未提供该项。Bear v2 L 在 COCO 排名中采用最佳的第 44 轮权重。八数据集微调采用混合检测头的第 49 轮权重，其 COCO AP 为 63.2607。[L 检查点对照](validation/training/legacy-l-mix-20261125/README.md)
+
 ## 各数据集结果
 
 展开数据集可查看各模型的验证集及独立测试集成绩。每个表格按该数据集的测试 AP50:95 降序排列。
