@@ -42,6 +42,8 @@ The same ten detectors are ranked by bounding-box AP50:95 on COCO val2017 (5,000
 
 YOLO26 entries use the standard validation AP column in the Ultralytics detection table. A dash means the cited table omits that metric. Bear v2 L’s COCO entry uses its best epoch-44 checkpoint. The eight-dataset fine-tunes started from its mixed-head epoch-49 checkpoint, which scored 63.2607 COCO AP. [L checkpoint comparison](validation/training/legacy-l-mix-20261125/README.md)
 
+**S exchange experiment.** At epoch 112, enabling CNN–ViT exchange raised COCO AP from **58.400 to 58.655** and mean batch-one RTX 5090 forward latency from **18.89 to 21.95 ms**. [Matched results and compute costs](validation/training/s-exchange-20261130/README.md)
+
 ## Results by dataset
 
 Expand a dataset for validation and held-out test scores, sorted by that dataset’s test AP50:95.

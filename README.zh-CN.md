@@ -42,6 +42,8 @@ Bear Detector v2 是私有目标检测项目。空间融合模型将 ConvNeXt �
 
 YOLO26 采用官方检测表中的常规验证 AP 列。表中「—」表示引用的表格未提供该项。Bear v2 L 在 COCO 排名中采用最佳的第 44 轮权重。八数据集微调采用混合检测头的第 49 轮权重，其 COCO AP 为 63.2607。[L 检查点对照](validation/training/legacy-l-mix-20261125/README.md)
 
+**S 跨分支交互实验。** 第 112 轮，启用 CNN 与 ViT 的交互后，COCO AP 从 **58.400 升至 58.655**，RTX 5090 上单图前向平均延迟从 **18.89 增至 21.95 毫秒**。[同轮精度与计算成本对比](validation/training/s-exchange-20261130/README.md)
+
 ## 各数据集结果
 
 展开数据集可查看各模型的验证集及独立测试集成绩。每个表格按该数据集的测试 AP50:95 降序排列。
