@@ -4,6 +4,12 @@
 
 Bear Detector v2 is a private object detection project. Its spatial models combine ConvNeXt detail features with DINOv3 ViT patch tokens and feed a four-scale P2–P5 query decoder. Detection training uses COCO train2017. The backbones use external pretraining.
 
+## December 2026 benchmark update
+
+**Bear v2 L leads ten detectors at 60.28 mean test AP across six shared datasets, followed by the new S at 57.79 and YOLO26x at 55.97.** The December runs cover 14 datasets for S and six for each of the other nine detectors (68 results). The six-dataset mean weights each dataset equally. In separate COCO val2017 runs at 640, the latest evaluated L reached **63.35 AP** (epoch 39) and S reached **58.82 AP** (epoch 105). The downstream L runs used the released epoch-44 checkpoint.
+
+[Rankings and dataset results](validation/benchmarks/transfer-20261202/README.md) · [All 68 validation/test records](validation/benchmarks/transfer-20261202/results.csv) · [COCO checkpoint metrics](validation/benchmarks/transfer-20261202/coco-checkpoints.csv)
+
 ## Cross-dataset detection rankings
 
 **Bear v2 L ranks first across eight datasets with 51.39 mean held-out AP50:95, 3.10 points ahead of Bear v2 S.** All 80 model–dataset results are verified. Each detector was fine-tuned from its own COCO checkpoint at 640 × 640 and batch 8. Seventy-nine runs trained for 100 epochs. Bear v2 L on LoHi-WELD stopped after epoch 97 and used its best validation checkpoint from epoch 11. Validation AP50:95 selects each checkpoint. The ranking weights each test dataset equally and uses unrounded mean test AP50:95.
@@ -23,7 +29,7 @@ Bear Detector v2 is a private object detection project. Its spatial models combi
 
 [All 80 scores and training lengths](validation/benchmarks/cross-domain/eight-dataset-results.csv) · [Eight-dataset means CSV](validation/benchmarks/cross-domain/eight-dataset-means.csv)
 
-## COCO val2017 detection ranking
+## COCO val2017 detection ranking (eight-dataset benchmark models)
 
 The same ten detectors are ranked by bounding-box AP50:95 on COCO val2017 (5,000 images, 80 classes, input size 640). AP is in points on a 0–100 scale. Bear scores come from this project’s evaluations. The other scores come from the model authors, whose evaluation implementations can differ.
 

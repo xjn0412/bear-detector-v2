@@ -4,6 +4,12 @@
 
 Bear Detector v2 是私有目标检测项目。空间融合模型将 ConvNeXt 的局部细节与 DINOv3 ViT 的图像块特征融合，再交给 P2–P5 四尺度查询解码器。检测训练使用 COCO train2017，主干使用外部预训练权重。
 
+## 2026 年 12 月最新评测
+
+**十款检测器在六个共同数据集上完成微调，Bear v2 L 的平均测试 AP 为 60.28，排名第一；新版 S 以 57.79 排名第二，YOLO26x 以 55.97 排名第三。** 新版 S 覆盖 14 个数据集，另九款各覆盖 6 个，共 68 组，六集排名按数据集等权平均。在另行评测的 COCO val2017、640 输入下，新版 L 第 39 轮达 **63.35 AP**，新版 S 第 105 轮达 **58.82 AP**。本轮下游 L 微调使用仓库第 44 轮权重。
+
+[完整排名与逐数据集成绩](validation/benchmarks/transfer-20261202/README.md) · [68 组验证与测试记录](validation/benchmarks/transfer-20261202/results.csv) · [COCO 权重评测](validation/benchmarks/transfer-20261202/coco-checkpoints.csv)
+
 ## 跨数据集检测排名
 
 **Bear v2 L 在八个数据集上的平均测试 AP50:95 为 51.39，排名第一，比 Bear v2 S 高 3.10。** 十个模型的 80 组评测均已完成。每个模型从自身 COCO 权重出发，以 640 × 640、批量 8 微调。79 组训练满 100 轮；Bear v2 L 的 LoHi-WELD 训练在第 97 轮结束，使用验证集最优的第 11 轮检查点评估。按每个数据集的验证 AP50:95 选取权重，八个独立测试集等权，并按未舍入的平均测试 AP50:95 降序排名。
@@ -23,7 +29,7 @@ Bear Detector v2 是私有目标检测项目。空间融合模型将 ConvNeXt �
 
 [全部 80 组成绩与训练轮数](validation/benchmarks/cross-domain/eight-dataset-results.csv) · [八集平均成绩 CSV](validation/benchmarks/cross-domain/eight-dataset-means.csv)
 
-## COCO val2017 检测排名
+## COCO val2017 检测排名（原八集评测模型）
 
 同一组十款检测器按 COCO val2017 边界框 AP50:95 降序排列。验证集含 5,000 张图像、80 个类别，输入尺寸为 640，AP 以百分制表示。Bear 使用本项目实测成绩，其他模型使用各自作者公布的成绩，各来源的评估实现可能不同。
 
