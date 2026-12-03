@@ -53,6 +53,8 @@ The six-way dataset intersection was verified against all train, validation and 
 | Signature | 116 / 27 / 29 | 34 | 4 | 100.00 | 100.00 | 100.00 | 100.00 |
 | Tiger (boxes) | 170 / 42 / 44 | 69 | 39 | 87.13 | 84.77 | 100.00 | 100.00 |
 
+The 14-dataset S-only mean is **62.91 test AP**. Ten-model rankings use the six datasets all ten completed. [Suite means and ranks](../suite-mean-rankings.csv)
+
 ## Split notes for the six added datasets
 
 - **BCCD.** Official VOC image splits, exact pixel duplicates removed with priority test then val then train [Source](https://github.com/Shenggan/BCCD_Dataset)

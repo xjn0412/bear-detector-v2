@@ -4,39 +4,76 @@
 
 Bear Detector v2 is a private object detection project. Its spatial models combine ConvNeXt detail features with DINOv3 ViT patch tokens and feed a four-scale P2–P5 query decoder. Detection training uses COCO train2017. The backbones use external pretraining.
 
-## December 2026 benchmark update
+**Bear v2 L reaches 63.33 AP on COCO val2017** (epoch 44, 640 × 640, COCO train2017 detection supervision, no Objects365 detector pretraining). Bear L and S take the first two places in both the December six-dataset and original eight-dataset transfer suites.
 
-**Bear v2 L leads ten detectors at 60.28 mean test AP across six shared datasets, followed by the new S at 57.79 and YOLO26x at 55.97.** The December runs cover 14 datasets for S and six for each of the other nine detectors (68 results). The six-dataset mean weights each dataset equally. In separate COCO val2017 runs at 640, the latest evaluated L reached **63.35 AP** (epoch 39) and S reached **58.82 AP** (epoch 105). The downstream L runs used the released epoch-44 checkpoint.
-
-[Rankings and dataset results](validation/benchmarks/transfer-20261202/README.md) · [All 68 validation/test records](validation/benchmarks/transfer-20261202/results.csv) · [COCO checkpoint metrics](validation/benchmarks/transfer-20261202/coco-checkpoints.csv)
+[Suite rankings](#cross-dataset-detection-rankings) · [December results](#december-results-by-dataset) · [COCO](#coco-val2017-detection-ranking) · [Original eight datasets](#results-by-dataset-original-eight)
 
 ## Cross-dataset detection rankings
 
-**Bear v2 L ranks first across eight datasets with 51.39 mean held-out AP50:95, 3.10 points ahead of Bear v2 S.** All 80 model–dataset results are verified. Each detector was fine-tuned from its own COCO checkpoint at 640 × 640 and batch 8. Seventy-nine runs trained for 100 epochs. Bear v2 L on LoHi-WELD stopped after epoch 97 and used its best validation checkpoint from epoch 11. Validation AP50:95 selects each checkpoint. The ranking weights each test dataset equally and uses unrounded mean test AP50:95.
+Cells give equal-weight mean held-out box AP50:95 and within-suite rank. Unrounded means determine rank. December uses patience 30, S epoch 105 and L epoch 44. The eight-dataset suite used a 100-epoch budget (one run stopped at 97), historical spatial S and L initialized from the epoch-49 mixed head. Both industrial columns cover CR7, GC10, NEU and KSDD2. The fixed-100 four form a subset of the eight.
 
-| Rank | Model | Val AP | Test AP | Test AP50 | Test AP75 |
-|---:|---|---:|---:|---:|---:|
-| 1 | Bear v2 L | 51.34 | 51.39 | 82.33 | 54.36 |
-| 2 | Bear v2 S | 48.66 | 48.29 | 79.14 | 48.93 |
-| 3 | RT-DETRv4-L | 48.29 | 47.62 | 78.31 | 49.39 |
-| 4 | RT-DETRv4-X | 47.65 | 47.10 | 76.79 | 47.96 |
-| 5 | RT-DETRv4-M | 47.17 | 45.67 | 76.11 | 46.20 |
-| 6 | RT-DETRv4-S | 45.68 | 45.29 | 76.22 | 45.55 |
-| 7 | YOLO26s | 44.47 | 42.81 | 74.76 | 42.35 |
-| 8 | YOLO26m | 43.90 | 42.64 | 74.19 | 41.55 |
-| 9 | YOLO26l | 44.37 | 42.38 | 73.45 | 41.52 |
-| 10 | YOLO26x | 44.45 | 42.31 | 72.43 | 42.02 |
+| Detector | Six · December | Eight · 100-epoch budget | Industrial four · 100 epochs | Industrial four · patience 20 |
+|---|---:|---:|---:|---:|
+| Bear v2 L | **60.28** (#1) | **51.39** (#1) | **49.03** (#1) | **49.03** (#1) |
+| Bear v2 S | **57.79** (#2) | **48.29** (#2) | **47.23** (#3) | **47.23** (#3) |
+| YOLO26x | 55.97 (#3) | 42.31 (#10) | 36.14 (#10) | 34.98 (#10) |
+| YOLO26l | 55.52 (#4) | 42.38 (#9) | 36.91 (#9) | 36.82 (#9) |
+| YOLO26m | 55.28 (#5) | 42.64 (#8) | 37.90 (#8) | 37.90 (#8) |
+| RT-DETRv4-X | 54.90 (#6) | 47.10 (#4) | 46.13 (#4) | 46.13 (#4) |
+| YOLO26s | 54.90 (#7) | 42.81 (#7) | 38.60 (#7) | 38.52 (#7) |
+| RT-DETRv4-L | 54.82 (#8) | 47.62 (#3) | 48.58 (#2) | 48.58 (#2) |
+| RT-DETRv4-M | 53.89 (#9) | 45.67 (#5) | 45.99 (#5) | 45.99 (#5) |
+| RT-DETRv4-S | 53.10 (#10) | 45.29 (#6) | 45.82 (#6) | 45.82 (#6) |
 
-[All 80 scores and training lengths](validation/benchmarks/cross-domain/eight-dataset-results.csv) · [Eight-dataset means CSV](validation/benchmarks/cross-domain/eight-dataset-means.csv)
+[All suite means and ranks (CSV)](validation/benchmarks/suite-mean-rankings.csv) · [80 eight-dataset records](validation/benchmarks/cross-domain/eight-dataset-results.csv) · [40 industrial patience-20 records](validation/benchmarks/industrial-comparison.csv)
 
-## COCO val2017 detection ranking (eight-dataset benchmark models)
+## December results by dataset
+
+Ten detectors cover all six shared datasets. Bear L leads on Aquarium, LoHi-WELD, MinneApple and RSOD. Bear S leads on BCCD and Medical Pills. Cells give test AP50:95.
+
+| Dataset | Bear v2 L | Bear v2 S | YOLO26x | YOLO26l | YOLO26m | RT-DETRv4-X | YOLO26s | RT-DETRv4-L | RT-DETRv4-M | RT-DETRv4-S |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Aquarium | 62.65 | 55.43 | 53.65 | 52.33 | 52.33 | 48.91 | 51.29 | 50.04 | 48.29 | 45.26 |
+| BCCD | 64.26 | 65.06 | 61.40 | 60.96 | 61.85 | 60.39 | 62.40 | 60.61 | 59.19 | 59.18 |
+| LoHi-WELD | 28.72 | 28.18 | 26.07 | 26.16 | 25.61 | 26.92 | 26.17 | 26.98 | 24.86 | 26.07 |
+| Medical Pills | 80.68 | 80.92 | 80.48 | 80.68 | 80.33 | 78.34 | 78.14 | 78.95 | 79.88 | 80.21 |
+| MinneApple | 46.35 | 42.12 | 42.19 | 41.89 | 41.47 | 39.23 | 41.60 | 39.04 | 37.86 | 35.84 |
+| RSOD | 79.04 | 75.00 | 72.03 | 71.07 | 70.07 | 75.61 | 69.79 | 73.28 | 73.27 | 72.07 |
+
+<details>
+<summary>All 14 evaluations of the new Bear S</summary>
+
+| Dataset | Test images | Selected epoch | Val AP | Test AP | Test AP50 | Test AP75 |
+|---|---:|---:|---:|---:|---:|---:|
+| aquarium | 63 | 7 | 54.28 | 55.43 | 83.38 | 59.92 |
+| bccd | 72 | 11 | 63.67 | 65.06 | 91.10 | 74.97 |
+| brain-tumor | 137 | 10 | 78.08 | 71.45 | 95.02 | 83.30 |
+| cr7 | 410 | 7 | 59.44 | 56.92 | 85.76 | 59.52 |
+| gc10 | 230 | 15 | 36.17 | 38.45 | 70.89 | 35.94 |
+| ksdd2 | 1004 | 97 | 47.94 | 50.46 | 81.00 | 55.43 |
+| lohi-weld | 605 | 8 | 26.13 | 28.18 | 65.28 | 18.44 |
+| medical-pills | 18 | 11 | 79.08 | 80.92 | 99.94 | 98.86 |
+| minneapple | 331 | 8 | 44.13 | 42.12 | 78.30 | 41.39 |
+| neu-det | 181 | 16 | 49.13 | 47.98 | 79.73 | 49.33 |
+| oi-airplane | 36 | 15 | 88.35 | 83.93 | 91.96 | 87.39 |
+| rsod | 138 | 9 | 72.87 | 75.00 | 98.33 | 84.37 |
+| signature | 29 | 4 | 100.00 | 100.00 | 100.00 | 100.00 |
+| tiger-box | 44 | 39 | 87.13 | 84.77 | 100.00 | 100.00 |
+
+Across these 14 datasets, S achieves **62.91** mean held-out AP. The other nine detectors do not cover all 14.
+
+</details>
+
+[All 68 validation/test records](validation/benchmarks/transfer-20261202/results.csv) · [Splits, epochs, checkpoints and protocol](validation/benchmarks/transfer-20261202/README.md)
+
+## COCO val2017 detection ranking
 
 The same ten detectors are ranked by bounding-box AP50:95 on COCO val2017 (5,000 images, 80 classes, input size 640). AP is in points on a 0–100 scale. Bear scores come from this project’s evaluations. The other scores come from the model authors, whose evaluation implementations can differ.
 
 | Rank | Model | AP50:95 | AP50 | AP75 | Evaluation source |
 |---:|---|---:|---:|---:|---|
 | 1 | Bear v2 L | 63.33 | 80.75 | 69.47 | [Project · epoch 44](docs/models/BEAR_V2_L.md) |
-| 2 | Bear v2 S | 57.93 | 75.71 | 63.43 | [Project · epoch 71](validation/training/legacy-s-spatial-20261125/README.md) |
+| 2 | Bear v2 S (E105) | 58.82 | 76.31 | 64.54 | [Project validation](validation/benchmarks/transfer-20261202/coco-checkpoints.csv) |
 | 3 | YOLO26x | 57.5 | — | — | [Ultralytics](https://docs.ultralytics.com/models/yolo26/#performance-metrics) |
 | 4 | RT-DETRv4-X | 57.0 | 74.6 | 62.1 | [RT-DETRv4 authors](https://github.com/AIMIA-PKU/RT-DETRv4/blob/55fefaaed7efe2a5f72d0a18fd4e05965e35c292/README.md) |
 | 5 | RT-DETRv4-L | 55.4 | 73.0 | 60.3 | [RT-DETRv4 authors](https://github.com/AIMIA-PKU/RT-DETRv4/blob/55fefaaed7efe2a5f72d0a18fd4e05965e35c292/README.md) |
@@ -50,7 +87,7 @@ YOLO26 entries use the standard validation AP column in the Ultralytics detectio
 
 **S exchange experiment.** At epoch 112, enabling CNN–ViT exchange raised COCO AP from **58.400 to 58.655** and mean batch-one RTX 5090 forward latency from **18.89 to 21.95 ms**. [Matched results and compute costs](validation/training/s-exchange-20261130/README.md)
 
-## Results by dataset
+## Results by dataset (original eight)
 
 Expand a dataset for validation and held-out test scores, sorted by that dataset’s test AP50:95.
 
@@ -216,7 +253,7 @@ Four robotic weld-bead defects across low- and high-resolution camera views. Val
 
 [Dataset sources and split definitions](validation/benchmarks/cross-domain/README.md) · [Original four CSV](validation/benchmarks/cross-domain/fixed100-progress.csv) · [Expansion CSV](validation/benchmarks/cross-domain/expansion-progress.csv)
 
-## Performance on COCO val2017
+## Release checkpoint profiles on COCO val2017
 
 Best recorded checkpoints on the 5,000-image validation split at 640 × 640. AP is in points. Each row reports all metrics from the epoch selected by bbox AP50:95.
 
