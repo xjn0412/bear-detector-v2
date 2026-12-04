@@ -117,6 +117,43 @@ class FourScaleHybrid(nn.Module):
                          for i, (f, c, project) in enumerate(zip(features, context, self.projections)))
 
 
+
+@register()
+class VitSmallPlusPyramid(nn.Module):
+    """Build four detection scales from a single DINOv3 ViT-S+/16 pass."""
+    variant = 'vit_small_plus_patch16_dinov3'
+    pretrained_model = variant + '.lvd1689m'
+
+    def __init__(self, weights_path='', freeze_vit=True):
+        super().__init__()
+        self.body = timm.create_model(self.pretrained_model, pretrained=False,
+                                      img_size=640, num_classes=0,
+                                      checkpoint_path=weights_path or None)
+        self.freeze_vit = freeze_vit
+        if freeze_vit:
+            self.body.requires_grad_(False).eval()
+        width = self.body.embed_dim
+        self.p2 = nn.Sequential(nn.Conv2d(width, 32 * 16, 1), nn.PixelShuffle(4),
+                                SafeProjection(32, 192))
+        self.p3 = nn.Sequential(nn.Conv2d(width, 64 * 4, 1), nn.PixelShuffle(2),
+                                SafeProjection(64, 192))
+        self.p4 = SafeProjection(width, 192)
+
+    def train(self, mode=True):
+        super().train(mode)
+        if self.freeze_vit:
+            self.body.eval()
+        return self
+
+    def forward(self, x):
+        if x.shape[-2:] != (640, 640):
+            raise ValueError('Exact 640x640 input required')
+        early, middle, final = self.body.forward_intermediates(
+            x, indices=[2, 5, 11], norm=True, intermediates_only=True)
+        p4 = self.p4(final)
+        return self.p2(early), self.p3(middle), p4, F.avg_pool2d(p4, 2)
+
+
 @register()
 class FourScaleTransformer(DEIMTransformer):
     """FP32 decoder in every entry point, including direct model and export."""

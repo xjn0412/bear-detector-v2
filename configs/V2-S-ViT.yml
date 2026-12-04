@@ -1,0 +1,20 @@
+__include__: [V2-S.yml]
+
+output_dir: ./runs/coco640_v2_s_vit
+DEIM:
+  backbone: VitSmallPlusPyramid
+VitSmallPlusPyramid:
+  weights_path: ''
+  freeze_vit: true
+HybridEncoder:
+  in_channels: [192, 192, 192, 192]
+  hidden_dim: 192
+  dim_feedforward: 768
+FourScaleTransformer:
+  feat_channels: [192, 192, 192, 192]
+  hidden_dim: 192
+  num_queries: 600
+  num_points: [6, 6, 6, 6]
+  dim_feedforward: 1024
+PostProcessor:
+  num_top_queries: 600
