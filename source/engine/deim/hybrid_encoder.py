@@ -254,16 +254,28 @@ class RepNCSPELAN5(nn.Module):
         self.cv3 = nn.Sequential(CSPLayer2(c4, c4, n, 1, bias=bias, act=act, bottletype=VGGBlock))
         self.cv4 = ConvNormLayer_fuse(c3+(2*c4), c2, 1, 1, bias=bias, act=act)
 
+    def project_branches(self, branches):
+        if not getattr(self, 'split_p2_projection', False):
+            return self.cv4(torch.cat(branches, dim=1))
+        projection = self.cv4
+        fused = hasattr(projection, 'conv_bn_fused')
+        conv = projection.conv_bn_fused if fused else projection.conv
+        weights = conv.weight.split([x.shape[1] for x in branches], dim=1)
+        result = F.conv2d(branches[0], weights[0], conv.bias)
+        for branch, weight in zip(branches[1:], weights[1:]):
+            result.add_(F.conv2d(branch, weight))
+        return projection.act(result if fused else projection.norm(result))
+
     def forward_chunk(self, x):
         y = list(self.cv1(x).chunk(2, 1))
         y.extend((m(y[-1])) for m in [self.cv2, self.cv3])
-        out = self.cv4(torch.cat(y, 1))
+        out = self.project_branches(y)
         return out
 
     def forward(self, x):
         y = list(self.cv1(x).split((self.c, self.c), 1))
         y.extend(m(y[-1]) for m in [self.cv2, self.cv3])
-        out = self.cv4(torch.cat(y, 1))
+        out = self.project_branches(y)
         return out
 
 # transformer
@@ -355,6 +367,8 @@ class HybridEncoder(nn.Module):
                  version='dfine',
                  csp_type='csp',
                  fuse_op='cat',
+                 split_p2_projection=False,
+                 p2_bottleneck=None,
                  ):
         super().__init__()
         self.in_channels = in_channels
@@ -415,6 +429,13 @@ class HybridEncoder(nn.Module):
         for _ in range(len(in_channels) - 1, 0, -1):
             self.lateral_convs.append(copy.deepcopy(Lateral_Conv))
             self.fpn_blocks.append(copy.deepcopy(Fuse_Block))
+
+        if split_p2_projection or p2_bottleneck is not None:
+            if version != 'deim' or feat_strides[0] != 4:
+                raise ValueError('P2 fusion options require a stride-4 DEIM pyramid')
+            if p2_bottleneck is not None:
+                self.fpn_blocks[-1] = RepNCSPELAN5(c1, c2, c3, p2_bottleneck, num_blocks, act=act)
+            self.fpn_blocks[-1].split_p2_projection = split_p2_projection
 
         # bottom-up pan
         self.downsample_convs = nn.ModuleList()

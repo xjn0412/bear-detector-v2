@@ -1,0 +1,14 @@
+__include__: [spatial-l-e44.yml]
+VitLargeSpatial:
+  variant: S
+  exchange_width: 96
+  hidden_dim: 192
+HybridEncoder:
+  in_channels: [192, 192, 192, 192]
+  hidden_dim: 192
+  dim_feedforward: 768
+FourScaleTransformer:
+  feat_channels: [192, 192, 192, 192]
+  hidden_dim: 192
+  query_width: 192
+  dim_feedforward: 1024

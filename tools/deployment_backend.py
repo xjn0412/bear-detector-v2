@@ -4,10 +4,36 @@ from pathlib import Path
 from common import digest, load_model, Inference
 
 
+def cuda_graph_backend(core, postprocessor):
+    """One worker/stream per backend. Recapture when the input batch changes."""
+    import torch
+    from cuda_graph_inference import SpatialCudaGraph
+
+    model = core.cuda().eval()
+    post = postprocessor.cuda().deploy()
+    runner = None
+
+    @torch.inference_mode()
+    def forward(images, sizes):
+        nonlocal runner
+        if sizes.shape != (images.shape[0], 2) or sizes.device != images.device:
+            raise ValueError('Expected original image sizes [B, 2] on the input device')
+        if runner is None or images.shape[0] != runner.input.shape[0]:
+            runner = None  # release the previous graph pool before allocating another
+            runner = SpatialCudaGraph(model, images)
+        return post(runner(images), sizes)
+
+    forward.precision_report = {'selected': 'cuda-graph-fp16', 'decoder': 'fp32'}
+    return forward
+
+
 def load_backend(backend, config, checkpoint, engine_path=None):
     import torch
     if backend != 'tensorrt':
         cfg, core = load_model(config, checkpoint, deploy=True)
+        if backend == 'torch-cuda-graph':
+            forward = cuda_graph_backend(core, cfg.postprocessor)
+            return forward, int(cfg.yaml_cfg['num_classes']), {'inference_precision': forward.precision_report}
         model = Inference.create(core, cfg.postprocessor, backend == 'torch-amp').cuda().eval()
         return model, int(cfg.yaml_cfg['num_classes']), {'precision': 'Checked FP16 bulk + FP32 protected projections/context/decoder, with persistent FP32 fallback' if backend == 'torch-amp' else 'FP32', 'inference_precision': model.precision_report}
     import tensorrt as trt

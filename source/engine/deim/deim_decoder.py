@@ -93,6 +93,8 @@ class TransformerDecoderLayer(nn.Module):
             value,
             spatial_shapes)
 
+        if target2.shape[-1] != target.shape[-1]:
+            target2 = F.pad(target2, (0, target.shape[-1] - target2.shape[-1]))
         if self.use_gateway:
             target = self.gateway(target, self.dropout2(target2))
         else:
@@ -163,7 +165,9 @@ class TransformerDecoder(nn.Module):
                 attn_mask=None,
                 memory_mask=None,
                 dn_meta=None):
-        output = target
+        readout_width = target.shape[-1]
+        padding = self.layers[0].self_attn.embed_dim - readout_width
+        output = F.pad(target, (0, padding)) if padding else target
         output_detach = pred_corners_undetach = 0
         value = self.value_op(memory, None, None, memory_mask, spatial_shapes)
 
@@ -179,6 +183,9 @@ class TransformerDecoder(nn.Module):
         ref_points_detach = F.sigmoid(ref_points_unact)
         query_pos_embed = query_pos_head(ref_points_detach).clamp(min=-10, max=10)
 
+        if padding:
+            query_pos_embed = F.pad(query_pos_embed, (0, padding))
+
         for i, layer in enumerate(self.layers):
             ref_points_input = ref_points_detach.unsqueeze(2)
 
@@ -190,18 +197,19 @@ class TransformerDecoder(nn.Module):
 
             output = layer(output, ref_points_input, value, spatial_shapes, attn_mask, query_pos_embed)
 
+            readout = output[..., :readout_width] if padding else output
             if i == 0 :
                 # Initial bounding box predictions with inverse sigmoid refinement
-                pre_bboxes = F.sigmoid(pre_bbox_head(output) + inverse_sigmoid(ref_points_detach))
-                pre_scores = score_head[0](output)
+                pre_bboxes = F.sigmoid(pre_bbox_head(readout) + inverse_sigmoid(ref_points_detach))
+                pre_scores = score_head[0](readout)
                 ref_points_initial = pre_bboxes.detach()
 
             # Refine bounding box corners using FDR, integrating previous layer's corrections
-            pred_corners = bbox_head[i](output + output_detach) + pred_corners_undetach
+            pred_corners = bbox_head[i](readout + output_detach) + pred_corners_undetach
             inter_ref_bbox = distance2bbox(ref_points_initial, integral(pred_corners, project), reg_scale)
 
             if self.training or i == self.eval_idx:
-                scores = score_head[i](output)
+                scores = score_head[i](readout)
                 # Lqe does not affect the performance here.
                 scores = self.lqe_layers[i](scores, pred_corners)
                 dec_out_logits.append(scores)
@@ -214,7 +222,7 @@ class TransformerDecoder(nn.Module):
 
             pred_corners_undetach = pred_corners
             ref_points_detach = inter_ref_bbox.detach()
-            output_detach = output.detach()
+            output_detach = readout.detach()
 
         return torch.stack(dec_out_bboxes), torch.stack(dec_out_logits), \
                torch.stack(dec_out_pred_corners), torch.stack(dec_out_refs), pre_bboxes, pre_scores
@@ -254,6 +262,7 @@ class DEIMTransformer(nn.Module):
                  use_gateway=True,
                  share_bbox_head=False,
                  share_score_head=False,
+                 query_width=None,
                  ):
         super().__init__()
         assert len(feat_channels) <= num_levels
@@ -290,10 +299,18 @@ class DEIMTransformer(nn.Module):
         # Transformer module
         self.up = nn.Parameter(torch.tensor([0.5]), requires_grad=False)
         self.reg_scale = nn.Parameter(torch.tensor([reg_scale]), requires_grad=False)
-        decoder_layer = TransformerDecoderLayer(hidden_dim, nhead, dim_feedforward, dropout, \
+        query_width = hidden_dim if query_width is None else query_width
+        if query_width < hidden_dim or (query_width != hidden_dim and layer_scale != 1):
+            raise ValueError('A widened query requires query_width >= hidden_dim and layer_scale=1')
+        decoder_layer = TransformerDecoderLayer(query_width, nhead, dim_feedforward, dropout, \
             activation, num_levels, num_points, cross_attn_method=cross_attn_method, use_gateway=use_gateway)
-        decoder_layer_wide = TransformerDecoderLayer(hidden_dim, nhead, dim_feedforward, dropout, \
+        decoder_layer_wide = TransformerDecoderLayer(query_width, nhead, dim_feedforward, dropout, \
             activation, num_levels, num_points, cross_attn_method=cross_attn_method, layer_scale=layer_scale, use_gateway=use_gateway)
+        if query_width != hidden_dim:
+            # Preserve E44's RMSNorm scaling after widening from 384 to 768.
+            for layer in (decoder_layer, decoder_layer_wide):
+                for norm in (layer.norm1, layer.gateway.norm if use_gateway else layer.norm2, layer.norm3):
+                    norm.eps *= hidden_dim / query_width
         self.decoder = TransformerDecoder(hidden_dim, decoder_layer, decoder_layer_wide, num_layers, nhead,
                                           reg_max, self.reg_scale, self.up, eval_idx, layer_scale, act=activation)
       # denoising

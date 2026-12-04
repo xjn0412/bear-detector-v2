@@ -1,7 +1,7 @@
 """Full COCO validation of a selected deployment backend, with finite guards.
 
 Accuracy only: separate from isolated latency measurement. Uses the compiled
-faster-coco-eval COCO metric, maximum300 detections/image, original category IDs.
+faster-coco-eval COCO metric, configured detection count per image, original category IDs.
 """
 import argparse
 import json
@@ -15,7 +15,7 @@ from coco_metrics import ground_truth
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--backend', choices=['torch-fp32', 'torch-amp', 'tensorrt'], required=True)
+    p.add_argument('--backend', choices=['torch-fp32', 'torch-amp', 'torch-cuda-graph', 'tensorrt'], required=True)
     for k in ['config', 'checkpoint', 'annotations', 'images', 'output']:
         p.add_argument('--' + k, required=True)
     p.add_argument('--engine')
@@ -102,7 +102,7 @@ def main():
     report = dict(backend=a.backend, images=len(selected), full_coco_val2017=len(selected)==5000,
         checkpoint_sha256=digest(a.checkpoint), annotations_sha256=digest(a.annotations),
         predictions_sha256=digest(pred), batch_size=a.batch_size if a.backend!='tensorrt' else 1,
-        input=640, metric='faster-coco-eval box AP50:95, maxDets100 standard COCO summary; top300 predictions',
+        input=640, metric='faster-coco-eval box AP50:95, maxDets100 standard COCO summary; configured top-k predictions',
         finite_outputs=True, annotation_ids_reindexed=True, elapsed_seconds=time.time()-started, **metrics, **extra)
     out.write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report), flush=True)

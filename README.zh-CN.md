@@ -13,6 +13,8 @@ Bear v2 用 ConvNeXt 提取局部细节，用 DINOv3 ViT 提取全图特征。�
 
 AP 为 COCO val2017 边界框指标，按 0–100 计分。L 的计算量按每次乘加两次浮点运算统计。表中横线表示缺少 E105 对应的测量记录。[L 计算量记录](validation/training/legacy-l-mix-20261125/epoch44-deploy-profile.json)
 
+[S / L CUDA Graph 推理指南](docs/guides/SPATIAL_CUDA_GRAPH.md) 提供各权重对应的配置、调用示例，以及 RTX 5090 实测延迟和吞吐量。
+
 ## L 模型结构
 
 | 组件 | L · E44 |

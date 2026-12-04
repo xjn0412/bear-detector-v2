@@ -110,3 +110,4 @@ class DeepStageHybrid(nn.Module):
 
 # Register v2 without changing the v1 model/state-dict layout.
 import backbone_v2  # noqa: E402,F401
+import spatial_backbone  # register the spatial S and L models

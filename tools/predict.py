@@ -11,19 +11,25 @@ def main():
         p.add_argument('--'+key, required=True)
     p.add_argument('--classes', help='Prepared run classes.json, for names/original IDs')
     p.add_argument('--device', choices=['cuda', 'cpu'], default='cuda')
-    p.add_argument('--amp', action='store_true')
+    precision = p.add_mutually_exclusive_group()
+    precision.add_argument('--amp', action='store_true')
+    precision.add_argument('--cuda-graph', action='store_true', help='Capture the spatial S/L FP16 forward')
     p.add_argument('--threshold', type=float, default=0.3)
     a = p.parse_args()
     if not 0 <= a.threshold <= 1:
         p.error('Threshold must be in [0,1]')
-    if a.amp and a.device != 'cuda':
-        p.error('--amp is supported on CUDA only')
+    if (a.amp or a.cuda_graph) and a.device != 'cuda':
+        p.error('--amp and --cuda-graph require CUDA')
     import torch
     import numpy as np
     from PIL import Image
     torch.set_num_threads(4)
     cfg, core = load_model(a.config, a.checkpoint, deploy=True)
-    model = Inference.create(core, cfg.postprocessor, amp=a.amp).to(a.device)
+    if a.cuda_graph:
+        from deployment_backend import cuda_graph_backend
+        model = cuda_graph_backend(core, cfg.postprocessor)
+    else:
+        model = Inference.create(core, cfg.postprocessor, amp=a.amp).to(a.device)
     image = Image.open(a.image).convert('RGB')
     w, h = image.size
     arr = torch.from_numpy(np.array(image.resize((640, 640), Image.Resampling.BILINEAR), copy=True)).permute(2, 0, 1).float()/255

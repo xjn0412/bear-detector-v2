@@ -1,0 +1,5 @@
+__include__: [../../validation/training/legacy-l-mix-20261125/epoch44.yml]
+FourScaleTransformer:
+  query_width: 768
+HybridEncoder:
+  split_p2_projection: true

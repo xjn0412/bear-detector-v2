@@ -1,4 +1,4 @@
-"""Batch1 eager CUDA-event latency: GPU inputs through top300; no CUDA Graph.
+"""Batch CUDA-event latency from GPU inputs through detection postprocessing.
 
 Preprocessing/host transfers excluded. TensorRT includes device-buffer copies.
 Each command must run alone on a GPU with no mining/training/build workload.
@@ -15,14 +15,17 @@ from deployment_backend import load_backend, image_tensor
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--backend', choices=['torch-fp32', 'torch-amp', 'tensorrt'], required=True)
+    p.add_argument('--backend', choices=['torch-fp32', 'torch-amp', 'torch-cuda-graph', 'tensorrt'], required=True)
     for k in ['config', 'checkpoint', 'image', 'output']:
         p.add_argument('--' + k, required=True)
     p.add_argument('--engine')
+    p.add_argument('--batch-size', type=int, default=1)
     p.add_argument('--warmup', type=int, default=100)
     p.add_argument('--iterations', type=int, default=300)
     p.add_argument('--repeats', type=int, default=3)
     a = p.parse_args()
+    if a.batch_size < 1 or (a.backend == 'tensorrt' and a.batch_size != 1):
+        p.error('Use a positive batch size; the exported TensorRT engine uses batch one')
     if a.warmup < 1 or a.iterations < 1 or a.repeats < 1:
         p.error('warmup/iterations/repeats must be positive')
     if a.backend == 'tensorrt' and not a.engine:
@@ -37,6 +40,9 @@ def main():
     forward, nc, extra = load_backend(a.backend, a.config, a.checkpoint, a.engine)
     x, sz = image_tensor(a.image)
     x, sz = x.unsqueeze(0).cuda(), sz.unsqueeze(0).cuda()
+    if a.batch_size > 1:
+        x = x.repeat(a.batch_size, 1, 1, 1)
+        sz = sz.repeat(a.batch_size, 1)
     rounds = []
     samples = []
     with torch.inference_mode():
@@ -65,9 +71,9 @@ def main():
         if values[0].strip() == str(os.getpid()):
             process_mib = int(values[1].strip())
     report = dict(backend=a.backend, checkpoint_sha256=digest(a.checkpoint), image_sha256=digest(a.image),
-        input=[1, 3, 640, 640], classes=nc, mean_ms=statistics.mean(samples),
+        input=[a.batch_size, 3, 640, 640], classes=nc, mean_ms=statistics.mean(samples),
         median_ms=statistics.median(samples), p95_ms=float(np.percentile(samples, 95)),
-        FPS=1000 / statistics.mean(samples), round_mean_ms=rounds,
+        FPS=1000 * a.batch_size / statistics.mean(samples), round_mean_ms=rounds,
         round_mean_cv_pct=100 * statistics.pstdev(rounds) / statistics.mean(rounds),
         warmup=a.warmup, iterations_per_round=a.iterations, repeats=a.repeats,
         torch_peak_allocated_GiB=torch.cuda.max_memory_allocated() / 2**30,

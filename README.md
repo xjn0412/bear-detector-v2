@@ -13,6 +13,8 @@ Bear v2 combines ConvNeXt features for local detail with DINOv3 ViT features for
 
 AP is COCO val2017 box AP on a 0–100 scale. The L profile counts two FLOPs per multiply–accumulate. Dashes indicate measurements unavailable for E105. [L compute profile](validation/training/legacy-l-mix-20261125/epoch44-deploy-profile.json)
 
+[CUDA Graph inference for S and L](docs/guides/SPATIAL_CUDA_GRAPH.md) includes matching configurations, usage and RTX 5090 latency and throughput measurements.
+
 ## L architecture
 
 | Component | L · E44 |
