@@ -7,9 +7,7 @@
 | Compare S and L at 640 / 对比 S 与 L | [COCO results and model records](../README.md) · [中文首页](../README.zh-CN.md) |
 | Bear v2 L · epoch 44 | [Checkpoint size and checksum](models/BEAR_V2_L.md) · [Configuration](../validation/training/legacy-l-mix-20261125/epoch44.yml) · [Epoch history](../validation/training/legacy-l-mix-20261125/ancestor-width768-epochs.csv) |
 | Bear v2 S · epoch 105 | [COCO metrics](../validation/benchmarks/transfer-20261202/coco-checkpoints.csv) · [December transfer results](../validation/benchmarks/transfer-20261202/README.md) |
-| Bear v2 S · original spatial model / 初版空间融合模型 | [Architecture and profile](../validation/training/legacy-s-spatial-20261125/README.md) · [87 epochs](../validation/training/legacy-s-spatial-20261125/epochs.csv) |
-| S exchange and RTX 5090 latency / S 交换与推理延迟 | [Epoch-112 ablation and timing protocol](../validation/training/s-exchange-20261130/README.md) |
-| Transfer rankings / 迁移学习排名 | [Ten shared datasets](../validation/benchmarks/combined-rankings.csv) · [All validation and test records](../validation/benchmarks/combined-records.csv) |
+| Transfer rankings / 迁移学习排名 | [Ten shared datasets with S E105](../README.md#cross-dataset-detection-rankings) · [All validation and test records](../validation/benchmarks/combined-records.csv) |
 | Compare industrial fine-tuning / 对比工业缺陷微调 | [Validation, test, latency and throughput](../validation/benchmarks/spatial-industrial-20261125/README.md) |
 | Train the earlier pooled-context family / 训练早期池化上下文模型 | [Architecture, precision and commands](models/ARCHITECTURE_V2.md) · [COCO training policy](benchmarks/V2_COCO_TRAINING.md) · [Batch capacity](benchmarks/V2_BATCH_CAPACITY.md) |
 | Check the pooled-context implementation / 查看早期模型验证 | [Numerical checks and compute profile](../validation/v2/README.md) |
