@@ -41,3 +41,16 @@ Inference used the two epoch-112 checkpoints on the same idle RTX 5090, PyTorch 
 GFLOPs count the CPU FP32 deployed graph at 640 using two operations per multiply–accumulate and seven per bilinear grid-sampled output element. Most elementwise work and memory traffic are excluded. Exchange-on used an FP32 fallback during earlier training. From epoch 71 it used output scaling with FP32-protected exchange under AMP. E101–117 captures sustained training under that later recipe. Cumulative GPU-hours include the earlier precision differences and exclude downtime and checkpoint I/O.
 
 Best checkpoint SHA-256 values at epoch 112 are `c4ec00bd59d172361d59353f06954eb6beb22020e0c752e2499c5c0c38cb6ede` (on) and `7a020503203253473a264b96d2e318b86b971b9753172c4b2afe3bf0d685288d` (off).
+
+## Matched CUDA Graph benchmark at 640 × 640
+
+Both saved epoch-112 checkpoints were verified against the SHA-256 values above. The off preset bypasses all four exchanges and retains the original 192-channel neck. Each checkpoint ran on the same RTX 5090 in separate batch-one and batch-eight processes. GPU timing includes decoding the model outputs into detections. Image preprocessing, transfers to the GPU and graph capture are outside the timed region.
+
+| E112 checkpoint | Eager B1 ms | Graph B1 ms | Graph B1 p95 ms | Eager B8 img/s | Graph B8 ms/batch | Graph B8 img/s |
+|---|---:|---:|---:|---:|---:|---:|
+| Exchange off | 19.39 | 7.39 | 7.40 | 172.1 | 45.70 | 175.0 |
+| Exchange on | 22.27 | 9.07 | 9.08 | 138.0 | 57.16 | 140.0 |
+
+Disabling exchange reduced batch-one graph latency by 18.5% and increased batch-eight graph throughput by 25.1%. Both models used FP16 autocast, their protected FP32 paths and TF32 disabled. Each backend used 15 warm-ups followed by 3 rounds of 30 timed forwards with resident GPU inputs. Both passed finite-output and eager/graph comparisons on the COCO image and its horizontal flip.
+
+[Exchange-off inference preset](../../../configs/inference/spatial-s-e112-off.yml) · [Per-round and percentile measurements](rtx5090-e112-timing.json) · [Reproduction harness](../../benchmarks/rtx5090-640-20261204/benchmark.py)
