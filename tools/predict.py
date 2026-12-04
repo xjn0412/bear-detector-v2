@@ -14,18 +14,26 @@ def main():
     precision = p.add_mutually_exclusive_group()
     precision.add_argument('--amp', action='store_true')
     precision.add_argument('--cuda-graph', action='store_true', help='Capture the spatial S/L FP16 forward')
+    precision.add_argument('--half-off', action='store_true', help='Use FP16 weights and CUDA Graphs for exchange-off Spatial S')
     p.add_argument('--threshold', type=float, default=0.3)
+    p.add_argument('--tf32', action='store_true', help='Allow TensorFloat-32 matmul and convolution in this inference process')
     a = p.parse_args()
     if not 0 <= a.threshold <= 1:
         p.error('Threshold must be in [0,1]')
-    if (a.amp or a.cuda_graph) and a.device != 'cuda':
-        p.error('--amp and --cuda-graph require CUDA')
+    if (a.amp or a.cuda_graph or a.half_off) and a.device != 'cuda':
+        p.error('The selected precision mode requires CUDA')
     import torch
+    if a.tf32:
+        torch.backends.cuda.matmul.allow_tf32 = True
+        torch.backends.cudnn.allow_tf32 = True
     import numpy as np
     from PIL import Image
     torch.set_num_threads(4)
     cfg, core = load_model(a.config, a.checkpoint, deploy=True)
-    if a.cuda_graph:
+    if a.half_off:
+        from spatial_off_fp16 import half_backend
+        model = half_backend(core, cfg.postprocessor, True)
+    elif a.cuda_graph:
         from deployment_backend import cuda_graph_backend
         model = cuda_graph_backend(core, cfg.postprocessor)
     else:

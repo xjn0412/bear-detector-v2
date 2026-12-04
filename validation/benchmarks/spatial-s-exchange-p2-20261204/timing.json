@@ -1,0 +1,1882 @@
+{
+  "E112-off-1": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-s-e112-off.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "7a020503203253473a264b96d2e318b86b971b9753172c4b2afe3bf0d685288d",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 19.393724483913847,
+        "p50_ms": 19.38425636291504,
+        "p95_ms": 19.471391868591308,
+        "images_s": 51.56307138576974,
+        "round_mean_ms": [
+          19.372280502319335,
+          19.415856043497723,
+          19.39303690592448
+        ]
+      },
+      "graph": {
+        "mean_ms": 7.391267204284668,
+        "p50_ms": 7.387423992156982,
+        "p95_ms": 7.398451209068298,
+        "images_s": 135.29479754436514,
+        "round_mean_ms": [
+          7.384130144119263,
+          7.392515198389689,
+          7.397156270345052
+        ]
+      }
+    }
+  },
+  "E112-off-8": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-s-e112-off.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "7a020503203253473a264b96d2e318b86b971b9753172c4b2afe3bf0d685288d",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 46.47661912706163,
+        "p50_ms": 46.46868705749512,
+        "p95_ms": 46.54184894561767,
+        "images_s": 172.1295599864727,
+        "round_mean_ms": [
+          46.43745180765788,
+          46.47778803507487,
+          46.51461753845215
+        ]
+      },
+      "graph": {
+        "mean_ms": 45.70154978434245,
+        "p50_ms": 45.70380783081055,
+        "p95_ms": 45.74435291290283,
+        "images_s": 175.0487683185929,
+        "round_mean_ms": [
+          45.68250554402669,
+          45.701494216918945,
+          45.720649592081706
+        ]
+      }
+    }
+  },
+  "E112-on-1": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-s-e112.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "c4ec00bd59d172361d59353f06954eb6beb22020e0c752e2499c5c0c38cb6ede",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 22.27441249423557,
+        "p50_ms": 22.1911039352417,
+        "p95_ms": 22.282816219329835,
+        "images_s": 44.8945623261126,
+        "round_mean_ms": [
+          22.182663599650066,
+          22.18851947784424,
+          22.4520544052124
+        ]
+      },
+      "graph": {
+        "mean_ms": 9.072250260247124,
+        "p50_ms": 9.068063735961914,
+        "p95_ms": 9.077315187454223,
+        "images_s": 110.22623619432214,
+        "round_mean_ms": [
+          9.067541281382242,
+          9.073510424296062,
+          9.075699075063069
+        ]
+      }
+    }
+  },
+  "E112-on-8": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-s-e112.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "c4ec00bd59d172361d59353f06954eb6beb22020e0c752e2499c5c0c38cb6ede",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 57.986242336697046,
+        "p50_ms": 57.97859191894531,
+        "p95_ms": 58.065483474731444,
+        "images_s": 137.96375963712237,
+        "round_mean_ms": [
+          57.95026969909668,
+          57.98645439147949,
+          58.022002919514975
+        ]
+      },
+      "graph": {
+        "mean_ms": 57.158891932169595,
+        "p50_ms": 57.160383224487305,
+        "p95_ms": 57.21882343292236,
+        "images_s": 139.9607257868748,
+        "round_mean_ms": [
+          57.144354248046874,
+          57.15892740885417,
+          57.173394139607744
+        ]
+      }
+    }
+  },
+  "S-control-1": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-s-neck128.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "9c61870d219e9a1bf3bfb435d976cbff62bbf0a75d52e8b22efff868399b7016",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 22.474874390496147,
+        "p50_ms": 22.4703369140625,
+        "p95_ms": 22.557949256896972,
+        "images_s": 44.49413076243334,
+        "round_mean_ms": [
+          22.45231056213379,
+          22.483620389302573,
+          22.488692220052084
+        ]
+      },
+      "graph": {
+        "mean_ms": 8.722336345248753,
+        "p50_ms": 8.716959953308105,
+        "p95_ms": 8.72983193397522,
+        "images_s": 114.64818145252124,
+        "round_mean_ms": [
+          8.723302332560221,
+          8.72211939493815,
+          8.721587308247884
+        ]
+      }
+    }
+  },
+  "S-control-8": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-s-neck128.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "9c61870d219e9a1bf3bfb435d976cbff62bbf0a75d52e8b22efff868399b7016",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 54.861963441636824,
+        "p50_ms": 54.782400131225586,
+        "p95_ms": 54.853240203857425,
+        "images_s": 145.82051932046778,
+        "round_mean_ms": [
+          54.7241024017334,
+          54.8943297068278,
+          54.967458216349286
+        ]
+      },
+      "graph": {
+        "mean_ms": 54.04837337070041,
+        "p50_ms": 54.04433631896973,
+        "p95_ms": 54.092285537719725,
+        "images_s": 148.01555534577466,
+        "round_mean_ms": [
+          54.025339889526364,
+          54.048727416992186,
+          54.07105280558268
+        ]
+      }
+    }
+  },
+  "S-tf32-1": {
+    "family": "bear",
+    "tf32": true,
+    "config": "spatial-s-neck128.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "9c61870d219e9a1bf3bfb435d976cbff62bbf0a75d52e8b22efff868399b7016",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 22.431491872999402,
+        "p50_ms": 22.34452724456787,
+        "p95_ms": 22.479970932006836,
+        "images_s": 44.58018243555577,
+        "round_mean_ms": [
+          22.585931650797527,
+          22.34213333129883,
+          22.366410636901854
+        ]
+      },
+      "graph": {
+        "mean_ms": 7.8238325119018555,
+        "p50_ms": 7.818848133087158,
+        "p95_ms": 7.828127861022949,
+        "images_s": 127.81459706336621,
+        "round_mean_ms": [
+          7.822084252039591,
+          7.824914089838663,
+          7.824499193827311
+        ]
+      }
+    }
+  },
+  "S-tf32-8": {
+    "family": "bear",
+    "tf32": true,
+    "config": "spatial-s-neck128.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "9c61870d219e9a1bf3bfb435d976cbff62bbf0a75d52e8b22efff868399b7016",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 50.50133463541667,
+        "p50_ms": 50.49753761291504,
+        "p95_ms": 50.57238540649414,
+        "images_s": 158.41165501375852,
+        "round_mean_ms": [
+          50.484221649169925,
+          50.49992510477702,
+          50.51985715230306
+        ]
+      },
+      "graph": {
+        "mean_ms": 49.68917473687066,
+        "p50_ms": 49.68560028076172,
+        "p95_ms": 49.74748935699463,
+        "images_s": 161.00086271031972,
+        "round_mean_ms": [
+          49.67454617818196,
+          49.68623364766439,
+          49.70674438476563
+        ]
+      }
+    }
+  },
+  "S-exchange-1": {
+    "family": "bear",
+    "tf32": true,
+    "config": "spatial-s-neck128-fused.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "9c61870d219e9a1bf3bfb435d976cbff62bbf0a75d52e8b22efff868399b7016",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 22.278654882642957,
+        "p50_ms": 22.27881622314453,
+        "p95_ms": 22.354656219482422,
+        "images_s": 44.88601332834903,
+        "round_mean_ms": [
+          22.284650484720867,
+          22.26417287190755,
+          22.287141291300454
+        ]
+      },
+      "graph": {
+        "mean_ms": 7.556567811965943,
+        "p50_ms": 7.551231861114502,
+        "p95_ms": 7.5610288143157955,
+        "images_s": 132.33521155153065,
+        "round_mean_ms": [
+          7.557039976119995,
+          7.556435187657674,
+          7.5562282721201575
+        ]
+      }
+    }
+  },
+  "S-exchange-8": {
+    "family": "bear",
+    "tf32": true,
+    "config": "spatial-s-neck128-fused.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "9c61870d219e9a1bf3bfb435d976cbff62bbf0a75d52e8b22efff868399b7016",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 47.55629111395942,
+        "p50_ms": 47.552927017211914,
+        "p95_ms": 47.61436176300049,
+        "images_s": 168.22169712161855,
+        "round_mean_ms": [
+          47.52463607788086,
+          47.55787213643392,
+          47.586365127563475
+        ]
+      },
+      "graph": {
+        "mean_ms": 46.705124918619795,
+        "p50_ms": 46.70076942443848,
+        "p95_ms": 46.76293830871582,
+        "images_s": 171.28741254711136,
+        "round_mean_ms": [
+          46.6900883992513,
+          46.70883305867513,
+          46.716453297932944
+        ]
+      }
+    }
+  },
+  "S-p2lite-1": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-s-neck128-p2lite.yml",
+    "checkpoint": "p2lite.pt",
+    "checkpoint_sha256": "b370b764fcb551c43e6ea5a977beae22af71557a1cd0fe7088130715e051b04e",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 23.03411939409044,
+        "p50_ms": 23.027135848999023,
+        "p95_ms": 23.110953426361085,
+        "images_s": 43.41385849795312,
+        "round_mean_ms": [
+          23.044180170694986,
+          23.04815781911214,
+          23.010020192464193
+        ]
+      },
+      "graph": {
+        "mean_ms": 8.575532796647813,
+        "p50_ms": 8.571088314056396,
+        "p95_ms": 8.577841472625732,
+        "images_s": 116.61083033708428,
+        "round_mean_ms": [
+          8.572455437978109,
+          8.577509307861328,
+          8.576633644104003
+        ]
+      }
+    }
+  },
+  "S-p2lite-8": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-s-neck128-p2lite.yml",
+    "checkpoint": "p2lite.pt",
+    "checkpoint_sha256": "b370b764fcb551c43e6ea5a977beae22af71557a1cd0fe7088130715e051b04e",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 53.50286759270562,
+        "p50_ms": 53.49395179748535,
+        "p95_ms": 53.5758337020874,
+        "images_s": 149.5246957770669,
+        "round_mean_ms": [
+          53.48242746988932,
+          53.50946273803711,
+          53.51671257019043
+        ]
+      },
+      "graph": {
+        "mean_ms": 52.672475560506186,
+        "p50_ms": 52.66559982299805,
+        "p95_ms": 52.74076538085937,
+        "images_s": 151.8819822852298,
+        "round_mean_ms": [
+          52.64479751586914,
+          52.67403920491537,
+          52.69858996073405
+        ]
+      }
+    }
+  },
+  "S-combined-1": {
+    "family": "bear",
+    "tf32": true,
+    "config": "spatial-s-neck128-p2lite-fused.yml",
+    "checkpoint": "p2lite.pt",
+    "checkpoint_sha256": "b370b764fcb551c43e6ea5a977beae22af71557a1cd0fe7088130715e051b04e",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 22.151416227552627,
+        "p50_ms": 22.145376205444336,
+        "p95_ms": 22.255581378936768,
+        "images_s": 45.14384045369382,
+        "round_mean_ms": [
+          22.177069981892902,
+          22.147289657592772,
+          22.129889043172202
+        ]
+      },
+      "graph": {
+        "mean_ms": 7.380051936043634,
+        "p50_ms": 7.375024080276489,
+        "p95_ms": 7.381187295913696,
+        "images_s": 135.50040144244423,
+        "round_mean_ms": [
+          7.380878973007202,
+          7.379809093475342,
+          7.379467741648356
+        ]
+      }
+    }
+  },
+  "S-combined-8": {
+    "family": "bear",
+    "tf32": true,
+    "config": "spatial-s-neck128-p2lite-fused.yml",
+    "checkpoint": "p2lite.pt",
+    "checkpoint_sha256": "b370b764fcb551c43e6ea5a977beae22af71557a1cd0fe7088130715e051b04e",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 45.99047342936198,
+        "p50_ms": 45.984384536743164,
+        "p95_ms": 46.05879383087158,
+        "images_s": 173.94906821925673,
+        "round_mean_ms": [
+          45.95386899312337,
+          46.00401178995768,
+          46.013539505004886
+        ]
+      },
+      "graph": {
+        "mean_ms": 45.17685555352105,
+        "p50_ms": 45.17452812194824,
+        "p95_ms": 45.23806743621826,
+        "images_s": 177.08182435411854,
+        "round_mean_ms": [
+          45.15808753967285,
+          45.170367050170896,
+          45.2021120707194
+        ]
+      }
+    }
+  },
+  "S-fused-1": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-s-neck128-fused.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "9c61870d219e9a1bf3bfb435d976cbff62bbf0a75d52e8b22efff868399b7016",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 22.24150994618734,
+        "p50_ms": 22.225232124328613,
+        "p95_ms": 22.309606266021728,
+        "images_s": 44.960976229557694,
+        "round_mean_ms": [
+          22.242128944396974,
+          22.261871910095216,
+          22.220528984069823
+        ]
+      },
+      "graph": {
+        "mean_ms": 8.461995050642226,
+        "p50_ms": 8.457375526428223,
+        "p95_ms": 8.46782751083374,
+        "images_s": 118.17544137231617,
+        "round_mean_ms": [
+          8.463309955596923,
+          8.461414337158203,
+          8.46126085917155
+        ]
+      }
+    }
+  },
+  "S-fused-8": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-s-neck128-fused.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "9c61870d219e9a1bf3bfb435d976cbff62bbf0a75d52e8b22efff868399b7016",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 52.025308227539064,
+        "p50_ms": 52.01905632019043,
+        "p95_ms": 52.06544857025146,
+        "images_s": 153.77131385769056,
+        "round_mean_ms": [
+          52.036760584513345,
+          51.9982421875,
+          52.04092191060384
+        ]
+      },
+      "graph": {
+        "mean_ms": 51.195507219102645,
+        "p50_ms": 51.19060707092285,
+        "p95_ms": 51.25877208709717,
+        "images_s": 156.26371208243347,
+        "round_mean_ms": [
+          51.17430585225423,
+          51.18666458129883,
+          51.225551223754884
+        ]
+      }
+    }
+  },
+  "off128-1": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-s-neck128-off.yml",
+    "checkpoint": "off128.pt",
+    "checkpoint_sha256": "2a71e81f571362e91c59c2b72ffbf119fd43c1faeeec8ac73ab0ab3c6c68ba78",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 19.658141793145074,
+        "p50_ms": 19.63152027130127,
+        "p95_ms": 19.84352207183838,
+        "images_s": 50.869507938370184,
+        "round_mean_ms": [
+          19.673381296793618,
+          19.669135920206706,
+          19.631908162434897
+        ]
+      },
+      "graph": {
+        "mean_ms": 7.114698637856377,
+        "p50_ms": 7.109839916229248,
+        "p95_ms": 7.1178078889846805,
+        "images_s": 140.55409103052256,
+        "round_mean_ms": [
+          7.1159029324849445,
+          7.114423433939616,
+          7.113769547144572
+        ]
+      }
+    }
+  },
+  "off128-8": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-s-neck128-off.yml",
+    "checkpoint": "off128.pt",
+    "checkpoint_sha256": "2a71e81f571362e91c59c2b72ffbf119fd43c1faeeec8ac73ab0ab3c6c68ba78",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 43.8490126715766,
+        "p50_ms": 43.82979202270508,
+        "p95_ms": 43.87847499847412,
+        "images_s": 182.44424475230397,
+        "round_mean_ms": [
+          43.80192947387695,
+          43.833441162109374,
+          43.91166737874349
+        ]
+      },
+      "graph": {
+        "mean_ms": 43.05087398952908,
+        "p50_ms": 43.04734420776367,
+        "p95_ms": 43.08558197021485,
+        "images_s": 185.82665713002194,
+        "round_mean_ms": [
+          43.03825378417969,
+          43.04848543802897,
+          43.065882746378584
+        ]
+      }
+    }
+  },
+  "off128lite-1": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-s-neck128-p2lite-off.yml",
+    "checkpoint": "off128lite.pt",
+    "checkpoint_sha256": "00b4915750ec51cd33ae43329850fdc5118ed1b7699dc5bc2c3f0769d37b67eb",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 19.716877958509656,
+        "p50_ms": 19.644688606262207,
+        "p95_ms": 19.75852212905884,
+        "images_s": 50.71796874253145,
+        "round_mean_ms": [
+          19.873677825927736,
+          19.649228922526042,
+          19.627727127075197
+        ]
+      },
+      "graph": {
+        "mean_ms": 6.928825924131606,
+        "p50_ms": 6.923935890197754,
+        "p95_ms": 6.932710361480713,
+        "images_s": 144.3245956746028,
+        "round_mean_ms": [
+          6.930498154958089,
+          6.926947116851807,
+          6.9290325005849205
+        ]
+      }
+    }
+  },
+  "off128lite-8": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-s-neck128-p2lite-off.yml",
+    "checkpoint": "off128lite.pt",
+    "checkpoint_sha256": "00b4915750ec51cd33ae43329850fdc5118ed1b7699dc5bc2c3f0769d37b67eb",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 42.24388542175293,
+        "p50_ms": 42.24265480041504,
+        "p95_ms": 42.28396110534668,
+        "images_s": 189.37651970527565,
+        "round_mean_ms": [
+          42.217909240722655,
+          42.250440216064455,
+          42.26330680847168
+        ]
+      },
+      "graph": {
+        "mean_ms": 41.54976590474447,
+        "p50_ms": 41.54492950439453,
+        "p95_ms": 41.58369388580322,
+        "images_s": 192.54019428991535,
+        "round_mean_ms": [
+          41.53225847880046,
+          41.554392369588214,
+          41.56264686584473
+        ]
+      }
+    }
+  },
+  "off128lite-tf32-1": {
+    "family": "bear",
+    "tf32": true,
+    "config": "spatial-s-neck128-p2lite-off.yml",
+    "checkpoint": "off128lite.pt",
+    "checkpoint_sha256": "00b4915750ec51cd33ae43329850fdc5118ed1b7699dc5bc2c3f0769d37b67eb",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 19.613075510660806,
+        "p50_ms": 19.541728019714355,
+        "p95_ms": 19.630174255371095,
+        "images_s": 50.98639422748584,
+        "round_mean_ms": [
+          19.756160990397134,
+          19.52354564666748,
+          19.559519894917806
+        ]
+      },
+      "graph": {
+        "mean_ms": 6.286472156312731,
+        "p50_ms": 6.281919956207275,
+        "p95_ms": 6.289222359657288,
+        "images_s": 159.07172976115436,
+        "round_mean_ms": [
+          6.285590362548828,
+          6.286678393681844,
+          6.28714771270752
+        ]
+      }
+    }
+  },
+  "off128lite-tf32-8": {
+    "family": "bear",
+    "tf32": true,
+    "config": "spatial-s-neck128-p2lite-off.yml",
+    "checkpoint": "off128lite.pt",
+    "checkpoint_sha256": "00b4915750ec51cd33ae43329850fdc5118ed1b7699dc5bc2c3f0769d37b67eb",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 39.71680937872993,
+        "p50_ms": 39.71345520019531,
+        "p95_ms": 39.75394554138184,
+        "images_s": 201.42604920032542,
+        "round_mean_ms": [
+          39.70728975931804,
+          39.71949462890625,
+          39.7236437479655
+        ]
+      },
+      "graph": {
+        "mean_ms": 38.994201787312825,
+        "p50_ms": 38.98628807067871,
+        "p95_ms": 39.032023429870605,
+        "images_s": 205.15870650807588,
+        "round_mean_ms": [
+          38.97593256632487,
+          38.99680519104004,
+          39.009867604573564
+        ]
+      }
+    }
+  },
+  "Bear-L-1": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-l-e44.yml",
+    "checkpoint": "parent.pt",
+    "checkpoint_sha256": "0a057726dbe9728a0a748d846c50e086855b8a505dd536ebc8e77266d2acb906",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 28.060730934143066,
+        "p50_ms": 27.784672737121582,
+        "p95_ms": 27.966650772094727,
+        "images_s": 35.63699043859345,
+        "round_mean_ms": [
+          27.97247447967529,
+          27.98645439147949,
+          28.223263931274413
+        ]
+      },
+      "graph": {
+        "mean_ms": 24.524697261386446,
+        "p50_ms": 24.519295692443848,
+        "p95_ms": 24.53180675506592,
+        "images_s": 40.77522300650276,
+        "round_mean_ms": [
+          24.523649088541667,
+          24.523477363586426,
+          24.52696533203125
+        ]
+      }
+    }
+  },
+  "Bear-L-8": {
+    "family": "bear",
+    "tf32": false,
+    "config": "spatial-l-e44.yml",
+    "checkpoint": "parent.pt",
+    "checkpoint_sha256": "0a057726dbe9728a0a748d846c50e086855b8a505dd536ebc8e77266d2acb906",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 191.92457258436414,
+        "p50_ms": 191.8535385131836,
+        "p95_ms": 192.41231307983398,
+        "images_s": 41.68304189649007,
+        "round_mean_ms": [
+          191.6609675089518,
+          191.84412384033203,
+          192.26862640380858
+        ]
+      },
+      "graph": {
+        "mean_ms": 190.57909630669488,
+        "p50_ms": 190.58296966552734,
+        "p95_ms": 190.78081817626952,
+        "images_s": 41.97732151655169,
+        "round_mean_ms": [
+          190.44212799072267,
+          190.5719721476237,
+          190.7231887817383
+        ]
+      }
+    }
+  },
+  "YOLO26m-1": {
+    "family": "yolo",
+    "tf32": false,
+    "config": null,
+    "checkpoint": "yolo26m.pt",
+    "checkpoint_sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 6.283337582482232,
+        "p50_ms": 6.279695987701416,
+        "p95_ms": 6.329931139945984,
+        "images_s": 159.15108600689732,
+        "round_mean_ms": [
+          6.269138129552205,
+          6.287781302134196,
+          6.293093315760294
+        ]
+      },
+      "graph": {
+        "mean_ms": 1.8443936003579033,
+        "p50_ms": 1.84278404712677,
+        "p95_ms": 1.847489607334137,
+        "images_s": 542.1836205709837,
+        "round_mean_ms": [
+          1.842903467019399,
+          1.8451893329620361,
+          1.845088001092275
+        ]
+      }
+    }
+  },
+  "YOLO26m-8": {
+    "family": "yolo",
+    "tf32": false,
+    "config": null,
+    "checkpoint": "yolo26m.pt",
+    "checkpoint_sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 7.860883871714274,
+        "p50_ms": 7.86190390586853,
+        "p95_ms": 7.884208011627197,
+        "images_s": 1017.6972628722204,
+        "round_mean_ms": [
+          7.841608476638794,
+          7.866510915756225,
+          7.874532222747803
+        ]
+      },
+      "graph": {
+        "mean_ms": 7.794714297188653,
+        "p50_ms": 7.797919988632202,
+        "p95_ms": 7.811312055587768,
+        "images_s": 1026.3365269058531,
+        "round_mean_ms": [
+          7.775260766347249,
+          7.79900164604187,
+          7.809880479176839
+        ]
+      }
+    }
+  },
+  "YOLO26s-1": {
+    "family": "yolo",
+    "tf32": false,
+    "config": null,
+    "checkpoint": "yolo26s.pt",
+    "checkpoint_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 5.659987905290392,
+        "p50_ms": 5.654944181442261,
+        "p95_ms": 5.710132837295532,
+        "images_s": 176.6788227701511,
+        "round_mean_ms": [
+          5.651228761672973,
+          5.678398911158244,
+          5.650336043039958
+        ]
+      },
+      "graph": {
+        "mean_ms": 1.1927537745899623,
+        "p50_ms": 1.1916799545288086,
+        "p95_ms": 1.1951007902622224,
+        "images_s": 838.3960053647903,
+        "round_mean_ms": [
+          1.1923328002293905,
+          1.1930933237075805,
+          1.1928351998329163
+        ]
+      }
+    }
+  },
+  "YOLO26s-8": {
+    "family": "yolo",
+    "tf32": false,
+    "config": null,
+    "checkpoint": "yolo26s.pt",
+    "checkpoint_sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 5.919786294301351,
+        "p50_ms": 5.914575815200806,
+        "p95_ms": 5.972331261634826,
+        "images_s": 1351.4001354577877,
+        "round_mean_ms": [
+          5.932253901163737,
+          5.915401554107666,
+          5.911703427632649
+        ]
+      },
+      "graph": {
+        "mean_ms": 3.6234776947233414,
+        "p50_ms": 3.6204960346221924,
+        "p95_ms": 3.6246960282325746,
+        "images_s": 2207.823719088966,
+        "round_mean_ms": [
+          3.62053333123525,
+          3.6242250919342043,
+          3.6256746610005695
+        ]
+      }
+    }
+  },
+  "YOLO26l-1": {
+    "family": "yolo",
+    "tf32": false,
+    "config": null,
+    "checkpoint": "yolo26l.pt",
+    "checkpoint_sha256": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 9.043953365749783,
+        "p50_ms": 8.957535743713379,
+        "p95_ms": 9.035390186309815,
+        "images_s": 110.57111415314067,
+        "round_mean_ms": [
+          8.95669641494751,
+          8.965121046702068,
+          9.210042635599772
+        ]
+      },
+      "graph": {
+        "mean_ms": 2.5541628546184962,
+        "p50_ms": 2.5525760650634766,
+        "p95_ms": 2.5581119060516357,
+        "images_s": 391.5177132075885,
+        "round_mean_ms": [
+          2.5516725301742555,
+          2.5555594762166343,
+          2.5552565574646
+        ]
+      }
+    }
+  },
+  "YOLO26l-8": {
+    "family": "yolo",
+    "tf32": false,
+    "config": null,
+    "checkpoint": "yolo26l.pt",
+    "checkpoint_sha256": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 9.986016707950169,
+        "p50_ms": 9.988767623901367,
+        "p95_ms": 10.008145475387574,
+        "images_s": 801.1202298140518,
+        "round_mean_ms": [
+          9.967104053497314,
+          9.992628224690755,
+          9.998317845662434
+        ]
+      },
+      "graph": {
+        "mean_ms": 9.865566900041369,
+        "p50_ms": 9.86908769607544,
+        "p95_ms": 9.880209636688232,
+        "images_s": 810.9011961559405,
+        "round_mean_ms": [
+          9.846868260701497,
+          9.871508185068766,
+          9.87832425435384
+        ]
+      }
+    }
+  },
+  "YOLO26x-1": {
+    "family": "yolo",
+    "tf32": false,
+    "config": null,
+    "checkpoint": "yolo26x.pt",
+    "checkpoint_sha256": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 9.339662223392063,
+        "p50_ms": 9.29915189743042,
+        "p95_ms": 9.40078101158142,
+        "images_s": 107.07025330053222,
+        "round_mean_ms": [
+          9.305220254262288,
+          9.490134398142496,
+          9.223632017771402
+        ]
+      },
+      "graph": {
+        "mean_ms": 3.611089062690735,
+        "p50_ms": 3.6092640161514282,
+        "p95_ms": 3.6160271644592283,
+        "images_s": 276.9247677471762,
+        "round_mean_ms": [
+          3.60818878809611,
+          3.613054935137431,
+          3.6120234648386638
+        ]
+      }
+    }
+  },
+  "YOLO26x-8": {
+    "family": "yolo",
+    "tf32": false,
+    "config": null,
+    "checkpoint": "yolo26x.pt",
+    "checkpoint_sha256": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 18.506849818759495,
+        "p50_ms": 18.508496284484863,
+        "p95_ms": 18.534692764282227,
+        "images_s": 432.2723790566879,
+        "round_mean_ms": [
+          18.48853651682536,
+          18.513259824117025,
+          18.5187531153361
+        ]
+      },
+      "graph": {
+        "mean_ms": 18.38170666164822,
+        "p50_ms": 18.381040573120117,
+        "p95_ms": 18.397490215301513,
+        "images_s": 435.2153011282288,
+        "round_mean_ms": [
+          18.369190216064453,
+          18.387176577250163,
+          18.388753191630045
+        ]
+      }
+    }
+  },
+  "RTv4-M-1": {
+    "family": "rtv4",
+    "tf32": false,
+    "config": "rtv4_hgnetv2_m_coco.yml",
+    "checkpoint": "RTv4-M-hgnet.pth",
+    "checkpoint_sha256": "8f1bd54437e9a227dc41ff3f65986f15097a4aab27e6a4e944c845e441f27501",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 14.233743582831488,
+        "p50_ms": 14.147056102752686,
+        "p95_ms": 14.324295997619629,
+        "images_s": 70.2555862539342,
+        "round_mean_ms": [
+          14.233957227071127,
+          14.326419130961101,
+          14.14085439046224
+        ]
+      },
+      "graph": {
+        "mean_ms": 3.157797344525655,
+        "p50_ms": 3.15502393245697,
+        "p95_ms": 3.1606528520584107,
+        "images_s": 316.67643325294324,
+        "round_mean_ms": [
+          3.1571317354838055,
+          3.1572245438893636,
+          3.1590357542037966
+        ]
+      }
+    }
+  },
+  "RTv4-M-8": {
+    "family": "rtv4",
+    "tf32": false,
+    "config": "rtv4_hgnetv2_m_coco.yml",
+    "checkpoint": "RTv4-M-hgnet.pth",
+    "checkpoint_sha256": "8f1bd54437e9a227dc41ff3f65986f15097a4aab27e6a4e944c845e441f27501",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 13.93201175265842,
+        "p50_ms": 13.863376140594482,
+        "p95_ms": 13.935623693466187,
+        "images_s": 574.2171440871408,
+        "round_mean_ms": [
+          13.871599992116293,
+          13.883179759979248,
+          14.04125550587972
+        ]
+      },
+      "graph": {
+        "mean_ms": 11.902252430386014,
+        "p50_ms": 11.900320053100586,
+        "p95_ms": 11.912511825561523,
+        "images_s": 672.1416846761117,
+        "round_mean_ms": [
+          11.902498149871827,
+          11.901738611857096,
+          11.902520529429118
+        ]
+      }
+    }
+  },
+  "RTv4-S-1": {
+    "family": "rtv4",
+    "tf32": false,
+    "config": "rtv4_hgnetv2_s_coco.yml",
+    "checkpoint": "RTv4-S-hgnet.pth",
+    "checkpoint_sha256": "238a3f6537bf3b75b55e73f91f9d4cec8d21259b4908b3f21896f3e038b5a3ee",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 11.347356796264648,
+        "p50_ms": 11.322815895080566,
+        "p95_ms": 11.386574363708496,
+        "images_s": 88.12624983548437,
+        "round_mean_ms": [
+          11.364085324605306,
+          11.339213848114014,
+          11.338771216074626
+        ]
+      },
+      "graph": {
+        "mean_ms": 2.2864693641662597,
+        "p50_ms": 2.2841920852661133,
+        "p95_ms": 2.2883200645446777,
+        "images_s": 437.3555209932327,
+        "round_mean_ms": [
+          2.2858858903249106,
+          2.28667844136556,
+          2.286843760808309
+        ]
+      }
+    }
+  },
+  "RTv4-S-8": {
+    "family": "rtv4",
+    "tf32": false,
+    "config": "rtv4_hgnetv2_s_coco.yml",
+    "checkpoint": "RTv4-S-hgnet.pth",
+    "checkpoint_sha256": "238a3f6537bf3b75b55e73f91f9d4cec8d21259b4908b3f21896f3e038b5a3ee",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 11.315819644927979,
+        "p50_ms": 11.291775703430176,
+        "p95_ms": 11.385465383529663,
+        "images_s": 706.974859181835,
+        "round_mean_ms": [
+          11.351622295379638,
+          11.292534319559733,
+          11.303302319844564
+        ]
+      },
+      "graph": {
+        "mean_ms": 7.112581708696154,
+        "p50_ms": 7.110623836517334,
+        "p95_ms": 7.119872140884399,
+        "images_s": 1124.767394969797,
+        "round_mean_ms": [
+          7.111601098378499,
+          7.111120017369588,
+          7.115024010340373
+        ]
+      }
+    }
+  },
+  "RTv4-L-1": {
+    "family": "rtv4",
+    "tf32": false,
+    "config": "rtv4_hgnetv2_l_coco.yml",
+    "checkpoint": "RTv4-L-hgnet.pth",
+    "checkpoint_sha256": "935c691dbd4f282a6a4ba59a57d77f13ad6963411dbb1b29615a72af2452f6e1",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 17.09380726284451,
+        "p50_ms": 16.84558391571045,
+        "p95_ms": 17.550511932373045,
+        "images_s": 58.50071810354518,
+        "round_mean_ms": [
+          17.098471450805665,
+          17.13983891805013,
+          17.043111419677736
+        ]
+      },
+      "graph": {
+        "mean_ms": 3.863731196191576,
+        "p50_ms": 3.861311912536621,
+        "p95_ms": 3.8689007639884947,
+        "images_s": 258.8171767709114,
+        "round_mean_ms": [
+          3.8629493077596027,
+          3.863543478647868,
+          3.8647008021672566
+        ]
+      }
+    }
+  },
+  "RTv4-L-8": {
+    "family": "rtv4",
+    "tf32": false,
+    "config": "rtv4_hgnetv2_l_coco.yml",
+    "checkpoint": "RTv4-L-hgnet.pth",
+    "checkpoint_sha256": "935c691dbd4f282a6a4ba59a57d77f13ad6963411dbb1b29615a72af2452f6e1",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 17.113321198357475,
+        "p50_ms": 17.049039840698242,
+        "p95_ms": 17.16981973648071,
+        "images_s": 467.4720883967184,
+        "round_mean_ms": [
+          17.068544960021974,
+          17.19950606028239,
+          17.071912574768067
+        ]
+      },
+      "graph": {
+        "mean_ms": 13.540995544857449,
+        "p50_ms": 13.542704105377197,
+        "p95_ms": 13.554486799240113,
+        "images_s": 590.7985106042082,
+        "round_mean_ms": [
+          13.541420777638754,
+          13.535441080729166,
+          13.546124776204428
+        ]
+      }
+    }
+  },
+  "RTv4-X-1": {
+    "family": "rtv4",
+    "tf32": false,
+    "config": "rtv4_hgnetv2_x_coco.yml",
+    "checkpoint": "RTv4-X-hgnet.pth",
+    "checkpoint_sha256": "2925ec2e53d48e6141db8601c8656566219e696cd63bf8d6955190cae6bfd3f9",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 19.66917478773329,
+        "p50_ms": 19.580592155456543,
+        "p95_ms": 19.67706413269043,
+        "images_s": 50.84097379741887,
+        "round_mean_ms": [
+          19.58962237040202,
+          19.589981842041016,
+          19.827920150756835
+        ]
+      },
+      "graph": {
+        "mean_ms": 5.034091753429837,
+        "p50_ms": 5.031680107116699,
+        "p95_ms": 5.038803291320801,
+        "images_s": 198.6455648764602,
+        "round_mean_ms": [
+          5.033658663431804,
+          5.034427769978842,
+          5.034188826878865
+        ]
+      }
+    }
+  },
+  "RTv4-X-8": {
+    "family": "rtv4",
+    "tf32": false,
+    "config": "rtv4_hgnetv2_x_coco.yml",
+    "checkpoint": "RTv4-X-hgnet.pth",
+    "checkpoint_sha256": "2925ec2e53d48e6141db8601c8656566219e696cd63bf8d6955190cae6bfd3f9",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 21.559232330322267,
+        "p50_ms": 21.54595184326172,
+        "p95_ms": 21.607001304626465,
+        "images_s": 371.0707263332514,
+        "round_mean_ms": [
+          21.553297996520996,
+          21.558333841959634,
+          21.566065152486164
+        ]
+      },
+      "graph": {
+        "mean_ms": 21.159362347920737,
+        "p50_ms": 21.155487060546875,
+        "p95_ms": 21.17075719833374,
+        "images_s": 378.08322710566625,
+        "round_mean_ms": [
+          21.16025384267171,
+          21.160138575236,
+          21.157694625854493
+        ]
+      }
+    }
+  },
+  "E112-off-half-1": {
+    "family": "bear",
+    "tf32": false,
+    "half_off": true,
+    "config": "spatial-s-e112-off.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "7a020503203253473a264b96d2e318b86b971b9753172c4b2afe3bf0d685288d",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 16.403570895724826,
+        "p50_ms": 16.39606475830078,
+        "p95_ms": 16.477508544921875,
+        "images_s": 60.96233596677566,
+        "round_mean_ms": [
+          16.381005859375,
+          16.40481726328532,
+          16.42488956451416
+        ]
+      },
+      "graph": {
+        "mean_ms": 6.111707697974311,
+        "p50_ms": 6.109471797943115,
+        "p95_ms": 6.114497661590576,
+        "images_s": 163.6203904730987,
+        "round_mean_ms": [
+          6.108096027374268,
+          6.113718350728353,
+          6.113308715820312
+        ]
+      }
+    }
+  },
+  "E112-off-half-8": {
+    "family": "bear",
+    "tf32": false,
+    "half_off": true,
+    "config": "spatial-s-e112-off.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "7a020503203253473a264b96d2e318b86b971b9753172c4b2afe3bf0d685288d",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 34.96439632839627,
+        "p50_ms": 34.96855926513672,
+        "p95_ms": 34.994608306884764,
+        "images_s": 228.80417911013137,
+        "round_mean_ms": [
+          34.938438161214194,
+          34.969033559163414,
+          34.9857172648112
+        ]
+      },
+      "graph": {
+        "mean_ms": 34.72389746771918,
+        "p50_ms": 34.72307205200195,
+        "p95_ms": 34.75536575317383,
+        "images_s": 230.38888441129458,
+        "round_mean_ms": [
+          34.70573755900065,
+          34.723441950480144,
+          34.74251289367676
+        ]
+      }
+    }
+  },
+  "E112-off-half-stable-1": {
+    "family": "bear",
+    "tf32": false,
+    "half_off": true,
+    "config": "spatial-s-e112-off.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "7a020503203253473a264b96d2e318b86b971b9753172c4b2afe3bf0d685288d",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 16.07799532148573,
+        "p50_ms": 16.07430362701416,
+        "p95_ms": 16.144083309173585,
+        "images_s": 62.196808744163285,
+        "round_mean_ms": [
+          16.08448429107666,
+          16.076807339986164,
+          16.07269433339437
+        ]
+      },
+      "graph": {
+        "mean_ms": 6.1223945670657685,
+        "p50_ms": 6.117663860321045,
+        "p95_ms": 6.125887870788574,
+        "images_s": 163.3347849515132,
+        "round_mean_ms": [
+          6.12160096168518,
+          6.123213783899943,
+          6.122368955612183
+        ]
+      }
+    }
+  },
+  "off128lite-half-1": {
+    "family": "bear",
+    "tf32": false,
+    "half_off": true,
+    "config": "spatial-s-neck128-p2lite-off.yml",
+    "checkpoint": "off128lite.pt",
+    "checkpoint_sha256": "00b4915750ec51cd33ae43329850fdc5118ed1b7699dc5bc2c3f0769d37b67eb",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 16.678880310058595,
+        "p50_ms": 16.5230073928833,
+        "p95_ms": 16.635938739776613,
+        "images_s": 59.956063081580254,
+        "round_mean_ms": [
+          16.53075402577718,
+          16.775497436523438,
+          16.730389467875163
+        ]
+      },
+      "graph": {
+        "mean_ms": 5.570103809568617,
+        "p50_ms": 5.566688060760498,
+        "p95_ms": 5.571231842041016,
+        "images_s": 179.52986769872177,
+        "round_mean_ms": [
+          5.570474624633789,
+          5.5700063864390055,
+          5.569830417633057
+        ]
+      }
+    }
+  },
+  "off128lite-half-8": {
+    "family": "bear",
+    "tf32": false,
+    "half_off": true,
+    "config": "spatial-s-neck128-p2lite-off.yml",
+    "checkpoint": "off128lite.pt",
+    "checkpoint_sha256": "00b4915750ec51cd33ae43329850fdc5118ed1b7699dc5bc2c3f0769d37b67eb",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 30.10504527621799,
+        "p50_ms": 30.105087280273438,
+        "p95_ms": 30.15237331390381,
+        "images_s": 265.7361889543392,
+        "round_mean_ms": [
+          30.084245236714683,
+          30.101430384318032,
+          30.129460207621257
+        ]
+      },
+      "graph": {
+        "mean_ms": 29.875033696492512,
+        "p50_ms": 29.875264167785645,
+        "p95_ms": 29.913932418823244,
+        "images_s": 267.78212474248164,
+        "round_mean_ms": [
+          29.856615384419758,
+          29.88164170583089,
+          29.886843999226887
+        ]
+      }
+    }
+  },
+  "E112-off-half-stable-8": {
+    "family": "bear",
+    "tf32": false,
+    "half_off": true,
+    "config": "spatial-s-e112-off.yml",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "7a020503203253473a264b96d2e318b86b971b9753172c4b2afe3bf0d685288d",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 35.08760409884982,
+        "p50_ms": 35.09079933166504,
+        "p95_ms": 35.14215087890625,
+        "images_s": 228.00074856813154,
+        "round_mean_ms": [
+          35.04792823791504,
+          35.09235827128092,
+          35.12252578735352
+        ]
+      },
+      "graph": {
+        "mean_ms": 34.859075461493596,
+        "p50_ms": 34.85711860656738,
+        "p95_ms": 34.88969402313232,
+        "images_s": 229.4954726735953,
+        "round_mean_ms": [
+          34.84057375590007,
+          34.86067403157552,
+          34.87597859700521
+        ]
+      }
+    }
+  },
+  "off128lite-half-stable-1": {
+    "family": "bear",
+    "tf32": false,
+    "half_off": true,
+    "config": "spatial-s-neck128-p2lite-off.yml",
+    "checkpoint": "off128lite.pt",
+    "checkpoint_sha256": "00b4915750ec51cd33ae43329850fdc5118ed1b7699dc5bc2c3f0769d37b67eb",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 1,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 16.49259770711263,
+        "p50_ms": 16.482975959777832,
+        "p95_ms": 16.562744617462158,
+        "images_s": 60.633262131212845,
+        "round_mean_ms": [
+          16.49918727874756,
+          16.493440945943195,
+          16.485164896647134
+        ]
+      },
+      "graph": {
+        "mean_ms": 5.574204757478502,
+        "p50_ms": 5.570688009262085,
+        "p95_ms": 5.577023911476135,
+        "images_s": 179.39778739888828,
+        "round_mean_ms": [
+          5.572548214594523,
+          5.57488849957784,
+          5.575177558263143
+        ]
+      }
+    }
+  },
+  "off128lite-half-stable-8": {
+    "family": "bear",
+    "tf32": false,
+    "half_off": true,
+    "config": "spatial-s-neck128-p2lite-off.yml",
+    "checkpoint": "off128lite.pt",
+    "checkpoint_sha256": "00b4915750ec51cd33ae43329850fdc5118ed1b7699dc5bc2c3f0769d37b67eb",
+    "image_sha256": "ffe0f0cec3b2e27aab1967229cdf0a0d7751dcdd5800322f0b8ac0dffb3b8a8d",
+    "batch": 8,
+    "gpu": "NVIDIA GeForce RTX 5090",
+    "torch": "2.12.0+cu130",
+    "cuda": "13.0",
+    "warmup": 15,
+    "iterations": 30,
+    "rounds": 3,
+    "results": {
+      "eager": {
+        "mean_ms": 30.174671978420683,
+        "p50_ms": 30.183216094970703,
+        "p95_ms": 30.213447856903077,
+        "images_s": 265.123014617066,
+        "round_mean_ms": [
+          30.13638712565104,
+          30.187236277262368,
+          30.200392532348634
+        ]
+      },
+      "graph": {
+        "mean_ms": 29.93890554640028,
+        "p50_ms": 29.934895515441895,
+        "p95_ms": 29.963437461853026,
+        "images_s": 267.21083666874,
+        "round_mean_ms": [
+          29.92795403798421,
+          29.942918332417808,
+          29.94584426879883
+        ]
+      }
+    }
+  }
+}

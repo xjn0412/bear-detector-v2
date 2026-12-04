@@ -51,9 +51,7 @@ class SpatialExchange(nn.Module):
         with torch.autocast(device_type=tokens.device.type, enabled=False):
             return self._exchange(tokens.float(), p2.float(), p3.float(), head_blend)
 
-    def _exchange(self, tokens, p2, p3, head_blend):
-        spatial = (p2, p3)
-        q = self.query(self.norm(tokens)).unsqueeze(2)
+    def _window_attention(self, q, spatial, head_blend):
         keys = torch.cat([self.windows(proj(x), size) for proj, x, size in zip(self.keys, spatial, (4, 2))], dim=2)
         values = torch.cat([self.windows(proj(x), size) for proj, x, size in zip(self.values, spatial, (4, 2))], dim=2)
         heads = self.num_heads
@@ -67,6 +65,19 @@ class SpatialExchange(nn.Module):
             weights = logits.softmax(dim=2)
             independent = (values.unflatten(-1, (heads, head_dim)) * weights.unsqueeze(-1)).sum(2).flatten(-2)
             detail = independent if head_blend == 1 else torch.lerp(detail, independent, head_blend)
+        return detail
+
+    def _exchange(self, tokens, p2, p3, head_blend):
+        spatial = (p2, p3)
+        q = self.query(self.norm(tokens)).unsqueeze(2)
+        if (getattr(self, 'fused_attention', False) and not self.training
+                and tokens.is_cuda and not torch.is_grad_enabled()):
+            from spatial_window_attention import window_attention
+            keys = [proj(x) for proj, x in zip(self.keys, spatial)]
+            values = [proj(x) for proj, x in zip(self.values, spatial)]
+            detail = window_attention(q, keys, values, head_blend)
+        else:
+            detail = self._window_attention(q, spatial, head_blend)
         if self.detail_ffn is not None:
             if self.scaled:
                 norm, expand, activation, reduce = self.detail_ffn
@@ -93,7 +104,7 @@ class SpatialExchange(nn.Module):
 
 @register()
 class VitLargeSpatial(nn.Module):
-    def __init__(self, exchange_width=96, variant="L", hidden_dim=384, exchange_enabled=True):
+    def __init__(self, exchange_width=96, variant="L", hidden_dim=384, exchange_enabled=True, fused_attention=False):
         super().__init__()
         from timm.models.convnext import ConvNeXt
         channels, vit_name = {
@@ -113,6 +124,10 @@ class VitLargeSpatial(nn.Module):
                 projection[1] = nn.GroupNorm(64, exchange_width)
         self.exchanges = nn.ModuleList(SpatialExchange(exchange_width, final_ffn=(i == 3),
                                                        token_width=token_width, scaled=variant == "S") for i in range(4))
+        if fused_attention and (variant != 'S' or exchange_width != 96):
+            raise ValueError('Fused window attention requires the 96-channel Spatial S exchange')
+        for exchange in self.exchanges:
+            exchange.fused_attention = fused_attention
         self.exchange_enabled = exchange_enabled
         if not exchange_enabled:
             self.exchanges.requires_grad_(False)

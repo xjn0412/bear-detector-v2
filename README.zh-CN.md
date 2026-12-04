@@ -32,6 +32,8 @@ AP 为 COCO val2017 边界框指标，按 0–100 计分。L 的计算量按每�
 
 B1 为单张延迟，B8 吞吐量按每批八张的实测耗时计算。十个模型均在同一张显卡上运行，包含部署时的检测后处理。128 通道颈部的 Spatial S 为本次微调的新结构。[测试方法、权重与原始计时记录](validation/benchmarks/rtx5090-640-20261204/README.md)
 
+E112 关闭交换的权重在 FP16 权重推理下，实测单张 **6.12 ms**，批量 8 吞吐量 **229.5 张/秒**，COCO val2017 实测 **58.34 box AP**。[FP16、轻量 P2 与交换模块消融测试](validation/benchmarks/spatial-s-exchange-p2-20261204/README.md)
+
 ## L 模型结构
 
 | 组件 | L · E44 |

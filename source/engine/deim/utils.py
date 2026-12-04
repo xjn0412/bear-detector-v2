@@ -16,7 +16,12 @@ import torch.nn.functional as F
 
 def inverse_sigmoid(x: torch.Tensor, eps: float=1e-5) -> torch.Tensor:
     x = x.clip(min=0., max=1.)
-    return torch.log(x.clip(min=eps) / (1 - x).clip(min=eps))
+    numerator = x.clip(min=eps)
+    denominator = (1 - x).clip(min=eps)
+    if x.dtype == torch.float16:
+        # The endpoint ratio can exceed 65504 even though its logarithm is small.
+        return numerator.log() - denominator.log()
+    return torch.log(numerator / denominator)
 
 
 def bias_init_with_prob(prior_prob=0.01):

@@ -1,0 +1,3 @@
+__include__: [spatial-s-neck128.yml]
+VitLargeSpatial:
+  fused_attention: true

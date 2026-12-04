@@ -1,0 +1,44 @@
+{
+  "spatial-s-neck128": {
+    "full_parameters": 40598008,
+    "deploy_parameters": 40189667,
+    "gflops": 239.43547392,
+    "p2_fusion_gflops": 29.7009152
+  },
+  "spatial-s-neck128-p2lite": {
+    "full_parameters": 40244472,
+    "deploy_parameters": 39869795,
+    "gflops": 223.07768832,
+    "p2_fusion_gflops": 13.3431296
+  },
+  "spatial-s-e112-off": {
+    "full_parameters": 45271224,
+    "deploy_parameters": 44470435,
+    "gflops": 289.64992512,
+    "p2_fusion_gflops": 66.8270592
+  },
+  "spatial-s-e112": {
+    "full_parameters": 45271224,
+    "deploy_parameters": 44470435,
+    "gflops": 298.73321472,
+    "p2_fusion_gflops": 66.8270592
+  },
+  "spatial-s-neck128-off": {
+    "full_parameters": 40598008,
+    "deploy_parameters": 40189667,
+    "gflops": 230.35218432,
+    "p2_fusion_gflops": 29.7009152
+  },
+  "spatial-s-neck128-p2lite-off": {
+    "full_parameters": 40244472,
+    "deploy_parameters": 39869795,
+    "gflops": 213.99439872,
+    "p2_fusion_gflops": 13.3431296
+  },
+  "YOLO26s": {
+    "gflops": 20.9332224
+  },
+  "RT-DETRv4-S": {
+    "gflops": 25.5164288
+  }
+}

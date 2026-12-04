@@ -32,6 +32,8 @@ AP is COCO val2017 box AP on a 0–100 scale. The L profile counts two FLOPs per
 
 B1 is single-image latency. B8 throughput is measured with eight images per forward pass. All ten models ran on the same GPU with native deployed postprocessing. Spatial S with a 128-channel neck is the new fine-tuning architecture. [Protocol, checkpoints and raw timing results](validation/benchmarks/rtx5090-640-20261204/README.md)
 
+The verified E112 exchange-off checkpoint runs at **6.12 ms** per image and **229.5 images/s** at batch eight using FP16 weights, with **58.34 box AP** on COCO val2017. [FP16, lighter P2 and exchange ablations](validation/benchmarks/spatial-s-exchange-p2-20261204/README.md)
+
 ## L architecture
 
 | Component | L · E44 |

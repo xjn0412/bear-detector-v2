@@ -23,6 +23,7 @@ def main():
     p.add_argument('--warmup', type=int, default=100)
     p.add_argument('--iterations', type=int, default=300)
     p.add_argument('--repeats', type=int, default=3)
+    p.add_argument('--tf32', action='store_true', help='Allow TensorFloat-32 matmul and convolution in this inference process')
     a = p.parse_args()
     if a.batch_size < 1 or (a.backend == 'tensorrt' and a.batch_size != 1):
         p.error('Use a positive batch size; the exported TensorRT engine uses batch one')
@@ -33,8 +34,8 @@ def main():
     import torch
     import numpy as np
     torch.set_num_threads(4)
-    torch.backends.cuda.matmul.allow_tf32 = False
-    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cuda.matmul.allow_tf32 = a.tf32
+    torch.backends.cudnn.allow_tf32 = a.tf32
     torch.backends.cudnn.benchmark = True
     torch.backends.mha.set_fastpath_enabled(False)
     forward, nc, extra = load_backend(a.backend, a.config, a.checkpoint, a.engine)
@@ -70,7 +71,7 @@ def main():
         values = line.split(',')
         if values[0].strip() == str(os.getpid()):
             process_mib = int(values[1].strip())
-    report = dict(backend=a.backend, checkpoint_sha256=digest(a.checkpoint), image_sha256=digest(a.image),
+    report = dict(backend=a.backend,tf32=a.tf32, checkpoint_sha256=digest(a.checkpoint), image_sha256=digest(a.image),
         input=[a.batch_size, 3, 640, 640], classes=nc, mean_ms=statistics.mean(samples),
         median_ms=statistics.median(samples), p95_ms=float(np.percentile(samples, 95)),
         FPS=1000 * a.batch_size / statistics.mean(samples), round_mean_ms=rounds,

@@ -43,11 +43,15 @@ def main():
     p.add_argument('--source', type=Path, required=True)
     p.add_argument('--config')
     p.add_argument('--batch', required=True, type=int)
+    p.add_argument('--tf32', action='store_true', help='Allow TensorFloat-32 matmul and convolution in this inference process')
+    p.add_argument('--half-off', action='store_true', help='Test FP16-weight exchange-off Bear inference')
     a = p.parse_args()
+    if a.half_off and a.family != 'bear':
+        p.error('--half-off requires a Bear exchange-off model')
     torch.set_num_threads(2)
     torch.backends.cudnn.benchmark = False
-    torch.backends.cudnn.allow_tf32 = False
-    torch.backends.cuda.matmul.allow_tf32 = False
+    torch.backends.cudnn.allow_tf32 = a.tf32
+    torch.backends.cuda.matmul.allow_tf32 = a.tf32
     torch.backends.mha.set_fastpath_enabled(False)
     sys.path.insert(0, str(a.source.resolve()))
     with Image.open(a.image) as im:
@@ -73,6 +77,13 @@ def main():
             def forward(z):
                 return tuple(post(runner(z),sizes))
             return forward
+        if a.half_off:
+            from spatial_off_fp16 import half_backend
+            import copy
+            eager_impl = half_backend(copy.deepcopy(model),cfg.postprocessor,False)
+            graph_impl = half_backend(model,cfg.postprocessor,True)
+            eager = lambda z: eager_impl(z,sizes)
+            make_graph = lambda: (lambda z: graph_impl(z,sizes))
     elif a.family == 'rtv4':
         from engine.core import YAMLConfig
         cfg = YAMLConfig(a.config)
@@ -101,7 +112,7 @@ def main():
                 return (model(z),)
         def make_graph():
             return capture(eager,x)
-    report = dict(family=a.family,checkpoint=Path(a.checkpoint).name,
+    report = dict(family=a.family,tf32=a.tf32,half_off=a.half_off,config=Path(a.config).name if a.config else None,checkpoint=Path(a.checkpoint).name,
                   checkpoint_sha256=digest(a.checkpoint),image_sha256=digest(a.image),batch=a.batch,
                   gpu=torch.cuda.get_device_name(),torch=str(torch.__version__),cuda=torch.version.cuda,
                   warmup=15,iterations=30,rounds=3,results={})

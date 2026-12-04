@@ -22,6 +22,8 @@ def main():
     p.add_argument('--batch-size', type=int, default=8)
     p.add_argument('--workers', type=int, default=4)
     p.add_argument('--max-images', type=int, default=0)
+    p.add_argument('--tf32', action='store_true', help='Allow TensorFloat-32 matmul and convolution in this inference process')
+    p.add_argument('--half-off', action='store_true', help='Test the FP16-weight exchange-off CUDA Graph path')
     a = p.parse_args()
     if a.batch_size < 1 or a.workers < 0 or a.max_images < 0:
         p.error('Invalid batch/workers/image limit')
@@ -29,8 +31,8 @@ def main():
     from torch.utils.data import Dataset, DataLoader
     from faster_coco_eval import COCO, COCOeval_faster
     torch.set_num_threads(4)
-    torch.backends.cuda.matmul.allow_tf32 = False
-    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cuda.matmul.allow_tf32 = a.tf32
+    torch.backends.cudnn.allow_tf32 = a.tf32
     torch.backends.cudnn.benchmark = False
     torch.backends.mha.set_fastpath_enabled(False)
     ann = json.loads(Path(a.annotations).read_text())
@@ -38,7 +40,16 @@ def main():
     selected = ann['images'][:a.max_images] if a.max_images else ann['images']
     if not selected:
         raise ValueError('Empty image list')
-    forward, nc, extra = load_backend(a.backend, a.config, a.checkpoint, a.engine)
+    if a.half_off:
+        if a.backend != 'torch-cuda-graph':
+            p.error('--half-off requires torch-cuda-graph')
+        from common import load_model
+        from spatial_off_fp16 import half_backend
+        cfg, model = load_model(a.config, a.checkpoint, deploy=True)
+        forward = half_backend(model, cfg.postprocessor, True)
+        nc, extra = int(cfg.yaml_cfg['num_classes']), {'half_off': True}
+    else:
+        forward, nc, extra = load_backend(a.backend, a.config, a.checkpoint, a.engine)
     if nc != len(catids):
         raise ValueError('Class schema does not match detector')
 
@@ -99,7 +110,7 @@ def main():
     metrics = {k: float(v * 100) for k, v in zip(names, ev.stats[:6])}
     if not all(math.isfinite(v) for v in metrics.values()):
         raise FloatingPointError('Nonfinite metrics')
-    report = dict(backend=a.backend, images=len(selected), full_coco_val2017=len(selected)==5000,
+    report = dict(backend=a.backend,tf32=a.tf32, images=len(selected), full_coco_val2017=len(selected)==5000,
         checkpoint_sha256=digest(a.checkpoint), annotations_sha256=digest(a.annotations),
         predictions_sha256=digest(pred), batch_size=a.batch_size if a.backend!='tensorrt' else 1,
         input=640, metric='faster-coco-eval box AP50:95, maxDets100 standard COCO summary; configured top-k predictions',
