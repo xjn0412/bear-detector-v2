@@ -26,7 +26,12 @@ def main():
     cfg.yaml_cfg[backbone_key]['weights_path'] = a.backbone_weights or ''
     model = cfg.model
     if a.pretrained:
-        source = timm.create_model(model.backbone.variant + '.dinov3_lvd1689m', pretrained=True, num_classes=0)
+        if backbone_key == 'VitSmallPlusPyramid':
+            source = timm.create_model(model.backbone.pretrained_model, pretrained=True,
+                                       img_size=640, num_classes=0)
+        else:
+            source = timm.create_model(model.backbone.variant + '.dinov3_lvd1689m',
+                                       pretrained=True, num_classes=0)
         source.head = torch.nn.Identity()
         model.backbone.body.load_state_dict(source.state_dict(), strict=True)
         del source
