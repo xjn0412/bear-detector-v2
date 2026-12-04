@@ -15,6 +15,23 @@ AP is COCO val2017 box AP on a 0–100 scale. The L profile counts two FLOPs per
 
 [CUDA Graph inference for S and L](docs/guides/SPATIAL_CUDA_GRAPH.md) includes matching configurations, usage and RTX 5090 latency and throughput measurements.
 
+## RTX 5090 inference at 640 × 640
+
+| Model | B1 eager ms | B1 graph ms | B1 graph p95 ms | B1 graph img/s | B8 eager img/s | B8 graph img/s |
+|---|---:|---:|---:|---:|---:|---:|
+| Bear v2 Spatial S · neck 128 | 22.61 | 8.70 | 8.71 | 114.9 | 145.4 | 147.8 |
+| Bear v2 Spatial L · E44 | 28.20 | 24.53 | 24.54 | 40.8 | 41.7 | 42.0 |
+| YOLO26s | 5.81 | 1.19 | 1.19 | 838.1 | 1348.2 | 2207.6 |
+| YOLO26m | 6.27 | 1.84 | 1.85 | 542.3 | 1017.9 | 1026.6 |
+| YOLO26l | 9.05 | 2.56 | 2.56 | 391.3 | 800.6 | 811.5 |
+| YOLO26x | 9.22 | 3.61 | 3.62 | 277.0 | 432.4 | 435.3 |
+| RT-DETRv4-S | 11.22 | 2.28 | 2.28 | 438.7 | 700.2 | 1127.1 |
+| RT-DETRv4-M | 14.21 | 3.15 | 3.15 | 317.7 | 567.4 | 673.2 |
+| RT-DETRv4-L | 16.97 | 3.86 | 3.86 | 259.2 | 467.4 | 591.8 |
+| RT-DETRv4-X | 19.72 | 5.03 | 5.03 | 198.8 | 371.3 | 378.6 |
+
+B1 is single-image latency. B8 throughput is measured with eight images per forward pass. All ten models ran on the same GPU with native deployed postprocessing. Spatial S with a 128-channel neck is the new fine-tuning architecture. [Protocol, checkpoints and raw timing results](validation/benchmarks/rtx5090-640-20261204/README.md)
+
 ## L architecture
 
 | Component | L · E44 |
