@@ -1,14 +1,53 @@
 # 🐻 Bear Detector v2
 
-[English](README.md) · [简体中文](README.zh-CN.md) · [Weights](https://github.com/xjn0412/bear-detector-v2/releases) · [Documentation](docs/README.md) · [Validation records](validation/README.md) · [Stable v1](https://github.com/xjn0412/bear-detector)
+[English](README.md) · [简体中文](README.zh-CN.md) · [Model records](#model-records) · [Documentation](docs/README.md) · [Stable v1](https://github.com/xjn0412/bear-detector)
 
-Bear Detector v2 is a private object detection project. Its spatial models combine ConvNeXt detail features with DINOv3 ViT patch tokens and feed a four-scale P2–P5 query decoder. Detection training uses COCO train2017. The backbones use external pretraining.
+Bear v2 combines ConvNeXt features for local detail with DINOv3 ViT features for scene context. At 640 × 640, **Bear v2 L reaches 63.33 box AP** on COCO val2017 and **Bear v2 S reaches 58.82**. Both use external backbone pretraining and COCO train2017 as their only source of detection annotations.
 
-**Bear v2 L reaches 63.33 box AP on COCO val2017 at 640 × 640** (epoch 44), using COCO train2017 detection supervision without Objects365 detection pretraining.
+## COCO performance at 640 × 640
+
+| Model and checkpoint | Epoch | AP50:95 | AP50 | AP75 | AP-small | Params M (full / deploy) | Deploy GFLOPs |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| [L · selected](docs/models/BEAR_V2_L.md) | 44 | **63.33** | 80.75 | 69.47 | 47.23 | 397.79 / 394.81 | 1,894.22 |
+| [S · December transfer checkpoint](validation/benchmarks/transfer-20261202/coco-checkpoints.csv) | 105 | **58.82** | 76.31 | 64.54 | 40.69 | — | — |
+| [S · original spatial model](validation/training/legacy-s-spatial-20261125/README.md) | 71 | 57.93 | 75.71 | 63.43 | 40.33 | 45.27 / 44.47 | 298.73 |
+
+AP is COCO val2017 box AP on a 0–100 scale. GFLOPs count one deployed forward per image at two FLOPs per multiply–accumulate. The archive provides a compute profile for S epoch 71 and L epoch 44. [S profile](validation/training/legacy-s-spatial-20261125/deploy-profile.json) · [L profile](validation/training/legacy-l-mix-20261125/epoch44-deploy-profile.json)
+
+## Architecture
+
+| Component | S · original spatial model | L · selected model |
+|---|---|---|
+| Local features | ConvNeXt-Small · P2/P3 | ConvNeXt-Large stem and first two stages · P2/P3 |
+| ViT patch features | ViT-S+/16 · 12 blocks · 40 × 40 × 384 | ViT-L/16 · 24 blocks · 40 × 40 × 1,024 |
+| CNN–ViT exchange | 96 channels after blocks 3, 6, 9, 12 | 192 channels after blocks 6, 12, 18, 24 |
+| P2–P5 neck | 192 channels per level | 384 channels per level |
+| Query decoder | 6 layers · 600 queries · 6 sampling points per level | 6 layers · 600 queries · 6 sampling points per level |
+
+At 640 × 640, the decoder reads four grids of 160 × 160, 80 × 80, 40 × 40 and 20 × 20. The exchange gives each ViT patch access to the CNN detail within its footprint and sends context back to the fine grids. [S architecture](validation/training/legacy-s-spatial-20261125/architecture.json) · [Exchange design](validation/training/s-exchange-20261130/README.md) · [L backbone implementation](validation/training/legacy-l-mix-20261125/vitl_spatial.py) · [L epoch-44 configuration](validation/training/legacy-l-mix-20261125/epoch44.yml)
+
+### S exchange cost on RTX 5090
+
+| Epoch 112 | AP50:95 | AP-small | GFLOPs | PyTorch batch-1 latency |
+|---|---:|---:|---:|---:|
+| Exchange off | 58.400 | 41.367 | 289.65 | 18.89 ms |
+| Exchange on | 58.655 | 41.315 | 298.73 | 21.95 ms |
+
+Enabling exchange gained 0.255 AP and added 3.06 ms to the mean forward time. Both runs used the same starting weights. Timing covers eager PyTorch from a resident GPU image to raw predictions with FP16 autocast and protected FP32 paths. [Timing protocol and epoch history](validation/training/s-exchange-20261130/README.md)
+
+## Model records
+
+| Checkpoint | Configuration, training and weights |
+|---|---|
+| L · E44 | [Configuration](validation/training/legacy-l-mix-20261125/epoch44.yml) · [Epoch history](validation/training/legacy-l-mix-20261125/ancestor-width768-epochs.csv) · [Checkpoint size and SHA-256](docs/models/BEAR_V2_L.md) |
+| S · E105 | [COCO checkpoint metrics](validation/benchmarks/transfer-20261202/coco-checkpoints.csv) · [Downstream runs, split sizes and checkpoint hashes](validation/benchmarks/transfer-20261202/results.csv) |
+| S · E71 | [Model record](validation/training/legacy-s-spatial-20261125/README.md) · [All 87 epochs](validation/training/legacy-s-spatial-20261125/epochs.csv) |
+
+The private repository currently lists no downloadable release assets. The L checkpoint record includes the expected file size and SHA-256 for verifying an existing copy. [GitHub Releases](https://github.com/xjn0412/bear-detector-v2/releases)
 
 ## Cross-dataset detection rankings
 
-The archive contains **188 held-out transfer evaluation records across 14 distinct datasets and ten model families** (104 unique family–dataset pairs). All ten models cover ten datasets. Their 184 records contribute to the ranking. Four additional S-only records contribute to coverage.
+**Across the ten shared datasets, L averages 55.69 held-out test AP and S averages 53.56.** Each model was fine-tuned on each dataset. Repeated runs are averaged within each model family and dataset, then the ten datasets receive equal weight. The ranking uses 184 of the archive’s 188 records. The remaining four cover S-only datasets.
 
 | Rank | Model family | Test records | Datasets covered | Mean mAP50:95 | Mean AP75 | Mean AP50 |
 |---:|---|---:|---:|---:|---:|---:|
@@ -23,17 +62,31 @@ The archive contains **188 held-out transfer evaluation records across 14 distin
 | 9 | YOLO26l | 18 | 10 | 48.05 | 50.32 | 77.69 |
 | 10 | YOLO26x | 18 | 10 | 47.81 | 50.13 | 76.82 |
 
-Average the recorded test scores within each model family and dataset, then average the ten shared datasets equally. Rank by unrounded mAP50:95. AP75 and AP50 use the same weights. Coverage includes Brain Tumor, Open Images Airplane, Signature and Tiger for S only.
+The record and coverage columns include all 14 datasets. Ranking uses unrounded mAP50:95. Checkpoint versions and stopping rules vary across the December suite (68 records), the original eight-dataset suite (80), and the industrial patience-20 suite (40). [Ranking CSV](validation/benchmarks/combined-rankings.csv) · [All validation and test records](validation/benchmarks/combined-records.csv)
 
-Sources are the December transfer suite (68 records), the original eight-dataset suite (80), and the industrial patience-20 suite (40). The fixed-100 industrial subset already appears in the eight-dataset suite. This is a family-level summary across checkpoint versions and stopping protocols.
+<details>
+<summary>S and L test AP on each shared dataset</summary>
 
-[Ranking CSV](validation/benchmarks/combined-rankings.csv) · [All 188 validation/test records](validation/benchmarks/combined-records.csv) · [December splits and checkpoints](validation/benchmarks/transfer-20261202/README.md) · [Original eight datasets](validation/benchmarks/cross-domain/README.md) · [Industrial records](validation/benchmarks/industrial-comparison.csv)
+| Dataset | Bear v2 S | Bear v2 L |
+|---|---:|---:|
+| Aquarium | 54.18 | 62.31 |
+| BCCD | 65.06 | 64.26 |
+| CR7-DET | 57.19 | 57.90 |
+| GC10-DET | 37.10 | 39.60 |
+| KSDD2 | 48.64 | 51.84 |
+| LoHi-WELD | 27.97 | 28.24 |
+| Medical Pills | 80.92 | 80.68 |
+| MinneApple | 42.36 | 46.62 |
+| NEU-DET | 47.63 | 46.79 |
+| RSOD | 74.53 | 78.72 |
 
-[L model and complexity](docs/models/BEAR_V2_L.md) · [S model and complexity](validation/training/legacy-s-spatial-20261125/README.md) · [S exchange ablation](validation/training/s-exchange-20261130/README.md) · [COCO checkpoint metrics](validation/benchmarks/transfer-20261202/coco-checkpoints.csv)
+[December splits and checkpoint selection](validation/benchmarks/transfer-20261202/README.md) · [Original eight datasets](validation/benchmarks/cross-domain/README.md) · [Industrial records](validation/benchmarks/industrial-comparison.csv)
 
-## Get started
+</details>
 
-[Source installation](docs/getting-started/INSTALL.md) · [L model configuration](validation/training/legacy-l-mix-20261125/epoch44.yml) · [Documentation and experiment archive](docs/README.md)
+## Project guides
+
+[V2 documentation](docs/README.md) · [Validation archive](validation/README.md) · [Source installation reference](docs/getting-started/INSTALL.md)
 
 ## License and acknowledgments
 
