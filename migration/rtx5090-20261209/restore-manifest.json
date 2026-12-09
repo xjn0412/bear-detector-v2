@@ -92,11 +92,48 @@
       "assets": [
         "simplecnn-initialization-donor.pth"
       ]
+    },
+    {
+      "filename": "simplecnn-epoch20-resume.pth",
+      "source": "deimv2-vitsplus-simplecnn-c3-twogate-coco-20261209/training/last.pth",
+      "bytes": 808307809,
+      "sha256": "03fdaea7897d2065352e1f6cc07b8e32892023bc7384c09ff045737615a71ee4",
+      "assets": [
+        "simplecnn-epoch20-resume.pth"
+      ]
     }
   ],
   "restore_notes": [
     "Download every release asset. Reassemble split files by concatenating their assets in manifest order. Verify each reconstructed file against its SHA-256.",
     "Extract detector-source-config-metrics.tar.gz under /var/lib/sentinelx. Place each checkpoint at its source path under that same directory. Put COCO train2017, val2017 and annotations under bear-v2-s/coco. Install the project Python dependencies. The original active run start.sh expects the interpreter under bear-v2-s/env/bin/python.",
     "For the active SimpleCNN job set RESUME_FROM to the absolute path of its restored training/last.pth and invoke start.sh. The training entry point also reads the included ConvNeXt donor on startup."
-  ]
+  ],
+  "simplecnn_recovery": {
+    "last_completed_epoch": 20,
+    "resume_asset": "simplecnn-epoch20-resume.pth",
+    "required_assets": [
+      "simplecnn-epoch20-resume.pth",
+      "simplecnn-initialization-donor.pth",
+      "detector-source-config-metrics.tar.gz"
+    ],
+    "public_dataset": "COCO 2017 train2017, val2017, and instances annotations",
+    "placement": "Use the epoch 20 asset for training/last.pth when resuming this snapshot. The older simplecnn-resume.pth is a fallback at epoch 19.",
+    "tested_environment": {
+      "python": "3.12.3",
+      "torch": "2.12.0+cu130",
+      "torchvision": "0.27.0+cu130",
+      "numpy": "2.2.6",
+      "scipy": "1.18.1",
+      "PyYAML": "6.0.3",
+      "Pillow": "12.3.0",
+      "pycocotools": "2.0.11",
+      "faster-coco-eval": "1.8.1",
+      "timm": "1.0.22",
+      "transformers": "4.57.1",
+      "safetensors": "0.8.0",
+      "einops": "0.8.2",
+      "tensorboard": "2.21.0"
+    },
+    "validation": "On the source server, both raw and EMA state dictionaries loaded strictly. A CPU forward pass at 640 × 640 with EMA weights produced finite class logits [1,300,80] and boxes [1,300,4]."
+  }
 }
