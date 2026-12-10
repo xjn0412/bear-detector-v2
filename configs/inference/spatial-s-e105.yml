@@ -1,3 +1,0 @@
-__include__: [spatial-s-e112.yml]
-HybridEncoder:
-  p2_bottleneck: 96

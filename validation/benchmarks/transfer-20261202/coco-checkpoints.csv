@@ -1,3 +1,0 @@
-model,checkpoint_epoch,split,input_size,AP,AP50,AP75,AP_small
-Bear v2 L (release checkpoint),44,COCO val2017,640,63.3315,80.7469,69.4660,47.2264
-Bear v2 S (transfer donor),105,COCO val2017,640,58.82224069306885,76.309421629339,64.53862296595938,40.694208663594516
