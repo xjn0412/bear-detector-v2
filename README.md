@@ -2,18 +2,18 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [Model records](#model-records) · [Documentation](docs/README.md) · [Stable v1](https://github.com/xjn0412/bear-detector)
 
-Bear v2 combines ConvNeXt features for local detail with DINOv3 ViT features for scene context. At 640 × 640, **Bear v2 L reaches 63.33 box AP** on COCO val2017 and **Bear v2 S reaches 58.82**. Both use external backbone pretraining and COCO train2017 as their only source of detection annotations.
+At 640 × 640 on COCO val2017, **BEAR v2 S scores 58.02 box AP** with a simple C2–C3 CNN and DINOv3 ViT-S+/16. **BEAR v2 L scores 63.33 box AP** with ConvNeXt-L and ViT-L. Both use external backbone pretraining and COCO train2017 detection annotations.
 
 ## COCO performance at 640 × 640
 
 | Model and checkpoint | Epoch | AP50:95 | AP50 | AP75 | AP-small | Params M (full / deploy) | Deploy GFLOPs |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | [L · selected](docs/models/BEAR_V2_L.md) | 44 | **63.33** | 80.75 | 69.47 | 47.23 | 397.79 / 394.81 | 1,894.22 |
-| [S · E105](validation/benchmarks/transfer-20261202/coco-checkpoints.csv) | 105 | **58.82** | 76.31 | 64.54 | 40.69 | — | — |
+| [S · CNN C2–C3](docs/models/BEAR_V2_S.md) | 57 | **58.02** | 75.77 | 63.07 | 39.09 | 50.40 / — | — |
 
-AP is COCO val2017 box AP on a 0–100 scale. The L profile counts two FLOPs per multiply–accumulate. Dashes indicate measurements unavailable for E105. [L compute profile](validation/training/legacy-l-mix-20261125/epoch44-deploy-profile.json)
+AP is COCO val2017 box AP on a 0–100 scale. The L profile counts two FLOPs per multiply–accumulate. The S row gives the full parameter count. [L compute profile](validation/training/legacy-l-mix-20261125/epoch44-deploy-profile.json)
 
-[CUDA Graph inference for S and L](docs/guides/SPATIAL_CUDA_GRAPH.md) includes matching configurations, usage and RTX 5090 latency and throughput measurements.
+[Download the selected S weights and run inference](docs/models/BEAR_V2_S.md#weights-and-inference). The [CUDA Graph guide](docs/guides/SPATIAL_CUDA_GRAPH.md) covers the historical Spatial S and L configurations.
 
 ## RTX 5090 inference at 640 × 640
 
@@ -30,7 +30,7 @@ AP is COCO val2017 box AP on a 0–100 scale. The L profile counts two FLOPs per
 | RT-DETRv4-L | 16.97 | 3.86 | 3.86 | 259.2 | 467.4 | 591.8 |
 | RT-DETRv4-X | 19.72 | 5.03 | 5.03 | 198.8 | 371.3 | 378.6 |
 
-B1 is single-image latency. B8 throughput is measured with eight images per forward pass. All ten models ran on the same GPU with native deployed postprocessing. Spatial S with a 128-channel neck is the new fine-tuning architecture. [Protocol, checkpoints and raw timing results](validation/benchmarks/rtx5090-640-20261204/README.md)
+B1 is single-image latency. B8 throughput is measured with eight images per forward pass. All ten models ran on the same GPU with native deployed postprocessing. The Spatial S rows describe the archived architecture. [Protocol, checkpoints and raw timing results](validation/benchmarks/rtx5090-640-20261204/README.md)
 
 The verified E112 exchange-off checkpoint runs at **6.12 ms** per image and **229.5 images/s** at batch eight using FP16 weights, with **58.34 box AP** on COCO val2017. [FP16, lighter P2 and exchange ablations](validation/benchmarks/spatial-s-exchange-p2-20261204/README.md)
 
@@ -51,13 +51,14 @@ At 640 × 640, the decoder reads four grids of 160 × 160, 80 × 80, 40 × 40 an
 | Checkpoint | Configuration, training and weights |
 |---|---|
 | L · E44 | [Configuration](validation/training/legacy-l-mix-20261125/epoch44.yml) · [Epoch history](validation/training/legacy-l-mix-20261125/ancestor-width768-epochs.csv) · [Checkpoint size and SHA-256](docs/models/BEAR_V2_L.md) |
-| S · E105 | [COCO checkpoint metrics](validation/benchmarks/transfer-20261202/coco-checkpoints.csv) · [Downstream runs, split sizes and checkpoint hashes](validation/benchmarks/transfer-20261202/results.csv) |
+| S · CNN C2–C3 | [Configuration](configs/V2-S.yml) · [EMA weights, model and training record](docs/models/BEAR_V2_S.md) |
+| Historical Spatial S · E105 | [COCO checkpoint metrics](validation/benchmarks/transfer-20261202/coco-checkpoints.csv) · [Downstream runs, split sizes and checkpoint hashes](validation/benchmarks/transfer-20261202/results.csv) |
 
-The private repository currently lists no downloadable release assets. The L checkpoint record includes the expected file size and SHA-256 for verifying an existing copy. [GitHub Releases](https://github.com/xjn0412/bear-detector-v2/releases)
+The selected CNN C2–C3 weights are available through the [checkpoint downloader](tools/fetch_c2c3_s_weights.py). Earlier backups are available in [GitHub Releases](https://github.com/xjn0412/bear-detector-v2/releases).
 
 ## Cross-dataset detection rankings
 
-Across the ten shared datasets, L averages **55.69** held-out test AP and S E105 averages **54.05**. S contributes one E105 fine-tuning run per dataset. For the other models, repeated runs are averaged within each dataset. Each of the ten datasets then receives equal weight.
+Across the ten shared datasets, L averages **55.69** held-out test AP and historical Spatial S E105 averages **54.05**. S contributes one E105 fine-tuning run per dataset. For the other models, repeated runs are averaged within each dataset. Each of the ten datasets then receives equal weight.
 
 | Rank | Model family | Test records | Datasets covered | Mean mAP50:95 | Mean AP75 | Mean AP50 |
 |---:|---|---:|---:|---:|---:|---:|

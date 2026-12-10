@@ -1,5 +1,7 @@
 # 预训练权重 · v1
 
+[当前 BEAR v2 S 权重与推理](BEAR_V2_S.md#weights-and-inference)
+
 本页记录 v1 发布版本。[查看 v2 模型与检查点](../../README.zh-CN.md)。
 
 [English](WEIGHTS.md) | [简体中文](WEIGHTS.zh-CN.md)

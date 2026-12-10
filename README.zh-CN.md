@@ -2,18 +2,18 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [模型与权重记录](#模型与权重记录) · [文档导航](docs/README.md) · [稳定版 v1](https://github.com/xjn0412/bear-detector)
 
-Bear v2 用 ConvNeXt 提取局部细节，用 DINOv3 ViT 提取全图特征。在 640 × 640 输入下，**Bear v2 L 在 COCO val2017 上达到 63.33 box AP，S 达到 58.82**。主干使用外部预训练，检测标注仅来自 COCO train2017。
+在 COCO val2017 上，640 × 640 输入的 **BEAR v2 S 达到 58.02 box AP**，采用简单 C2–C3 CNN 与 DINOv3 ViT-S+/16。**BEAR v2 L 达到 63.33 box AP**，采用 ConvNeXt-L 与 ViT-L。两者均使用外部主干预训练，检测标注来自 COCO train2017。
 
 ## COCO 性能（640 × 640）
 
 | 模型与权重 | 轮次 | AP50:95 | AP50 | AP75 | AP-small | 参数量 M（完整 / 部署） | 部署 GFLOPs |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | [L · 选定权重](docs/models/BEAR_V2_L.md) | 44 | **63.33** | 80.75 | 69.47 | 47.23 | 397.79 / 394.81 | 1,894.22 |
-| [S · E105](validation/benchmarks/transfer-20261202/coco-checkpoints.csv) | 105 | **58.82** | 76.31 | 64.54 | 40.69 | — | — |
+| [S · CNN C2–C3](docs/models/BEAR_V2_S.md) | 57 | **58.02** | 75.77 | 63.07 | 39.09 | 50.40 / — | — |
 
-AP 为 COCO val2017 边界框指标，按 0–100 计分。L 的计算量按每次乘加两次浮点运算统计。表中横线表示缺少 E105 对应的测量记录。[L 计算量记录](validation/training/legacy-l-mix-20261125/epoch44-deploy-profile.json)
+AP 为 COCO val2017 边界框指标，按 0–100 计分。L 的计算量按每次乘加两次浮点运算统计。S 的参数量为完整模型参数量。[L 计算量记录](validation/training/legacy-l-mix-20261125/epoch44-deploy-profile.json)
 
-[S / L CUDA Graph 推理指南](docs/guides/SPATIAL_CUDA_GRAPH.md) 提供各权重对应的配置、调用示例，以及 RTX 5090 实测延迟和吞吐量。
+[下载当前 S 的权重并运行推理](docs/models/BEAR_V2_S.md#weights-and-inference)。[CUDA Graph 指南](docs/guides/SPATIAL_CUDA_GRAPH.md) 对应历史 Spatial S 和 L 配置。
 
 ## RTX 5090 推理性能（640 × 640）
 
@@ -30,7 +30,7 @@ AP 为 COCO val2017 边界框指标，按 0–100 计分。L 的计算量按每�
 | RT-DETRv4-L | 16.97 | 3.86 | 3.86 | 259.2 | 467.4 | 591.8 |
 | RT-DETRv4-X | 19.72 | 5.03 | 5.03 | 198.8 | 371.3 | 378.6 |
 
-B1 为单张延迟，B8 吞吐量按每批八张的实测耗时计算。十个模型均在同一张显卡上运行，包含部署时的检测后处理。128 通道颈部的 Spatial S 为本次微调的新结构。[测试方法、权重与原始计时记录](validation/benchmarks/rtx5090-640-20261204/README.md)
+B1 为单张延迟，B8 吞吐量按每批八张的实测耗时计算。十个模型均在同一张显卡上运行，包含部署时的检测后处理。表中的 Spatial S 为历史结构。[测试方法、权重与原始计时记录](validation/benchmarks/rtx5090-640-20261204/README.md)
 
 E112 关闭交换的权重在 FP16 权重推理下，实测单张 **6.12 ms**，批量 8 吞吐量 **229.5 张/秒**，COCO val2017 实测 **58.34 box AP**。[FP16、轻量 P2 与交换模块消融测试](validation/benchmarks/spatial-s-exchange-p2-20261204/README.md)
 
@@ -51,9 +51,10 @@ E112 关闭交换的权重在 FP16 权重推理下，实测单张 **6.12 ms**，
 | 权重 | 配置、训练与权重信息 |
 |---|---|
 | L · E44 | [训练配置](validation/training/legacy-l-mix-20261125/epoch44.yml) · [逐轮指标](validation/training/legacy-l-mix-20261125/ancestor-width768-epochs.csv) · [权重大小与 SHA-256](docs/models/BEAR_V2_L.md) |
-| S · E105 | [COCO 权重指标](validation/benchmarks/transfer-20261202/coco-checkpoints.csv) · [下游微调结果、划分与权重哈希](validation/benchmarks/transfer-20261202/results.csv) |
+| S · CNN C2–C3 | [配置](configs/V2-S.yml) · [EMA 权重与模型记录](docs/models/BEAR_V2_S.md) |
+| 历史 Spatial S · E105 | [COCO 权重指标](validation/benchmarks/transfer-20261202/coco-checkpoints.csv) · [下游微调结果、划分与权重哈希](validation/benchmarks/transfer-20261202/results.csv) |
 
-当前私有仓库的发布页未列出可下载的权重文件。已有 L 权重的读者可用上表中的文件大小和 SHA-256 校验。[GitHub Releases](https://github.com/xjn0412/bear-detector-v2/releases)
+当前 CNN C2–C3 权重可通过[下载脚本](tools/fetch_c2c3_s_weights.py)获取。历史备份见 [GitHub Releases](https://github.com/xjn0412/bear-detector-v2/releases)。
 
 ## 跨数据集检测排名
 

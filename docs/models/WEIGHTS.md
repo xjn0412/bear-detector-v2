@@ -1,5 +1,7 @@
 # Pretrained weights · v1
 
+[Current BEAR v2 S weights and inference](BEAR_V2_S.md#weights-and-inference)
+
 This page covers the v1 releases. [Browse v2 models and checkpoint records](../../README.md).
 
 [English](WEIGHTS.md) | [简体中文](WEIGHTS.zh-CN.md)

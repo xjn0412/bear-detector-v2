@@ -263,6 +263,7 @@ class DEIMTransformer(nn.Module):
                  share_bbox_head=False,
                  share_score_head=False,
                  query_width=None,
+                 fp32_last_ffn=False,
                  ):
         super().__init__()
         assert len(feat_channels) <= num_levels
@@ -313,7 +314,9 @@ class DEIMTransformer(nn.Module):
                     norm.eps *= hidden_dim / query_width
         self.decoder = TransformerDecoder(hidden_dim, decoder_layer, decoder_layer_wide, num_layers, nhead,
                                           reg_max, self.reg_scale, self.up, eval_idx, layer_scale, act=activation)
-      # denoising
+        self.decoder.layers[-1].swish_ffn.fp32_under_amp = fp32_last_ffn
+
+        # denoising
         self.num_denoising = num_denoising
         self.label_noise_ratio = label_noise_ratio
         self.box_noise_scale = box_noise_scale

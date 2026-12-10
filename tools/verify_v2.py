@@ -19,6 +19,12 @@ def main():
     torch.manual_seed(42)
     cfg = config(args.config)
     core = cfg.model.cuda()
+    if cfg.yaml_cfg['DEIM']['backbone'] == 'SimpleCNNGatedC3Backbone':
+        probe = core.backbone.gate2.mlp[-1].weight
+        gradient_prefixes = ['backbone.dinov3.', 'backbone.stage3.', 'encoder.fpn_blocks.0.', 'encoder.pan_blocks.0.', 'decoder.']
+    else:
+        probe = core.backbone.context_scale
+        gradient_prefixes = ['backbone.body.', 'backbone.context.', 'encoder.fpn_blocks.2.', 'encoder.pan_blocks.0.', 'decoder.']
     policy_model = install_precision_policy(core, 'auto')
     optimizer = torch.optim.AdamW(core.parameters(), lr=1e-5)
     scaler = torch.amp.GradScaler('cuda', init_scale=1024.)
@@ -47,23 +53,23 @@ def main():
         assert gradients
         bad = [n for n, g in gradients if not torch.isfinite(g).all()]
         if bad:
-            before = core.backbone.context_scale.detach().clone()
+            before = probe.detach().clone()
             scale = scaler.get_scale()
             scaler.step(optimizer)
             scaler.update()
-            assert torch.equal(before, core.backbone.context_scale), 'overflow changed parameters'
+            assert torch.equal(before, probe), 'overflow changed parameters'
             assert scaler.get_scale() < scale, 'overflow did not lower loss scale'
             skipped.append(dict(attempt=attempt, scale_before=scale, scale_after=scaler.get_scale(), nonfinite_gradients=bad[:10]))
             snapshot.restore()
             print('SKIPPED_SCALED_OVERFLOW', skipped[-1], flush=True)
             continue
-        for prefix in ['backbone.body.', 'backbone.context.', 'encoder.fpn_blocks.2.', 'encoder.pan_blocks.0.', 'decoder.']:
+        for prefix in gradient_prefixes:
             assert any(n.startswith(prefix) and g.abs().sum().item() > 0 for n, g in gradients), prefix
         norm = torch.nn.utils.clip_grad_norm_(core.parameters(), .1)
-        before = core.backbone.context_scale.detach().clone()
+        before = probe.detach().clone()
         scaler.step(optimizer)
         scaler.update()
-        assert not torch.equal(before, core.backbone.context_scale), 'optimizer did not update context gates'
+        assert not torch.equal(before, probe), 'optimizer did not update context gates'
         records.append(dict(step=step, loss=float(loss.detach()), grad_norm=float(norm), scale=scaler.get_scale()))
         print('TRAIN_STEP', records[-1], flush=True)
         step += 1

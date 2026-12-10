@@ -50,6 +50,7 @@ class SwiGLUFFN(nn.Module):
         super().__init__()
         out_features = out_features or in_features
         hidden_features = hidden_features or in_features
+        self.fp32_under_amp = False
         self.w12 = nn.Linear(in_features, 2 * hidden_features, bias=bias)
         self.w3 = nn.Linear(hidden_features, out_features, bias=bias)
         self._reset_parameters()
@@ -61,6 +62,10 @@ class SwiGLUFFN(nn.Module):
         init.constant_(self.w3.bias, 0)
 
     def forward(self, x):
+        if self.fp32_under_amp and torch.is_autocast_enabled(x.device.type):
+            with torch.autocast(x.device.type, enabled=False):
+                a, b = self.w12(x.float()).chunk(2, dim=-1)
+                return self.w3(F.silu(a) * b)
         x12 = self.w12(x)
         x1, x2 = x12.chunk(2, dim=-1)
         hidden = F.silu(x1) * x2

@@ -29,7 +29,7 @@ def main():
     os.environ['BEAR_ACCUMULATE'] = str(a.accumulate)
     os.environ['BEAR_PATIENCE'] = str(a.patience)
     cfg = config(a.config)
-    if cfg.yaml_cfg['DEIM']['backbone'] != 'FourScaleHybrid':
+    if cfg.yaml_cfg['DEIM']['backbone'] not in {'FourScaleHybrid', 'SimpleCNNGatedC3Backbone'}:
         p.error('Use a v2 configuration')
     os.environ['BEAR_PRECISION_LOG'] = str(Path(cfg.yaml_cfg['output_dir']) / 'precision-policy.json')
     import torch
