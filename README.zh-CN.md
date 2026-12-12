@@ -9,6 +9,7 @@
 | 模型与权重 | 轮次 | AP50:95 | AP50 | AP75 | AP-small | 参数量 M（完整 / 部署） | 部署 GFLOPs |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | [L · 选定权重](docs/models/BEAR_V2_L.md) | 44 | **63.33** | 80.75 | 69.47 | 47.23 | 397.79 / 394.81 | 1,894.22 |
+| [H+ · ViT-H+/16](validation/training/vit-hplus-coco640-20261210/README.md) | 43 | **63.06** | 81.08 | 68.61 | 48.45 | — | — |
 | [S · CNN C2–C3](docs/models/BEAR_V2_S.md) | 57 | **58.02** | 75.77 | 63.07 | 39.09 | 50.40 / — | — |
 
 AP 为 COCO val2017 边界框指标，按 0–100 计分。L 的计算量按每次乘加两次浮点运算统计。S 的参数量为完整模型参数量。[L 计算量记录](validation/training/legacy-l-mix-20261125/epoch44-deploy-profile.json)
