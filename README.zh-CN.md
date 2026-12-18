@@ -1,6 +1,6 @@
 # BEAR Detector v2
 
-**基于 PyTorch 的目标检测与视频跟踪** · [English](README.md) · [命令行与 Python](docs/guides/BEAR.md) · [Docker](docs/getting-started/DOCKER_V2.md) · [历史模型](HISTORY.zh-CN.md)
+**基于 PyTorch 的目标检测与视频跟踪** · [English](README.md) · [实测对比](#实测对比) · [命令行与 Python](docs/guides/BEAR.md) · [Docker](docs/getting-started/DOCKER_V2.md) · [历史模型](HISTORY.zh-CN.md)
 
 ## 模型
 
@@ -12,6 +12,25 @@
 | [bear2s.pt](docs/models/BEAR_V2_S_CN33.md) | ConvNeXt-S + ViT-S+ | 51.37M | 90 | 58.59 | **58.53** | [103.3 MB](https://github.com/xjn0412/bear-detector-v2/tree/weights/bear2s-fp16/checkpoint) |
 
 两款模型均以 FP16 格式发布，可直接用于推理、跟踪、微调和导出。表中列出所选轮次的 EMA 验证成绩及发布权重在全部 5,000 张 COCO val2017 图片上的独立复测成绩。检测训练使用 COCO train2017 标注及预训练或蒸馏主干。点击模型名称可查看逐轮记录。
+
+## 实测对比
+
+在同一张 RTX 4090 上以 640 × 640 输入测试 PyTorch 前向。延迟为单张耗时，吞吐量为批量 16 时每秒处理的图片数。FP16 使用自动混合精度，FP32 允许 TF32。计时不含数据预处理、外部后处理及跟踪。
+
+| 模型 | FP16 ms ↓ | FP16 张/秒 ↑ | FP32 ms ↓ | FP32 张/秒 ↑ |
+|---|---:|---:|---:|---:|
+| BEAR v2 T | 19.13 | 421.9 | 16.32 | 220.6 |
+| BEAR v2 S | 28.02 | 171.2 | 24.42 | 100.3 |
+| YOLO26s | **9.52** | **1328.0** | **7.89** | **815.5** |
+| YOLO26m | 9.82 | 598.8 | 8.71 | 327.7 |
+| YOLO26l | 13.60 | 496.4 | 12.46 | 270.1 |
+| YOLO26x | 13.66 | 267.0 | 12.22 | 139.9 |
+| RT-DETRv4-S | 14.68 | 628.9 | 11.76 | 504.9 |
+| RT-DETRv4-M | 18.02 | 382.8 | 14.98 | 286.4 |
+| RT-DETRv4-L | 21.85 | 370.8 | 17.49 | 219.0 |
+| RT-DETRv4-X | 25.72 | 228.8 | 20.28 | 128.5 |
+
+[评测方法与代码](validation/benchmarks/transfer-20261218/README.md) · [吞吐量 CSV](validation/benchmarks/transfer-20261218/throughput.csv)
 
 ## 安装
 

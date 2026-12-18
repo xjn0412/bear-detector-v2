@@ -1,6 +1,6 @@
 # BEAR Detector v2
 
-**Object detection and video tracking in PyTorch** · [简体中文](README.zh-CN.md) · [CLI & Python](docs/guides/BEAR.md) · [Docker](docs/getting-started/DOCKER_V2.md) · [Model history](HISTORY.md)
+**Object detection and video tracking in PyTorch** · [简体中文](README.zh-CN.md) · [Benchmarks](#benchmarks) · [CLI & Python](docs/guides/BEAR.md) · [Docker](docs/getting-started/DOCKER_V2.md) · [Model history](HISTORY.md)
 
 ## Models
 
@@ -12,6 +12,25 @@ Choose **bear2t.pt** for the smaller model or **bear2s.pt** for higher COCO accu
 | [bear2s.pt](docs/models/BEAR_V2_S_CN33.md) | ConvNeXt-S + ViT-S+ | 51.37M | 90 | 58.59 | **58.53** | [103.3 MB](https://github.com/xjn0412/bear-detector-v2/tree/weights/bear2s-fp16/checkpoint) |
 
 Both downloads contain FP16 weights for prediction, tracking, fine-tuning and export. Training AP is the selected EMA epoch’s score. Release AP is the independent evaluation of the downloadable weights on all 5,000 COCO val2017 images. Both report box mAP50–95 at 640 × 640. The detectors use COCO train2017 annotations and pretrained or distilled backbones.
+
+## Benchmarks
+
+One RTX 4090, 640 × 640 inputs. Latency is measured at batch 1 and throughput at batch 16. FP16 uses PyTorch autocast and FP32 allows TF32. Timings cover the model forward pass and exclude preprocessing, external postprocessing and tracking.
+
+| Model | FP16 ms ↓ | FP16 img/s ↑ | FP32 ms ↓ | FP32 img/s ↑ |
+|---|---:|---:|---:|---:|
+| BEAR v2 T | 19.13 | 421.9 | 16.32 | 220.6 |
+| BEAR v2 S | 28.02 | 171.2 | 24.42 | 100.3 |
+| YOLO26s | **9.52** | **1328.0** | **7.89** | **815.5** |
+| YOLO26m | 9.82 | 598.8 | 8.71 | 327.7 |
+| YOLO26l | 13.60 | 496.4 | 12.46 | 270.1 |
+| YOLO26x | 13.66 | 267.0 | 12.22 | 139.9 |
+| RT-DETRv4-S | 14.68 | 628.9 | 11.76 | 504.9 |
+| RT-DETRv4-M | 18.02 | 382.8 | 14.98 | 286.4 |
+| RT-DETRv4-L | 21.85 | 370.8 | 17.49 | 219.0 |
+| RT-DETRv4-X | 25.72 | 228.8 | 20.28 | 128.5 |
+
+[Protocol and code](validation/benchmarks/transfer-20261218/README.md) · [Throughput CSV](validation/benchmarks/transfer-20261218/throughput.csv)
 
 ## Install
 

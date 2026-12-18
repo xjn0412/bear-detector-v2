@@ -1,0 +1,11 @@
+/data/
+/results/
+/RT-DETRv4-main/
+*.pt
+*.pth
+*.zip
+*.part
+/results-p10/
+/logs-p10/
+/models-p10/
+/claimed-p10/

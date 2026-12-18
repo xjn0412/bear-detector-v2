@@ -1,0 +1,77 @@
+# BEAR v2, YOLO26 and RT-DETRv4 at 640 × 640
+
+[Front page](../../../README.md) · [Throughput CSV](throughput.csv) · [Measurements](measurements.json)
+
+## RTX 4090 inference
+
+| Model | FP16 ms ↓ | FP16 img/s ↑ | FP32 ms ↓ | FP32 img/s ↑ |
+|---|---:|---:|---:|---:|
+| BEAR v2 T | 19.13 | 421.9 | 16.32 | 220.6 |
+| BEAR v2 S | 28.02 | 171.2 | 24.42 | 100.3 |
+| YOLO26s | **9.52** | **1328.0** | **7.89** | **815.5** |
+| YOLO26m | 9.82 | 598.8 | 8.71 | 327.7 |
+| YOLO26l | 13.60 | 496.4 | 12.46 | 270.1 |
+| YOLO26x | 13.66 | 267.0 | 12.22 | 139.9 |
+| RT-DETRv4-S | 14.68 | 628.9 | 11.76 | 504.9 |
+| RT-DETRv4-M | 18.02 | 382.8 | 14.98 | 286.4 |
+| RT-DETRv4-L | 21.85 | 370.8 | 17.49 | 219.0 |
+| RT-DETRv4-X | 25.72 | 228.8 | 20.28 | 128.5 |
+
+[speed.py](speed.py) times the original COCO models one at a time on the same RTX 4090. CUDA events surround native PyTorch evaluation forwards on preallocated GPU tensors. Each batch size has 25 warmups and five blocks of 40 forwards. **Latency** is the median block time at batch 1 divided by 40. **Throughput** is 16,000 divided by the median batch-16 latency in milliseconds.
+
+The FP16 column uses network-wide PyTorch CUDA autocast. The score tensors are FP16 and box outputs from the transformer detectors are FP32. Outputs were checked for finite values. PyTorch chooses precision per operation. This timing mode differs from the checked BEAR CLI path, which keeps the full decoder in FP32. The FP32 column uses FP32 inputs and parameters with TF32 enabled. Both load the same weights, including BEAR's FP16 releases.
+
+Timings include native model heads and exclude file I/O, preprocessing, host transfers, external decoding, NMS, tracking and rendering. There is no model fusion, TensorRT, compilation or CUDA graph capture. Other GPUs on the host ran training jobs during part of the measurements. A speed result alone does not establish numerical parity or accuracy in that precision.
+
+## What the evaluation covers
+
+| Dataset | Task | Classes | Train | Val | Held out | Evaluation boxes | Split |
+|---|---|---:|---:|---:|---:|---:|---|
+| [NEU-DET](https://www.kaggle.com/datasets/kaustubhdikshit/neu-surface-defect-database) | Steel surface defects | 6 | 1,223 | 216 | 360 | 854 | Class-stratified inner split, original validation held out |
+| [PCB](https://www.kaggle.com/datasets/akhatova/pcb-defects) | Circuit board defects | 6 | 452 | 60 | 181 | 915 | Validate on design 08, hold out 06, 09 and 11 |
+| [BCCD](https://github.com/Shenggan/BCCD_Dataset/tree/d272fb14cdff6e473fafeeeba32aba5f560e9e43) | Blood cells | 3 | 205 | 87 | 72 | 945 | Original train, validation and test |
+| [Medical Pills](https://docs.ultralytics.com/datasets/detect/medical-pills/) | Pill detection | 1 | 336 | 59 | 112 | 890 | Split training by hash, original validation held out |
+| [Penn–Fudan](https://www.cis.upenn.edu/~jshi/ped_html/) | Pedestrians | 1 | 82 | 14 | 74 | 160 | Train and validate on Penn, evaluate on Fudan |
+
+The PCB and Penn–Fudan splits measure generalization across board designs and capture sites. They are specific to this experiment. PCB uses the original image folder and excludes rotated copies. Penn–Fudan includes the 78 additional objects in the archive's annotation update, for 423 total boxes. Medical Pills includes related video frames. Exact image checks cannot rule out visually similar frames across its published split.
+
+[prepare.py](prepare.py) checks decoded pixel hashes within each dataset, gives held-out images priority, clips boxes to the image, and removes nonpositive and repeated boxes. This removed one duplicate training image and three duplicate boxes from NEU-DET, and two invalid boxes from BCCD. One NEU-DET XML file was in the other split's directory. Matching its unique stem preserved the original image assignment. No evaluation image was discarded. Dataset archives and normalized manifests have SHA-256 entries in [measurements.json](measurements.json). Images and upstream checkpoints stay with their respective providers.
+
+[split.py](split.py) reserves 15% of the training pool for validation on Medical Pills and Penn–Fudan. NEU-DET reserves 15% per defect folder. Rows are ordered by a seeded hash for these inner splits. Each validation set has all classes and no image overlap with the training or final evaluation set.
+
+## Training and evaluation
+
+- **Initialization.** BEAR starts from the FP16 T epoch 131 and S epoch 90 releases. The other checkpoints come from [Ultralytics assets v8.4.0](https://github.com/ultralytics/assets/releases/tag/v8.4.0) and [RT-DETRv4](https://github.com/RT-DETRs/RT-DETRv4/tree/55fefaaed7efe2a5f72d0a18fd4e05965e35c292). [models.py](models.py) uses matching pretrained YOLO parameters and resets DETR class heads and denoising class embeddings. RT-DETRv4 uses its COCO student without a teacher during transfer. Each family keeps its native detection loss.
+- **Sampling.** Seed 42, identical image order and horizontal flips with probability 0.5, OpenCV bilinear resize to 640 × 640, RGB scaled to [0, 1] and BEAR's input normalization. No mosaic, test-time augmentation or multi-scale inference. Each model receives the same number of updates per epoch on a given dataset. Total updates depend on validation progress. Batch 8 with the final incomplete training batch dropped. All evaluation images are retained.
+- **Optimization.** [fit.py](fit.py) uses FP32 parameters, TF32 enabled, AdamW, a peak learning rate of 0.00005 for the backbone and 0.00025 elsewhere, weight decay 0.0001 and gradient norm clipping at 1. Linear warmup lasts two epochs or 250 updates, whichever is shorter. Cosine decay reaches 10% of the peak at epoch 100 and stays there if training continues. Each run uses one GPU. There is no EMA. Training uses BF16 autocast for YOLO and for the BEAR and RT-DETRv4 feature extractors, with FP32 transformer decoders.
+- **Early stopping.** After every epoch, faster-coco-eval 1.8.1 measures validation box AP50–95. A strictly higher unrounded score saves a new best checkpoint and resets patience. Ties count as misses. Training stops after ten consecutive misses with no fixed epoch limit. The best checkpoint alone supplies the final held-out score.
+- **Scoring.** [score.py](score.py) runs pycocotools COCOeval with original image sizes, 10 IoU thresholds from 0.50 through 0.95 and standard maxDets of 100. It keeps up to 300 candidates per image before COCO evaluation. BEAR and RT-DETRv4 use top-scoring query and class pairs. YOLO26 uses the default dense predictions in the pinned package and class-aware NMS at IoU 0.70. Every row uses the same evaluator. AP50 and AP75 are reported separately in [scores.csv](scores.csv).
+- **Scope.** This is one run per model and dataset. Different pretrained backbones, class heads and convergence rates can affect a short comparison. Different patience or a model-specific recipe may change the ranking. Small differences have no uncertainty estimate. COCO release AP and older transfer benchmarks are separate experiments.
+
+## Reproduction
+
+The runs used an RTX 4090 with driver 580.65.06, Python 3.12.16, PyTorch 2.12.0+cu130, torchvision 0.27.0+cu130, Ultralytics headless 8.4.245, NumPy 2.5.5, SciPy 1.18.1, OpenCV headless 4.14.0.94 and pycocotools 2.0.11. GPU kernels and dependency revisions may cause differences on reruns.
+
+Build the [BEAR image](../../../docs/getting-started/DOCKER_V2.md) at [the tested revision](https://github.com/xjn0412/bear-detector-v2/commit/db8a31dc11cbfdc0abdebdc6e190b273690502d6) and tag it `bear-detector-v2:db8a31d`. Run the following from a fresh copy of this benchmark directory. The host download step uses Python 3.11+, Git and curl. Review the upstream terms before downloading. The container itself runs offline.
+
+```bash
+set -e
+python3 fetch.py
+mkdir -p results results-p10 logs-p10 models-p10
+bash run.sh 0 prepare.py
+bash run.sh 0 split.py
+for model in bear2t bear2s yolo26s yolo26m yolo26l yolo26x rtdetrv4s rtdetrv4m rtdetrv4l rtdetrv4x; do
+  bash run.sh 0 speed.py "$model" fp32
+  bash run.sh 0 speed.py "$model" fp16
+  for task in neu pcb bccd pills penn; do
+    bash run.sh 0 fit.py "$model" "$task"
+    bash run.sh 0 score.py "$model" "$task"
+  done
+done
+bash run.sh 0 report.py --results results-p10
+bash run.sh 0 chart.py
+```
+
+Each run writes per-epoch validation AP to `logs-p10` and replaces the local best checkpoint only on improvement. To run the fine-tunes in parallel, replace the inner training loop with [suite.sh](suite.sh) after preparing the data and recording all speed benchmarks. Start one worker per GPU, for example `bash suite.sh 0`. Workers claim jobs through directories in `claimed-p10`. An interrupted job can be retried from its COCO checkpoint by removing only that job's empty claim directory after the worker has exited.
+
+Run `python3 report.py --speed-only` for the recorded speed table.
