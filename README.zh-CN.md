@@ -11,6 +11,9 @@
 | [L · 选定权重](docs/models/BEAR_V2_L.md) | 44 | **63.33** | 80.75 | 69.47 | 47.23 | 397.79 / 394.81 | 1,894.22 |
 | [H+ · ViT-H+/16](validation/training/vit-hplus-coco640-20261210/README.md) | 43 | **63.06** | 81.08 | 68.61 | 48.45 | — | — |
 | [S · CNN C2–C3](docs/models/BEAR_V2_S.md) | 57 | **58.02** | 75.77 | 63.07 | 39.09 | 50.40 / — | — |
+| [T · ViT-T+](docs/models/BEAR_V2_T.md) | 131 | **53.36** | 70.57 | 57.96 | 34.75 | 18.53 / — | — |
+
+[T 权重和推理](docs/models/BEAR_V2_T.md#weights-and-inference) · [实例分割与视频跟踪](docs/guides/INSTANCES.md)。T 的实验性分割头在 COCO val2017 上达到 39.33 mask AP。
 
 AP 为 COCO val2017 边界框指标，按 0–100 计分。L 的计算量按每次乘加两次浮点运算统计。S 的参数量为完整模型参数量。[L 计算量记录](validation/training/legacy-l-mix-20261125/epoch44-deploy-profile.json)
 
@@ -53,6 +56,7 @@ E112 关闭交换的权重在 FP16 权重推理下，实测单张 **6.12 ms**，
 |---|---|
 | L · E44 | [训练配置](validation/training/legacy-l-mix-20261125/epoch44.yml) · [逐轮指标](validation/training/legacy-l-mix-20261125/ancestor-width768-epochs.csv) · [权重大小与 SHA-256](docs/models/BEAR_V2_L.md) |
 | S · CNN C2–C3 | [配置](configs/V2-S.yml) · [EMA 权重与模型记录](docs/models/BEAR_V2_S.md) |
+| T · ViT-T+ | [配置](configs/V2-T-ViT.yml) · [权重与模型记录](docs/models/BEAR_V2_T.md) · [132 轮验证结果](validation/training/bear-v2-t/epochs.csv) |
 | 历史 Spatial S · E105 | [COCO 权重指标](validation/benchmarks/transfer-20261202/coco-checkpoints.csv) · [下游微调结果、划分与权重哈希](validation/benchmarks/transfer-20261202/results.csv) |
 
 当前 CNN C2–C3 权重可通过[下载脚本](tools/fetch_c2c3_s_weights.py)获取。历史备份见 [GitHub Releases](https://github.com/xjn0412/bear-detector-v2/releases)。

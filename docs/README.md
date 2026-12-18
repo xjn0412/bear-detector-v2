@@ -5,6 +5,8 @@
 | Task / 主题 | Guide or evidence / 文档与数据 |
 |---|---|
 | Compare S and L at 640 / 对比 S 与 L | [COCO results and model records](../README.md) · [中文首页](../README.zh-CN.md) |
+| Bear v2 T · ViT-T+ | [Detector, weights and validation / 模型、权重和验证结果](models/BEAR_V2_T.md) |
+| Instance segmentation and tracking / 实例分割和跟踪 | [Training and inference / 训练和推理](guides/INSTANCES.md) |
 | Bear v2 L · epoch 44 | [Checkpoint size and checksum](models/BEAR_V2_L.md) · [Configuration](../validation/training/legacy-l-mix-20261125/epoch44.yml) · [Epoch history](../validation/training/legacy-l-mix-20261125/ancestor-width768-epochs.csv) |
 | Bear v2 S · CNN C2–C3 | [Model, weights and inference / 模型、权重与推理](models/BEAR_V2_S.md) |
 | Historical Spatial S · epoch 105 | [COCO metrics](../validation/benchmarks/transfer-20261202/coco-checkpoints.csv) · [December transfer results](../validation/benchmarks/transfer-20261202/README.md) |

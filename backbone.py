@@ -112,3 +112,4 @@ class DeepStageHybrid(nn.Module):
 import backbone_v2  # noqa: E402,F401
 import spatial_backbone  # register the spatial S and L models
 import cnn_c2c3_backbone  # register the three-scale S model
+import tiny_backbone  # register BEAR v2 T

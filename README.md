@@ -11,6 +11,9 @@ At 640 × 640 on COCO val2017, **BEAR v2 S scores 58.02 box AP** with a simple C
 | [L · selected](docs/models/BEAR_V2_L.md) | 44 | **63.33** | 80.75 | 69.47 | 47.23 | 397.79 / 394.81 | 1,894.22 |
 | [H+ · ViT-H+/16](validation/training/vit-hplus-coco640-20261210/README.md) | 43 | **63.06** | 81.08 | 68.61 | 48.45 | — | — |
 | [S · CNN C2–C3](docs/models/BEAR_V2_S.md) | 57 | **58.02** | 75.77 | 63.07 | 39.09 | 50.40 / — | — |
+| [T · ViT-T+](docs/models/BEAR_V2_T.md) | 131 | **53.36** | 70.57 | 57.96 | 34.75 | 18.53 / — | — |
+
+[Download T and run inference](docs/models/BEAR_V2_T.md#weights-and-inference) · [Instance masks and video tracking](docs/guides/INSTANCES.md). The experimental T mask head scored 39.33 mask AP on COCO val2017.
 
 AP is COCO val2017 box AP on a 0–100 scale. The L profile counts two FLOPs per multiply–accumulate. The S row gives the full parameter count. [L compute profile](validation/training/legacy-l-mix-20261125/epoch44-deploy-profile.json)
 
@@ -53,6 +56,7 @@ At 640 × 640, the decoder reads four grids of 160 × 160, 80 × 80, 40 × 40 an
 |---|---|
 | L · E44 | [Configuration](validation/training/legacy-l-mix-20261125/epoch44.yml) · [Epoch history](validation/training/legacy-l-mix-20261125/ancestor-width768-epochs.csv) · [Checkpoint size and SHA-256](docs/models/BEAR_V2_L.md) |
 | S · CNN C2–C3 | [Configuration](configs/V2-S.yml) · [EMA weights, model and training record](docs/models/BEAR_V2_S.md) |
+| T · ViT-T+ | [Configuration](configs/V2-T-ViT.yml) · [Weights and model record](docs/models/BEAR_V2_T.md) · [132 validation epochs](validation/training/bear-v2-t/epochs.csv) |
 | Historical Spatial S · E105 | [COCO checkpoint metrics](validation/benchmarks/transfer-20261202/coco-checkpoints.csv) · [Downstream runs, split sizes and checkpoint hashes](validation/benchmarks/transfer-20261202/results.csv) |
 
 The selected CNN C2–C3 weights are available through the [checkpoint downloader](tools/fetch_c2c3_s_weights.py). Earlier backups are available in [GitHub Releases](https://github.com/xjn0412/bear-detector-v2/releases).
