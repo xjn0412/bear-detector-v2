@@ -19,6 +19,10 @@ The 687,841,565-byte FP16 checkpoint includes all 342,957,608 parameters and the
 | Evaluation | Box AP | AP50 | AP75 | Small | Medium | Large |
 |---|---:|---:|---:|---:|---:|---:|
 | Training validation, EMA 0.9996 at epoch 51 | 62.35653 | 80.06591 | 68.29422 | 45.44264 | 67.62054 | 79.11468 |
+| FP16 weights, FP32 inference | 62.36715 | 80.07678 | 68.28674 | 45.45209 | 67.61542 | 79.10069 |
+| FP16 weights, mixed inference | 62.35904 | 80.06763 | 68.28872 | 45.45147 | 67.60709 | 79.09226 |
+
+Both release evaluations used all 5,000 validation images, batch 16 and pycocotools. The mixed run used CUDA autocast for the feature extractor and FP32 for the decoder with zero fallbacks. The separate speed benchmark times full-model autocast.
 
 The full COCO training run lasted 58 epochs. Epoch 51 had the highest recorded box AP. The training validator used BF16 autocast. The linked CSV gives scores on a 0–1 scale and lists each evaluated weight source separately. The slow EMA and raw parameters were evaluated less often than the fast EMA.
 

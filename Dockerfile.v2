@@ -31,5 +31,5 @@ WORKDIR /workspace
 CMD ["bear", "--help"]
 
 FROM detector AS release
-COPY weights/release/bear2t.pt weights/release/bear2s.pt /opt/bear/weights/
-RUN --network=none bear download model=bear2t.pt && bear download model=bear2s.pt
+COPY weights/release/bear2t.pt weights/release/bear2s.pt weights/release/bear2l.pt /opt/bear/weights/
+RUN --network=none bear download model=bear2t.pt && bear download model=bear2s.pt && bear download model=bear2l.pt

@@ -4,9 +4,9 @@
 
 ## BEAR v2
 
-[Docker · CUDA 13](getting-started/DOCKER_V2.md) · [CLI and Python guide / 使用指南](guides/BEAR.md) · [T · ViT-T+](models/BEAR_V2_T.md) · [S · ConvNeXt-S + ViT-S+](models/BEAR_V2_S_CN33.md)
+[Docker · CUDA 13](getting-started/DOCKER_V2.md) · [CLI and Python guide / 使用指南](guides/BEAR.md) · [T · ViT-T+](models/BEAR_V2_T.md) · [S · ConvNeXt-S + ViT-S+](models/BEAR_V2_S_CN33.md) · [L · ViT-L + ConvNeXt](models/BEAR_V2_L_CONCAT.md)
 
-[FP16 downloads / 权重下载](https://github.com/xjn0412/bear-detector-v2/releases/tag/v2.1.0) · [Transfer benchmarks / 迁移评测](../validation/benchmarks/transfer-20261218/README.md)
+[FP16 downloads / 权重下载](https://github.com/xjn0412/bear-detector-v2/releases) · [Transfer benchmarks / 迁移评测](../validation/benchmarks/transfer-20261218/README.md)
 
 ## Previous models / 历史模型
 

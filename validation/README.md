@@ -4,9 +4,9 @@
 
 These are recorded measurements and execution checks, not live training status. Raw evidence files were moved without changing their bytes; paths inside historical JSON are provenance, not guaranteed local paths. / 这些是历史测量和执行记录，并非实时训练状态。原始文件移动时字节保持不变，JSON中的历史路径仅用于溯源。
 
-## BEAR v2 T and S
+## BEAR v2 T, S and L
 
-- [COCO T](../docs/models/BEAR_V2_T.md) · [COCO S](../docs/models/BEAR_V2_S_CN33.md)
+- [COCO T](../docs/models/BEAR_V2_T.md) · [COCO S](../docs/models/BEAR_V2_S_CN33.md) · [COCO L](../docs/models/BEAR_V2_L_CONCAT.md)
 - [Transfer AP and FP16 throughput](benchmarks/transfer-20261218/README.md) · [Measurements](benchmarks/transfer-20261218/measurements.json) · [Training curves](benchmarks/transfer-20261218/epochs.csv)
 
 ## Archived v2 experiments / 历史实验

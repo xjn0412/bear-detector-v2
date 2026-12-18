@@ -1,23 +1,24 @@
 # BEAR Detector v2
 
-**Object detection and video tracking in PyTorch** · [简体中文](README.zh-CN.md) · [Install](#install) · [Benchmarks](#benchmarks) · [CLI & Python](docs/guides/BEAR.md) · [Docker](#docker) · [Model history](HISTORY.md)
+[简体中文](README.zh-CN.md) · [Install](#install) · [Docker](#docker) · [Benchmarks](#benchmarks) · [CLI & Python](docs/guides/BEAR.md) · [Model history](HISTORY.md)
+
+BEAR v2 supports object detection, video tracking, fine-tuning and export at 640 × 640. Choose **T** for the highest BEAR throughput, **S** for a balance of speed and accuracy, or **L** for the highest COCO AP.
 
 ## Models
 
-Choose **bear2t.pt** for the smaller model or **bear2s.pt** for higher COCO accuracy. Both accept 640 × 640 inputs and return boxes in the original image coordinates.
+| Model | Params | Epoch | Training AP | Release AP | FP16 img/s | FP16 weights |
+|---|---:|---:|---:|---:|---:|---|
+| [BEAR v2 T](docs/models/BEAR_V2_T.md) | 18.53M | 131 | 53.36 | **53.37** | 421.9 | [bear2t.pt · 37.4 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2t.pt) |
+| [BEAR v2 S](docs/models/BEAR_V2_S_CN33.md) | 51.37M | 90 | 58.59 | **58.53** | 171.2 | [bear2s.pt · 103.3 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2s.pt) |
+| [BEAR v2 L](docs/models/BEAR_V2_L_CONCAT.md) | 342.96M | 51 | 62.36 | **62.37** | 48.8 | [bear2l.pt · 687.8 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/bear2l.pt) |
 
-| Model | Backbone | Params | Epoch | Training AP | Release AP | FP16 weights |
-|---|---|---:|---:|---:|---:|---|
-| [bear2t.pt](docs/models/BEAR_V2_T.md) | ViT-T+ with local CNN | 18.53M | 131 | 53.36 | **53.37** | [Download · 37.4 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2t.pt) |
-| [bear2s.pt](docs/models/BEAR_V2_S_CN33.md) | ConvNeXt-S + ViT-S+ | 51.37M | 90 | 58.59 | **58.53** | [Download · 103.3 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2s.pt) |
+Training AP is the selected EMA validation score. Release AP uses the downloadable FP16 weights with FP32 inference on all 5,000 COCO val2017 images. Both columns report box mAP50–95. Throughput uses PyTorch FP16 autocast at batch 16 on an RTX 4090. Detection training uses COCO train2017 labels and pretrained or distilled backbones.
 
-Both downloads contain FP16 weights for prediction, tracking, fine-tuning and export. Training AP is the selected EMA epoch’s score. Release AP is the independent evaluation of the downloadable weights on all 5,000 COCO val2017 images. Both report box mAP50–95 at 640 × 640. The detectors use COCO train2017 annotations and pretrained or distilled backbones.
-
-[SHA-256](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/SHA256SUMS) · [Licenses and notices](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/BEAR-notices.zip)
+[T & S · SHA-256](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/SHA256SUMS) · [L · SHA-256](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/SHA256SUMS) · [Licenses and notices](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/BEAR-notices.zip)
 
 ## Docker
 
-The CUDA 13 image includes both models, the built-in tracker and ONNX export. Run this offline example on an NVIDIA GPU to save predictions under `runs/predict/`.
+The CUDA 13 image includes T and S, the built-in tracker and ONNX export. Run this offline example on an NVIDIA GPU to save predictions under `runs/predict/`.
 
 ```bash
 docker pull ghcr.io/xjn0412/bear-detector-v2:cu130
@@ -42,7 +43,7 @@ Open `runs/predict/` for the annotated image and `results.jsonl`. For detection,
 
 ## Benchmarks
 
-We fine-tuned each model on eight datasets, stopped after 10 consecutive epochs without higher validation AP and evaluated the best checkpoint on held-out images. **Mean AP** averages box mAP50–95 equally across all eight datasets. **Industrial AP** averages NEU-DET, PCB and GC10-DET. Each run used one seed and FP32 evaluation with TF32 enabled.
+We fine-tuned ten models (BEAR T and S, YOLO26 and RT-DETRv4) on eight datasets, stopped after 10 consecutive epochs without higher validation AP and evaluated the best checkpoint on held-out images. **Mean AP** averages box mAP50–95 equally across all eight datasets. **Industrial AP** averages NEU-DET, PCB and GC10-DET. Each run used one seed and FP32 evaluation with TF32 enabled.
 
 | Model | Mean AP ↑ | Industrial AP ↑ | AP50 ↑ | FP16 ms ↓ | FP16 img/s ↑ |
 |---|---:|---:|---:|---:|---:|

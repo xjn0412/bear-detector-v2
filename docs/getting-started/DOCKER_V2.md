@@ -33,11 +33,12 @@ Keep the dataset YAML and its referenced paths accessible inside the mount. The 
 
 ## Build from source
 
-From the project root, use Python 3.10+ and Docker BuildKit. This matches the published feature set.
+From the project root, use Python 3.10+ and Docker BuildKit. The build below adds L to the original T and S image.
 
 ```bash
 python3 -m bear download model=bear2t.pt output=weights/release
 python3 -m bear download model=bear2s.pt output=weights/release
+python3 -m bear download model=bear2l.pt output=weights/release
 docker build -f Dockerfile.v2 --build-arg WITH_TRACKING=0 --build-arg WITH_TENSORRT=0 \
   -t bear-detector-v2:cu130 .
 ```

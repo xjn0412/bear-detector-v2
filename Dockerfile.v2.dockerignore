@@ -20,6 +20,7 @@ exports
 *.onnx
 !weights/release/bear2t.pt
 !weights/release/bear2s.pt
+!weights/release/bear2l.pt
 *.egg-info
 build
 dist

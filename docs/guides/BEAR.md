@@ -104,7 +104,7 @@ Set the base learning rate with `lr0` or `lr` (default `0.0001`). Pass only one 
 
 ## FP16 weights and inference
 
-The release files already store floating tensors in FP16. No separate FP32 download is needed to fine-tune, run a tracker or export. Original FP32 files remain in the archive for exact comparisons. Resuming training with the original optimizer requires a full training checkpoint. Converting rounded values back to FP32 cannot recover discarded precision.
+The release files already store floating tensors in FP16. No separate FP32 download is needed to fine-tune, run a tracker or export. The original T and S FP32 files remain in the archive for exact comparisons. Resuming training with the original optimizer requires a full training checkpoint. Converting rounded values back to FP32 cannot recover discarded precision.
 
 To compact a custom training checkpoint and run mixed-precision inference, use the following commands.
 
@@ -133,8 +133,9 @@ Box AP at 640 × 640 on 5,000 images, batch 16, 300 predictions per image, RTX 4
 |---|---:|---:|---:|---:|---:|
 | bear2t.pt | 74.61 MB | 37.42 MB | 53.36855 | 53.36594 | 53.36129 |
 | bear2s.pt | 206.22 MB | 103.30 MB | 58.53909 | 58.53359 | 58.52714 |
+| bear2l.pt | — | 687.84 MB | — | 62.36715 | 62.35904 |
 
-Both mixed-precision runs completed with zero fallbacks.
+All three mixed-precision runs completed with zero fallbacks.
 
 ### Batch-one latency on RTX 4090
 

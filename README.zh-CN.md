@@ -1,23 +1,24 @@
 # BEAR Detector v2
 
-**基于 PyTorch 的目标检测与视频跟踪** · [English](README.md) · [安装](#安装) · [实测对比](#实测对比) · [命令行与 Python](docs/guides/BEAR.md) · [Docker](#docker) · [历史模型](HISTORY.zh-CN.md)
+[English](README.md) · [安装](#安装) · [Docker](#docker) · [实测对比](#实测对比) · [命令行与 Python](docs/guides/BEAR.md) · [历史模型](HISTORY.zh-CN.md)
+
+BEAR v2 支持目标检测、视频跟踪、微调和模型导出。三款模型均使用 640 × 640 输入。选择 **T** 可获得最高的 BEAR 吞吐量，**S** 在速度与精度之间折中，**L** 的 COCO 精度最高。
 
 ## 模型
 
-**bear2t.pt** 参数量较小，**bear2s.pt** 在 COCO 上的检测精度更高。两款模型均使用 640 × 640 输入，输出原图像素坐标。
+| 模型 | 参数量 | 轮次 | 训练 AP | 发布版 AP | FP16 张/秒 | FP16 权重 |
+|---|---:|---:|---:|---:|---:|---|
+| [BEAR v2 T](docs/models/BEAR_V2_T.md) | 18.53M | 131 | 53.36 | **53.37** | 421.9 | [bear2t.pt · 37.4 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2t.pt) |
+| [BEAR v2 S](docs/models/BEAR_V2_S_CN33.md) | 51.37M | 90 | 58.59 | **58.53** | 171.2 | [bear2s.pt · 103.3 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2s.pt) |
+| [BEAR v2 L](docs/models/BEAR_V2_L_CONCAT.md) | 342.96M | 51 | 62.36 | **62.37** | 48.8 | [bear2l.pt · 687.8 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/bear2l.pt) |
 
-| 模型 | 主干网络 | 参数量 | 轮次 | 训练 mAP50–95 | 发布版 mAP50–95 | FP16 权重 |
-|---|---|---:|---:|---:|---:|---|
-| [bear2t.pt](docs/models/BEAR_V2_T.md) | ViT-T+ 与局部 CNN | 18.53M | 131 | 53.36 | **53.37** | [下载 · 37.4 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2t.pt) |
-| [bear2s.pt](docs/models/BEAR_V2_S_CN33.md) | ConvNeXt-S + ViT-S+ | 51.37M | 90 | 58.59 | **58.53** | [下载 · 103.3 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2s.pt) |
+训练 AP 为所选 EMA 权重在训练期间的验证结果。发布版 AP 使用下载的 FP16 权重，以 FP32 推理重新评测全部 5,000 张 COCO val2017 图片。两者均为检测框 mAP50–95。吞吐量使用 RTX 4090、PyTorch FP16 自动混合精度和批量 16。检测训练使用 COCO train2017 标注，主干使用预训练或蒸馏权重。
 
-两款模型均以 FP16 格式发布，可直接用于推理、跟踪、微调和导出。表中列出所选轮次的 EMA 验证成绩及发布权重在全部 5,000 张 COCO val2017 图片上的独立复测成绩。检测训练使用 COCO train2017 标注及预训练或蒸馏主干。点击模型名称可查看逐轮记录。
-
-[SHA-256](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/SHA256SUMS) · [许可和第三方声明](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/BEAR-notices.zip)
+[T & S · SHA-256](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/SHA256SUMS) · [L · SHA-256](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/SHA256SUMS) · [许可和第三方声明](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/BEAR-notices.zip)
 
 ## Docker
 
-镜像内含两款 FP16 模型、内置跟踪器和 ONNX 导出工具，可离线推理。使用 NVIDIA GPU 运行示例，结果保存在当前目录下的 `runs/predict/`。
+镜像内含 T 和 S 两款 FP16 模型、内置跟踪器和 ONNX 导出工具，可离线推理。使用 NVIDIA GPU 运行示例，结果保存在当前目录下的 `runs/predict/`。
 
 ```bash
 docker pull ghcr.io/xjn0412/bear-detector-v2:cu130
@@ -42,7 +43,7 @@ bear predict model=bear2t.pt source=assets/bear-input.jpg
 
 ## 实测对比
 
-每款模型在八个数据集上分别微调。验证集检测框 AP 连续 10 轮未提高时停止训练，再用最佳权重评测留出集。**平均 AP** 为八项 mAP50–95 的等权平均值，**工业 AP** 为 NEU-DET、PCB 和 GC10-DET 三项的等权平均值。每组实验使用一个随机种子，精度评测使用 FP32 并启用 TF32。
+本表中的十款模型（BEAR T、S 及 YOLO26 与 RT-DETRv4 各四款）在八个数据集上分别微调。验证集检测框 AP 连续 10 轮未提高时停止训练，再用最佳权重评测留出集。**平均 AP** 为八项 mAP50–95 的等权平均值，**工业 AP** 为 NEU-DET、PCB 和 GC10-DET 三项的等权平均值。每组实验使用一个随机种子，精度评测使用 FP32 并启用 TF32。
 
 | 模型 | 平均 AP ↑ | 工业 AP ↑ | AP50 ↑ | FP16 ms ↓ | FP16 张/秒 ↑ |
 |---|---:|---:|---:|---:|---:|
