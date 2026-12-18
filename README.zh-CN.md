@@ -6,13 +6,13 @@ BEAR v2 支持目标检测、视频跟踪、微调和模型导出。三款模型
 
 ## 模型
 
-| 模型 | 参数量 | 轮次 | 训练 AP | 发布版 AP | FP16 张/秒 | FP16 权重 |
+| 模型 | 参数量 | 训练 AP（轮次） | 发布版 AP | 迁移 AP | FP16 张/秒 | FP16 权重 |
 |---|---:|---:|---:|---:|---:|---|
-| [BEAR v2 T](docs/models/BEAR_V2_T.md) | 18.53M | 131 | 53.36 | **53.37** | 421.9 | [bear2t.pt · 37.4 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2t.pt) |
-| [BEAR v2 S](docs/models/BEAR_V2_S_CN33.md) | 51.37M | 90 | 58.59 | **58.53** | 171.2 | [bear2s.pt · 103.3 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2s.pt) |
-| [BEAR v2 L](docs/models/BEAR_V2_L_CONCAT.md) | 342.96M | 51 | 62.36 | **62.37** | 48.8 | [bear2l.pt · 687.8 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/bear2l.pt) |
+| [BEAR v2 T](docs/models/BEAR_V2_T.md) | 18.53M | 53.36 (131) | **53.37** | 61.31 | 421.9 | [bear2t.pt · 37.4 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2t.pt) |
+| [BEAR v2 S](docs/models/BEAR_V2_S_CN33.md) | 51.37M | 58.59 (90) | **58.53** | 64.00 | 171.2 | [bear2s.pt · 103.3 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2s.pt) |
+| [BEAR v2 L](docs/models/BEAR_V2_L_CONCAT.md) | 342.96M | 62.36 (51) | **62.37** | 65.08 | 48.8 | [bear2l.pt · 687.8 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/bear2l.pt) |
 
-训练 AP 为所选 EMA 权重在训练期间的验证结果。发布版 AP 使用下载的 FP16 权重，以 FP32 推理重新评测全部 5,000 张 COCO val2017 图片。两者均为检测框 mAP50–95。吞吐量使用 RTX 4090、PyTorch FP16 自动混合精度和批量 16。检测训练使用 COCO train2017 标注，主干使用预训练或蒸馏权重。
+训练 AP 为所选 EMA 权重在训练期间的验证结果。发布版 AP 使用下载的 FP16 权重，以 FP32 推理重新评测全部 5,000 张 COCO val2017 图片。迁移 AP 是在[八个数据集](#实测对比)上分别微调后得到的平均值。三列 AP 均为检测框 mAP50–95。吞吐量使用 RTX 4090、PyTorch FP16 自动混合精度和批量 16。检测训练使用 COCO train2017 标注，主干使用预训练或蒸馏权重。
 
 [T & S · SHA-256](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/SHA256SUMS) · [L · SHA-256](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/SHA256SUMS) · [许可和第三方声明](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/BEAR-notices.zip)
 
@@ -43,11 +43,14 @@ bear predict model=bear2t.pt source=assets/bear-input.jpg
 
 ## 实测对比
 
-本表中的十款模型（BEAR T、S 及 YOLO26 与 RT-DETRv4 各四款）在八个数据集上分别微调。验证集检测框 AP 连续 10 轮未提高时停止训练，再用最佳权重评测留出集。**平均 AP** 为八项 mAP50–95 的等权平均值，**工业 AP** 为 NEU-DET、PCB 和 GC10-DET 三项的等权平均值。每组实验使用一个随机种子，精度评测使用 FP32 并启用 TF32。
+**BEAR v2 L 在八个数据集上平均取得 65.08 AP，排名第一。** 相较 S，L 在 Aquarium 上提升最大（+6.58 AP）。两者在工业数据集上的平均 AP 接近（L 为 39.76，S 为 39.66），批量为 16 时 S 的吞吐量为 L 的 3.5 倍。
+
+本表中的十一款模型（BEAR T、S、L 及 YOLO26 与 RT-DETRv4 各四款）在八个数据集上分别微调。验证集检测框 AP 连续 10 轮未提高时停止训练，再用最佳权重评测留出集。**平均 AP** 为八项 mAP50–95 的等权平均值，**工业 AP** 为 NEU-DET、PCB 和 GC10-DET 三项的等权平均值。每组实验使用一个随机种子，精度评测使用 FP32 并启用 TF32。
 
 | 模型 | 平均 AP ↑ | 工业 AP ↑ | AP50 ↑ | FP16 ms ↓ | FP16 张/秒 ↑ |
 |---|---:|---:|---:|---:|---:|
-| BEAR v2 S | **64.00** | **39.66** | **87.36** | 28.02 | 171.2 |
+| BEAR v2 L | **65.08** | **39.76** | **88.29** | 27.71 | 48.8 |
+| BEAR v2 S | 64.00 | 39.66 | 87.36 | 28.02 | 171.2 |
 | BEAR v2 T | 61.31 | 35.79 | 83.72 | 19.13 | 421.9 |
 | RT-DETRv4-L | 61.10 | 36.68 | 83.82 | 21.85 | 370.8 |
 | RT-DETRv4-X | 60.59 | 39.10 | 81.93 | 25.72 | 228.8 |
@@ -67,7 +70,8 @@ bear predict model=bear2t.pt source=assets/bear-input.jpg
 
 | 模型 | NEU-DET | PCB | GC10-DET | Aquarium | 非洲野生动物 | BCCD | 药片 | Penn–Fudan | 平均 AP ↑ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| BEAR v2 S | 40.26 | 39.32 | 39.39 | **55.24** | **89.16** | **63.92** | **93.77** | 90.96 | **64.00** |
+| BEAR v2 L | 40.70 | 40.77 | 37.81 | **61.82** | **90.08** | **64.30** | **93.91** | 91.24 | **65.08** |
+| BEAR v2 S | 40.26 | 39.32 | 39.39 | 55.24 | 89.16 | 63.92 | 93.77 | 90.96 | 64.00 |
 | BEAR v2 T | **41.30** | 29.64 | 36.44 | 49.83 | 87.40 | 63.09 | 93.01 | 89.80 | 61.31 |
 | RT-DETRv4-L | 39.04 | 35.62 | 35.37 | 49.80 | 87.87 | 56.97 | 92.40 | **91.74** | 61.10 |
 | RT-DETRv4-X | 40.00 | 37.23 | **40.07** | 51.29 | 88.03 | 45.48 | 92.48 | 90.13 | 60.59 |
@@ -87,6 +91,7 @@ bear predict model=bear2t.pt source=assets/bear-input.jpg
 |---|---:|---:|---:|---:|
 | BEAR v2 T | 19.13 | 421.9 | 16.32 | 220.6 |
 | BEAR v2 S | 28.02 | 171.2 | 24.42 | 100.3 |
+| BEAR v2 L | 27.71 | 48.8 | 44.88 | 24.8 |
 | YOLO26s | **9.52** | **1328.0** | **7.89** | **815.5** |
 | YOLO26m | 9.82 | 598.8 | 8.71 | 327.7 |
 | YOLO26l | 13.60 | 496.4 | 12.46 | 270.1 |
@@ -98,7 +103,7 @@ bear predict model=bear2t.pt source=assets/bear-input.jpg
 
 </details>
 
-[评测方法与代码](validation/benchmarks/transfer-20261218/README.md) · [吞吐量 CSV](validation/benchmarks/transfer-20261218/throughput.csv) · [全部 80 项结果](validation/benchmarks/transfer-20261218/scores.csv) · [汇总 CSV](validation/benchmarks/transfer-20261218/summary.csv)
+[评测方法与代码](validation/benchmarks/transfer-20261218/README.md) · [吞吐量 CSV](validation/benchmarks/transfer-20261218/throughput.csv) · [全部 88 项结果](validation/benchmarks/transfer-20261218/scores.csv) · [汇总 CSV](validation/benchmarks/transfer-20261218/summary.csv)
 
 ## 命令行
 

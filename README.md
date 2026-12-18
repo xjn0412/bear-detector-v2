@@ -6,13 +6,13 @@ BEAR v2 supports object detection, video tracking, fine-tuning and export at 640
 
 ## Models
 
-| Model | Params | Epoch | Training AP | Release AP | FP16 img/s | FP16 weights |
+| Model | Params | Training AP (epoch) | Release AP | Transfer AP | FP16 img/s | FP16 weights |
 |---|---:|---:|---:|---:|---:|---|
-| [BEAR v2 T](docs/models/BEAR_V2_T.md) | 18.53M | 131 | 53.36 | **53.37** | 421.9 | [bear2t.pt · 37.4 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2t.pt) |
-| [BEAR v2 S](docs/models/BEAR_V2_S_CN33.md) | 51.37M | 90 | 58.59 | **58.53** | 171.2 | [bear2s.pt · 103.3 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2s.pt) |
-| [BEAR v2 L](docs/models/BEAR_V2_L_CONCAT.md) | 342.96M | 51 | 62.36 | **62.37** | 48.8 | [bear2l.pt · 687.8 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/bear2l.pt) |
+| [BEAR v2 T](docs/models/BEAR_V2_T.md) | 18.53M | 53.36 (131) | **53.37** | 61.31 | 421.9 | [bear2t.pt · 37.4 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2t.pt) |
+| [BEAR v2 S](docs/models/BEAR_V2_S_CN33.md) | 51.37M | 58.59 (90) | **58.53** | 64.00 | 171.2 | [bear2s.pt · 103.3 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2s.pt) |
+| [BEAR v2 L](docs/models/BEAR_V2_L_CONCAT.md) | 342.96M | 62.36 (51) | **62.37** | 65.08 | 48.8 | [bear2l.pt · 687.8 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/bear2l.pt) |
 
-Training AP is the selected EMA validation score. Release AP uses the downloadable FP16 weights with FP32 inference on all 5,000 COCO val2017 images. Both columns report box mAP50–95. Throughput uses PyTorch FP16 autocast at batch 16 on an RTX 4090. Detection training uses COCO train2017 labels and pretrained or distilled backbones.
+Training AP is the selected EMA validation score. Release AP uses the downloadable FP16 weights with FP32 inference on all 5,000 COCO val2017 images. Transfer AP is the mean after independent fine-tuning on [eight datasets](#benchmarks). All AP values use box mAP50–95. Throughput uses PyTorch FP16 autocast at batch 16 on an RTX 4090. Detection training uses COCO train2017 labels and pretrained or distilled backbones.
 
 [T & S · SHA-256](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/SHA256SUMS) · [L · SHA-256](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/SHA256SUMS) · [Licenses and notices](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/BEAR-notices.zip)
 
@@ -43,11 +43,14 @@ Open `runs/predict/` for the annotated image and `results.jsonl`. For detection,
 
 ## Benchmarks
 
-We fine-tuned ten models (BEAR T and S, YOLO26 and RT-DETRv4) on eight datasets, stopped after 10 consecutive epochs without higher validation AP and evaluated the best checkpoint on held-out images. **Mean AP** averages box mAP50–95 equally across all eight datasets. **Industrial AP** averages NEU-DET, PCB and GC10-DET. Each run used one seed and FP32 evaluation with TF32 enabled.
+**BEAR v2 L led the eight-dataset average at 65.08 AP.** Its largest gain over S was on Aquarium (+6.58 AP). The industrial averages were close (39.76 for L, 39.66 for S), and S processed 3.5 times as many images per second at batch 16.
+
+We fine-tuned 11 models (BEAR v2 T, S and L, four YOLO26 sizes and four RT-DETRv4 sizes) on eight datasets, stopped after 10 consecutive epochs without higher validation AP and evaluated the best checkpoint on held-out images. **Mean AP** averages box mAP50–95 equally across all eight datasets. **Industrial AP** averages NEU-DET, PCB and GC10-DET. Each run used one seed and FP32 evaluation with TF32 enabled.
 
 | Model | Mean AP ↑ | Industrial AP ↑ | AP50 ↑ | FP16 ms ↓ | FP16 img/s ↑ |
 |---|---:|---:|---:|---:|---:|
-| BEAR v2 S | **64.00** | **39.66** | **87.36** | 28.02 | 171.2 |
+| BEAR v2 L | **65.08** | **39.76** | **88.29** | 27.71 | 48.8 |
+| BEAR v2 S | 64.00 | 39.66 | 87.36 | 28.02 | 171.2 |
 | BEAR v2 T | 61.31 | 35.79 | 83.72 | 19.13 | 421.9 |
 | RT-DETRv4-L | 61.10 | 36.68 | 83.82 | 21.85 | 370.8 |
 | RT-DETRv4-X | 60.59 | 39.10 | 81.93 | 25.72 | 228.8 |
@@ -67,7 +70,8 @@ We timed the original COCO models on one RTX 4090 with 640 × 640 inputs. Latenc
 
 | Model | NEU-DET | PCB | GC10-DET | Aquarium | Wildlife | BCCD | Pills | Penn–Fudan | Mean AP ↑ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| BEAR v2 S | 40.26 | 39.32 | 39.39 | **55.24** | **89.16** | **63.92** | **93.77** | 90.96 | **64.00** |
+| BEAR v2 L | 40.70 | 40.77 | 37.81 | **61.82** | **90.08** | **64.30** | **93.91** | 91.24 | **65.08** |
+| BEAR v2 S | 40.26 | 39.32 | 39.39 | 55.24 | 89.16 | 63.92 | 93.77 | 90.96 | 64.00 |
 | BEAR v2 T | **41.30** | 29.64 | 36.44 | 49.83 | 87.40 | 63.09 | 93.01 | 89.80 | 61.31 |
 | RT-DETRv4-L | 39.04 | 35.62 | 35.37 | 49.80 | 87.87 | 56.97 | 92.40 | **91.74** | 61.10 |
 | RT-DETRv4-X | 40.00 | 37.23 | **40.07** | 51.29 | 88.03 | 45.48 | 92.48 | 90.13 | 60.59 |
@@ -87,6 +91,7 @@ We timed the original COCO models on one RTX 4090 with 640 × 640 inputs. Latenc
 |---|---:|---:|---:|---:|
 | BEAR v2 T | 19.13 | 421.9 | 16.32 | 220.6 |
 | BEAR v2 S | 28.02 | 171.2 | 24.42 | 100.3 |
+| BEAR v2 L | 27.71 | 48.8 | 44.88 | 24.8 |
 | YOLO26s | **9.52** | **1328.0** | **7.89** | **815.5** |
 | YOLO26m | 9.82 | 598.8 | 8.71 | 327.7 |
 | YOLO26l | 13.60 | 496.4 | 12.46 | 270.1 |
@@ -98,7 +103,7 @@ We timed the original COCO models on one RTX 4090 with 640 × 640 inputs. Latenc
 
 </details>
 
-[Protocol and code](validation/benchmarks/transfer-20261218/README.md) · [Throughput CSV](validation/benchmarks/transfer-20261218/throughput.csv) · [All 80 results](validation/benchmarks/transfer-20261218/scores.csv) · [Summary CSV](validation/benchmarks/transfer-20261218/summary.csv)
+[Protocol and code](validation/benchmarks/transfer-20261218/README.md) · [Throughput CSV](validation/benchmarks/transfer-20261218/throughput.csv) · [All 88 results](validation/benchmarks/transfer-20261218/scores.csv) · [Summary CSV](validation/benchmarks/transfer-20261218/summary.csv)
 
 ## Command line
 

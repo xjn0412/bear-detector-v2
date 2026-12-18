@@ -1,4 +1,202 @@
 {
+  "bear2l-amp": {
+    "1": {
+      "ips": 36.088785372499856,
+      "ms": 27.709439086914063,
+      "repeats_ms": [
+        27.825149536132812,
+        27.85407409667969,
+        27.68390808105469,
+        27.61229248046875,
+        27.709439086914063
+      ]
+    },
+    "16": {
+      "ips": 48.82493761104831,
+      "ms": 327.7013916015625,
+      "repeats_ms": [
+        326.4166015625,
+        327.0748291015625,
+        327.7013916015625,
+        328.146044921875,
+        328.5740478515625
+      ]
+    },
+    "cuda": "13.0",
+    "dtypes_1": [
+      "torch.float16",
+      "torch.float32"
+    ],
+    "dtypes_16": [
+      "torch.float16",
+      "torch.float32"
+    ],
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "model": "bear2l",
+    "params": 342957608,
+    "precision": "fp16",
+    "sha256": "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e",
+    "torch": "2.12.0+cu130"
+  },
+  "bear2l-aquarium": {
+    "ap": 61.823120046584265,
+    "ap50": 91.02498823602949,
+    "ap75": 68.41312351002335,
+    "best_epoch": 5,
+    "boxes": 582,
+    "dataset": "aquarium",
+    "epochs": 15,
+    "held_out": 63,
+    "model": "bear2l",
+    "sha256": "c19910208977e05e68c1126a0c425bd34ab70b92524350f4cfa2b805b51e9584",
+    "source": "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e",
+    "steps": 840,
+    "val_ap": 61.46800157679164
+  },
+  "bear2l-bccd": {
+    "ap": 64.30185769988672,
+    "ap50": 89.80419111478727,
+    "ap75": 73.67235096011252,
+    "best_epoch": 4,
+    "boxes": 945,
+    "dataset": "bccd",
+    "epochs": 14,
+    "held_out": 72,
+    "model": "bear2l",
+    "sha256": "9ebe01fb03c2d63a11710c614d71b97685965ee502bbdae8a67b47024dc71142",
+    "source": "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e",
+    "steps": 350,
+    "val_ap": 64.05723774565354
+  },
+  "bear2l-gc10": {
+    "ap": 37.81471176342311,
+    "ap50": 73.34739207172723,
+    "ap75": 30.52035638130813,
+    "best_epoch": 7,
+    "boxes": 353,
+    "dataset": "gc10",
+    "epochs": 17,
+    "held_out": 224,
+    "model": "bear2l",
+    "sha256": "93d7005054d78ea8985c22052df70d42f897c16b912f74622fb4a7901fcfe1f5",
+    "source": "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e",
+    "steps": 3910,
+    "val_ap": 43.03844710390203
+  },
+  "bear2l-neu": {
+    "ap": 40.70060029535744,
+    "ap50": 74.27702950856938,
+    "ap75": 41.04185966330467,
+    "best_epoch": 10,
+    "boxes": 854,
+    "dataset": "neu",
+    "epochs": 20,
+    "held_out": 360,
+    "model": "bear2l",
+    "sha256": "6b0415eb6f476134dae998c3d658d89b5a34f6d917ca501a2989d765563801ba",
+    "source": "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e",
+    "steps": 3040,
+    "val_ap": 48.670222745902734
+  },
+  "bear2l-pcb": {
+    "ap": 40.771076111551274,
+    "ap50": 83.62019289092886,
+    "ap75": 31.45286999540665,
+    "best_epoch": 18,
+    "boxes": 915,
+    "dataset": "pcb",
+    "epochs": 28,
+    "held_out": 181,
+    "model": "bear2l",
+    "sha256": "62bf384f74be51bd3ba4b1d67fcb5cc8c5ed69fadd4fc39bc762a993ac93a60f",
+    "source": "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e",
+    "steps": 1568,
+    "val_ap": 44.516154800094846
+  },
+  "bear2l-penn": {
+    "ap": 91.23639627505666,
+    "ap50": 95.21399797288403,
+    "ap75": 94.26008381911055,
+    "best_epoch": 9,
+    "boxes": 160,
+    "dataset": "penn",
+    "epochs": 19,
+    "held_out": 74,
+    "model": "bear2l",
+    "sha256": "4be27c365b56eca5bf37cdc68954e5bc77d5aec6ad2ee68f76827bc5c4bf561e",
+    "source": "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e",
+    "steps": 190,
+    "val_ap": 96.9634289782449
+  },
+  "bear2l-pills": {
+    "ap": 93.90725792613787,
+    "ap50": 99.96960694797097,
+    "ap75": 98.96562389315461,
+    "best_epoch": 34,
+    "boxes": 890,
+    "dataset": "pills",
+    "epochs": 44,
+    "held_out": 112,
+    "model": "bear2l",
+    "sha256": "fbdb253a2a0dee9f74cfe8ba735165675f9e614a1ec722b9b52123790267b95f",
+    "source": "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e",
+    "steps": 1848,
+    "val_ap": 93.9898111699251
+  },
+  "bear2l-speed": {
+    "1": {
+      "ips": 22.279225709878357,
+      "ms": 44.88486328125,
+      "repeats_ms": [
+        44.88486328125,
+        44.883200073242186,
+        44.886810302734375,
+        44.887265014648435,
+        44.884603881835936
+      ]
+    },
+    "16": {
+      "ips": 24.799187729730022,
+      "ms": 645.182421875,
+      "repeats_ms": [
+        645.058251953125,
+        645.147216796875,
+        645.22734375,
+        645.28154296875,
+        645.182421875
+      ]
+    },
+    "cuda": "13.0",
+    "dtypes_1": [
+      "torch.float32",
+      "torch.float32"
+    ],
+    "dtypes_16": [
+      "torch.float32",
+      "torch.float32"
+    ],
+    "gpu": "NVIDIA GeForce RTX 4090",
+    "model": "bear2l",
+    "params": 342957608,
+    "precision": "fp32",
+    "sha256": "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e",
+    "torch": "2.12.0+cu130"
+  },
+  "bear2l-wildlife": {
+    "ap": 90.07563546997504,
+    "ap50": 99.03113574007307,
+    "ap75": 94.7846506710457,
+    "best_epoch": 2,
+    "boxes": 369,
+    "dataset": "wildlife",
+    "epochs": 12,
+    "held_out": 216,
+    "model": "bear2l",
+    "sha256": "b43aa84137d3fac1c143de3482b42f9ba1d32301bb96218fe233d74f5d96cd01",
+    "source": "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e",
+    "steps": 1536,
+    "val_ap": 90.8320450620652
+  },
   "bear2s-amp": {
     "1": {
       "ips": 35.68408952211111,

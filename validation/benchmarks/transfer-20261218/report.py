@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 from statistics import fmean, median
 
-MODELS = {"bear2t":"BEAR v2 T", "bear2s":"BEAR v2 S",
+MODELS = {"bear2t":"BEAR v2 T", "bear2s":"BEAR v2 S", "bear2l":"BEAR v2 L",
           **{"yolo26"+s:"YOLO26"+s for s in "smlx"},
           **{"rtdetrv4"+s:"RT-DETRv4-"+s.upper() for s in "smlx"}}
 DATASETS = dict(neu="NEU-DET", pcb="PCB", gc10="GC10-DET",

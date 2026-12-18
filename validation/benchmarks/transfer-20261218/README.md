@@ -4,13 +4,14 @@
 
 ## Transfer results
 
-[Summary CSV](summary.csv) · [All 80 scores](scores.csv) · [Epoch logs](epochs.csv)
+[Summary CSV](summary.csv) · [All 88 scores](scores.csv) · [Epoch logs](epochs.csv)
 
-The 80 fine-tunes ran for 2,250 epochs in total, ranging from 11 to 58 epochs per run. Training stopped after ten consecutive epochs without a higher validation AP. Each score comes from the best validation checkpoint evaluated on held-out images. Mean AP and AP50 give each of the eight datasets 12.5% weight. Industrial AP gives NEU-DET, PCB and GC10-DET equal weight. All AP scores use a 0–100 scale. Bold marks the best result in each column.
+The 88 fine-tunes ran for 2,419 epochs in total, ranging from 11 to 58 epochs per run. Training stopped after ten consecutive epochs without a higher validation AP. Each score comes from the best validation checkpoint evaluated on held-out images. Mean AP and AP50 give each of the eight datasets 12.5% weight. Industrial AP gives NEU-DET, PCB and GC10-DET equal weight. All AP scores use a 0–100 scale. Bold marks the best result in each column.
 
 | Model | Mean AP ↑ | Industrial AP ↑ | AP50 ↑ | FP16 ms ↓ | FP16 img/s ↑ |
 |---|---:|---:|---:|---:|---:|
-| BEAR v2 S | **64.00** | **39.66** | **87.36** | 28.02 | 171.2 |
+| BEAR v2 L | **65.08** | **39.76** | **88.29** | 27.71 | 48.8 |
+| BEAR v2 S | 64.00 | 39.66 | 87.36 | 28.02 | 171.2 |
 | BEAR v2 T | 61.31 | 35.79 | 83.72 | 19.13 | 421.9 |
 | RT-DETRv4-L | 61.10 | 36.68 | 83.82 | 21.85 | 370.8 |
 | RT-DETRv4-X | 60.59 | 39.10 | 81.93 | 25.72 | 228.8 |
@@ -27,7 +28,8 @@ The 80 fine-tunes ran for 2,250 epochs in total, ranging from 11 to 58 epochs pe
 
 | Model | NEU-DET | PCB | GC10-DET | Aquarium | Wildlife | BCCD | Pills | Penn–Fudan | Mean AP ↑ |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| BEAR v2 S | 40.26 | 39.32 | 39.39 | **55.24** | **89.16** | **63.92** | **93.77** | 90.96 | **64.00** |
+| BEAR v2 L | 40.70 | 40.77 | 37.81 | **61.82** | **90.08** | **64.30** | **93.91** | 91.24 | **65.08** |
+| BEAR v2 S | 40.26 | 39.32 | 39.39 | 55.24 | 89.16 | 63.92 | 93.77 | 90.96 | 64.00 |
 | BEAR v2 T | **41.30** | 29.64 | 36.44 | 49.83 | 87.40 | 63.09 | 93.01 | 89.80 | 61.31 |
 | RT-DETRv4-L | 39.04 | 35.62 | 35.37 | 49.80 | 87.87 | 56.97 | 92.40 | **91.74** | 61.10 |
 | RT-DETRv4-X | 40.00 | 37.23 | **40.07** | 51.29 | 88.03 | 45.48 | 92.48 | 90.13 | 60.59 |
@@ -44,6 +46,7 @@ The 80 fine-tunes ran for 2,250 epochs in total, ranging from 11 to 58 epochs pe
 |---|---:|---:|---:|---:|
 | BEAR v2 T | 19.13 | 421.9 | 16.32 | 220.6 |
 | BEAR v2 S | 28.02 | 171.2 | 24.42 | 100.3 |
+| BEAR v2 L | 27.71 | 48.8 | 44.88 | 24.8 |
 | YOLO26s | **9.52** | **1328.0** | **7.89** | **815.5** |
 | YOLO26m | 9.82 | 598.8 | 8.71 | 327.7 |
 | YOLO26l | 13.60 | 496.4 | 12.46 | 270.1 |
@@ -84,7 +87,7 @@ The PCB and Penn–Fudan splits measure generalization across board designs and 
 
 ## Training and evaluation
 
-- **Initialization.** BEAR starts from the FP16 T epoch 131 and S epoch 90 releases. The other checkpoints come from [Ultralytics assets v8.4.0](https://github.com/ultralytics/assets/releases/tag/v8.4.0) and [RT-DETRv4](https://github.com/RT-DETRs/RT-DETRv4/tree/55fefaaed7efe2a5f72d0a18fd4e05965e35c292). [models.py](models.py) uses matching pretrained YOLO parameters and resets DETR class heads and denoising class embeddings. RT-DETRv4 uses its COCO student without a teacher during transfer. Each family keeps its native detection loss.
+- **Initialization.** BEAR starts from the FP16 releases of T (epoch 131), S (epoch 90) and L (epoch 51, EMA 0.9996). The other checkpoints come from [Ultralytics assets v8.4.0](https://github.com/ultralytics/assets/releases/tag/v8.4.0) and [RT-DETRv4](https://github.com/RT-DETRs/RT-DETRv4/tree/55fefaaed7efe2a5f72d0a18fd4e05965e35c292). [models.py](models.py) uses matching pretrained YOLO parameters and resets DETR class heads and denoising class embeddings. RT-DETRv4 uses its COCO student without a teacher during transfer. Each family keeps its native detection loss.
 - **Sampling.** Seed 42, identical image order and horizontal flips with probability 0.5, OpenCV bilinear resize to 640 × 640, RGB scaled to [0, 1] and BEAR's input normalization. No mosaic, test-time augmentation or multi-scale inference. All models receive the same number of updates per epoch on each dataset. Total updates depend on validation progress. Batch 8 with the final incomplete training batch dropped. All evaluation images are retained.
 - **Optimization.** [fit.py](fit.py) uses FP32 parameters, TF32 enabled, AdamW, a peak learning rate of 0.00005 for the backbone and 0.00025 elsewhere, weight decay 0.0001 and gradient norm clipping at 1. Linear warmup lasts two epochs or 250 updates, whichever is shorter. Cosine decay reaches 10% of the peak at epoch 100 and stays there if training continues. Each run uses one GPU. There is no EMA. Training uses BF16 autocast for YOLO and for the BEAR and RT-DETRv4 feature extractors, with FP32 transformer decoders.
 - **Early stopping.** After every epoch, faster-coco-eval 1.8.1 measures validation box AP50–95. A strictly higher unrounded score saves a new best checkpoint and resets patience. Ties count as misses. Training stops after ten consecutive misses with no fixed epoch limit. [epochs.csv](epochs.csv) records training loss, validation AP, the running best epoch and elapsed seconds. BEAR S on NEU-DET paused during epoch 4 for the isolated FP16 sweep, so its duration includes the pause. The best checkpoint alone supplies the final held-out score.
@@ -95,7 +98,7 @@ The PCB and Penn–Fudan splits measure generalization across board designs and 
 
 The runs used an RTX 4090 with driver 580.65.06, Python 3.12.16, PyTorch 2.12.0+cu130, torchvision 0.27.0+cu130, Ultralytics headless 8.4.245, NumPy 2.5.5, SciPy 1.18.1, OpenCV headless 4.14.0.94 and pycocotools 2.0.11. GPU kernels and dependency revisions may cause differences on reruns.
 
-Build the full local [BEAR image](../../../docs/getting-started/DOCKER_V2.md) with `WITH_TRACKING=1` at [the tested revision](https://github.com/xjn0412/bear-detector-v2/commit/db8a31dc11cbfdc0abdebdc6e190b273690502d6) and tag it `bear-detector-v2:db8a31d`. Run the following from a fresh copy of this benchmark directory. The host download step uses Python 3.11+, Git and curl. Review the upstream terms before downloading. The container itself runs offline.
+Build the full local [BEAR image](../../../docs/getting-started/DOCKER_V2.md) with `WITH_TRACKING=1` at [the tested revision](https://github.com/xjn0412/bear-detector-v2/commit/db8a31dc11cbfdc0abdebdc6e190b273690502d6) and tag it `bear-detector-v2:db8a31d`. Run the following from the benchmark directory in the current repository. For L, [run.sh](run.sh) mounts the current source over the original container code and uses the verified release file from [v2.2.0](https://github.com/xjn0412/bear-detector-v2/releases/tag/v2.2.0). The original image supplies the same dependencies for all 11 models. L uses ViT activation checkpointing during training and keeps the convolution memory layout from its COCO run. The host download step uses Python 3.11+, Git and curl. Review the upstream terms before downloading. The container itself runs offline.
 
 ```bash
 set -e
@@ -105,7 +108,7 @@ bash run.sh 0 prepare.py
 bash run.sh 0 split.py
 bash run.sh 0 additional.py
 bash run.sh 0 verify_splits.py
-for model in bear2t bear2s yolo26s yolo26m yolo26l yolo26x rtdetrv4s rtdetrv4m rtdetrv4l rtdetrv4x; do
+for model in bear2t bear2s bear2l yolo26s yolo26m yolo26l yolo26x rtdetrv4s rtdetrv4m rtdetrv4l rtdetrv4x; do
   bash run.sh 0 speed.py "$model" fp32
   bash run.sh 0 speed.py "$model" fp16
   for task in neu pcb bccd pills penn aquarium gc10 wildlife; do

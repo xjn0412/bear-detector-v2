@@ -39,6 +39,8 @@ if __name__ == "__main__":
     records = json.loads(Path("measurements.json").read_text())
     for key, (name, url) in urls.items():
         fetch(name, url, records["splits"][key]["archive"])
+    fetch("bear2l.pt", "https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/bear2l.pt",
+          records["bear2l-speed"]["sha256"])
     for size, file_id in drive.items():
         yolo = f"yolo26{size}"
         fetch(yolo+".pt", f"https://github.com/ultralytics/assets/releases/download/v8.4.0/{yolo}.pt",

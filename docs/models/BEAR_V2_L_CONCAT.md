@@ -35,3 +35,20 @@ The DINOv3 ViT-L backbone supplies normalized features after blocks 12, 18 and 2
 The 384-channel pyramid applies self-attention at P4 and P5. Four CSP fusion stages each use four residual bottlenecks. The six-layer decoder has 300 queries, six attention heads and a 1,536-wide feed-forward layer. The large backbone recomputes ViT activations during training to fit the transfer benchmark on a 24 GB GPU.
 
 The configuration provides the model definition and fine-tuning defaults. The original COCO run used a separate distributed trainer with an effective batch of 128. Detection annotations came from COCO train2017. The ViT branch uses DINOv3 pretraining from Meta. See [license](../../LICENSE.md) and [third-party notices](../../THIRD_PARTY.md).
+
+## Transfer and throughput
+
+The [eight-dataset comparison](../../validation/benchmarks/transfer-20261218/README.md) recorded **65.08 mean AP** and **39.76 industrial AP** for L. Each run started from the COCO release above and stopped after 10 consecutive epochs without a higher validation AP. The table reports held-out box AP from the best validation checkpoint.
+
+| Dataset | Best epoch | Total epochs | AP | AP50 | AP75 |
+|---|---:|---:|---:|---:|---:|
+| NEU-DET | 10 | 20 | 40.70 | 74.28 | 41.04 |
+| PCB | 18 | 28 | 40.77 | 83.62 | 31.45 |
+| GC10-DET | 7 | 17 | 37.81 | 73.35 | 30.52 |
+| Aquarium | 5 | 15 | 61.82 | 91.02 | 68.41 |
+| Wildlife | 2 | 12 | 90.08 | 99.03 | 94.78 |
+| BCCD | 4 | 14 | 64.30 | 89.80 | 73.67 |
+| Pills | 34 | 44 | 93.91 | 99.97 | 98.97 |
+| Penn–Fudan | 9 | 19 | 91.24 | 95.21 | 94.26 |
+
+The COCO detector took 27.71 ms per image at batch 1 and processed 48.8 images/s at batch 16 on an RTX 4090. These are forward-only PyTorch FP16 autocast measurements at 640 × 640.

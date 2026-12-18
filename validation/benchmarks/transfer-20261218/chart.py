@@ -28,14 +28,14 @@ def render(rows):
     text(44, 45, "Transfer accuracy and throughput", 27, weight=700)
     text(44, 76, "Eight datasets  ·  10-epoch patience  ·  640 × 640  ·  PyTorch on RTX 4090", 16, "#4B6075")
     text(44, 118, "Mean box AP", 15, weight=700)
-    lo = math.floor((rows[-1]["mean_ap"]-1)/5)*5
-    hi = math.ceil((rows[0]["mean_ap"]+.5)/5)*5
-    x = lambda v: round(92 + math.log(v/145)/math.log(1490/145)*875)
+    lo = math.floor((rows[-1]["mean_ap"]-0.25)/2)*2
+    hi = math.ceil((rows[0]["mean_ap"]+.5)/2)*2
+    x = lambda v: round(92 + math.log(v/42)/math.log(1490/42)*875)
     y = lambda v: round(542 - (v-lo)/(hi-lo)*399)
-    for value in range(lo, hi+1, 5):
+    for value in range(lo, hi+1, 2):
         line(88, y(value), 973, y(value))
         text(70, y(value)+5, str(value), color="#476076", anchor="end")
-    for value in (160, 200, 300, 400, 600, 800, 1000, 1300):
+    for value in (50, 75, 100, 150, 200, 300, 400, 600, 800, 1000, 1300):
         line(x(value), 143, x(value), 542)
         text(x(value), 569, str(value), color="#476076", anchor="middle")
     text(530, 614, "FP16 images per second at batch 16  ·  log scale", 16, anchor="middle", weight=700)
@@ -61,7 +61,7 @@ def render(rows):
             raise ValueError(f"Reposition label for {name}")
         reserved.append((left,ty-13,right,ty+13))
         if dy:
-            line(a,b,tx,ty,color)
+            line(a,b,tx-side*4,ty,color)
         elements.append(f'<circle cx="{a}" cy="{b}" r="8" fill="{color}" stroke="white" stroke-width="2"/>')
         text(tx,ty+5,name,15,color,"start" if side > 0 else "end",700)
     elements.append("</g></svg>")

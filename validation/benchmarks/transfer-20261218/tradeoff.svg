@@ -7,46 +7,62 @@
 <text x="44" y="76" font-size="16" fill="#4B6075" text-anchor="start" font-weight="400">Eight datasets  ·  10-epoch patience  ·  640 × 640  ·  PyTorch on RTX 4090</text>
 <text x="44" y="118" font-size="15" fill="#152C41" text-anchor="start" font-weight="700">Mean box AP</text>
 <path d="M88 542 L973 542" stroke="#E1E8EE"/>
-<text x="70" y="547" font-size="15" fill="#476076" text-anchor="end" font-weight="400">55</text>
-<path d="M88 342 L973 342" stroke="#E1E8EE"/>
-<text x="70" y="347" font-size="15" fill="#476076" text-anchor="end" font-weight="400">60</text>
+<text x="70" y="547" font-size="15" fill="#476076" text-anchor="end" font-weight="400">56</text>
+<path d="M88 462 L973 462" stroke="#E1E8EE"/>
+<text x="70" y="467" font-size="15" fill="#476076" text-anchor="end" font-weight="400">58</text>
+<path d="M88 382 L973 382" stroke="#E1E8EE"/>
+<text x="70" y="387" font-size="15" fill="#476076" text-anchor="end" font-weight="400">60</text>
+<path d="M88 303 L973 303" stroke="#E1E8EE"/>
+<text x="70" y="308" font-size="15" fill="#476076" text-anchor="end" font-weight="400">62</text>
+<path d="M88 223 L973 223" stroke="#E1E8EE"/>
+<text x="70" y="228" font-size="15" fill="#476076" text-anchor="end" font-weight="400">64</text>
 <path d="M88 143 L973 143" stroke="#E1E8EE"/>
-<text x="70" y="148" font-size="15" fill="#476076" text-anchor="end" font-weight="400">65</text>
-<path d="M129 143 L129 542" stroke="#E1E8EE"/>
-<text x="129" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">160</text>
-<path d="M213 143 L213 542" stroke="#E1E8EE"/>
-<text x="213" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">200</text>
-<path d="M365 143 L365 542" stroke="#E1E8EE"/>
-<text x="365" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">300</text>
-<path d="M473 143 L473 542" stroke="#E1E8EE"/>
-<text x="473" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">400</text>
-<path d="M625 143 L625 542" stroke="#E1E8EE"/>
-<text x="625" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">600</text>
-<path d="M733 143 L733 542" stroke="#E1E8EE"/>
-<text x="733" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">800</text>
-<path d="M817 143 L817 542" stroke="#E1E8EE"/>
-<text x="817" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">1000</text>
-<path d="M916 143 L916 542" stroke="#E1E8EE"/>
-<text x="916" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">1300</text>
+<text x="70" y="148" font-size="15" fill="#476076" text-anchor="end" font-weight="400">66</text>
+<path d="M135 143 L135 542" stroke="#E1E8EE"/>
+<text x="135" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">50</text>
+<path d="M234 143 L234 542" stroke="#E1E8EE"/>
+<text x="234" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">75</text>
+<path d="M305 143 L305 542" stroke="#E1E8EE"/>
+<text x="305" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">100</text>
+<path d="M404 143 L404 542" stroke="#E1E8EE"/>
+<text x="404" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">150</text>
+<path d="M475 143 L475 542" stroke="#E1E8EE"/>
+<text x="475" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">200</text>
+<path d="M574 143 L574 542" stroke="#E1E8EE"/>
+<text x="574" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">300</text>
+<path d="M645 143 L645 542" stroke="#E1E8EE"/>
+<text x="645" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">400</text>
+<path d="M744 143 L744 542" stroke="#E1E8EE"/>
+<text x="744" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">600</text>
+<path d="M815 143 L815 542" stroke="#E1E8EE"/>
+<text x="815" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">800</text>
+<path d="M869 143 L869 542" stroke="#E1E8EE"/>
+<text x="869" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">1000</text>
+<path d="M934 143 L934 542" stroke="#E1E8EE"/>
+<text x="934" y="569" font-size="15" fill="#476076" text-anchor="middle" font-weight="400">1300</text>
 <text x="530" y="614" font-size="16" fill="#152C41" text-anchor="middle" font-weight="700">FP16 images per second at batch 16  ·  log scale</text>
-<circle cx="154" cy="183" r="8" fill="#065F54" stroke="white" stroke-width="2"/>
-<text x="169" y="188" font-size="15" fill="#065F54" text-anchor="start" font-weight="700">BEAR v2 S</text>
-<circle cx="493" cy="290" r="8" fill="#065F54" stroke="white" stroke-width="2"/>
-<text x="508" y="295" font-size="15" fill="#065F54" text-anchor="start" font-weight="700">BEAR v2 T</text>
-<circle cx="445" cy="299" r="8" fill="#A24716" stroke="white" stroke-width="2"/>
-<text x="430" y="304" font-size="15" fill="#A24716" text-anchor="end" font-weight="700">RT-DETRv4-L</text>
-<circle cx="263" cy="319" r="8" fill="#A24716" stroke="white" stroke-width="2"/>
-<text x="248" y="324" font-size="15" fill="#A24716" text-anchor="end" font-weight="700">RT-DETRv4-X</text>
-<circle cx="457" cy="370" r="8" fill="#A24716" stroke="white" stroke-width="2"/>
-<text x="472" y="375" font-size="15" fill="#A24716" text-anchor="start" font-weight="700">RT-DETRv4-M</text>
-<circle cx="643" cy="391" r="8" fill="#A24716" stroke="white" stroke-width="2"/>
-<text x="658" y="396" font-size="15" fill="#A24716" text-anchor="start" font-weight="700">RT-DETRv4-S</text>
-<circle cx="321" cy="445" r="8" fill="#2359BC" stroke="white" stroke-width="2"/>
-<text x="336" y="450" font-size="15" fill="#2359BC" text-anchor="start" font-weight="700">YOLO26x</text>
-<circle cx="554" cy="448" r="8" fill="#2359BC" stroke="white" stroke-width="2"/>
-<text x="539" y="453" font-size="15" fill="#2359BC" text-anchor="end" font-weight="700">YOLO26l</text>
-<circle cx="625" cy="462" r="8" fill="#2359BC" stroke="white" stroke-width="2"/>
-<text x="640" y="467" font-size="15" fill="#2359BC" text-anchor="start" font-weight="700">YOLO26m</text>
-<circle cx="924" cy="487" r="8" fill="#2359BC" stroke="white" stroke-width="2"/>
-<text x="909" y="492" font-size="15" fill="#2359BC" text-anchor="end" font-weight="700">YOLO26s</text>
+<circle cx="129" cy="180" r="8" fill="#065F54" stroke="white" stroke-width="2"/>
+<text x="144" y="185" font-size="15" fill="#065F54" text-anchor="start" font-weight="700">BEAR v2 L</text>
+<circle cx="437" cy="223" r="8" fill="#065F54" stroke="white" stroke-width="2"/>
+<text x="452" y="228" font-size="15" fill="#065F54" text-anchor="start" font-weight="700">BEAR v2 S</text>
+<circle cx="658" cy="330" r="8" fill="#065F54" stroke="white" stroke-width="2"/>
+<text x="673" y="335" font-size="15" fill="#065F54" text-anchor="start" font-weight="700">BEAR v2 T</text>
+<path d="M626 338 L615 315" stroke="#A24716"/>
+<circle cx="626" cy="338" r="8" fill="#A24716" stroke="white" stroke-width="2"/>
+<text x="611" y="320" font-size="15" fill="#A24716" text-anchor="end" font-weight="700">RT-DETRv4-L</text>
+<circle cx="508" cy="359" r="8" fill="#A24716" stroke="white" stroke-width="2"/>
+<text x="493" y="364" font-size="15" fill="#A24716" text-anchor="end" font-weight="700">RT-DETRv4-X</text>
+<circle cx="634" cy="410" r="8" fill="#A24716" stroke="white" stroke-width="2"/>
+<text x="619" y="415" font-size="15" fill="#A24716" text-anchor="end" font-weight="700">RT-DETRv4-M</text>
+<circle cx="756" cy="431" r="8" fill="#A24716" stroke="white" stroke-width="2"/>
+<text x="771" y="436" font-size="15" fill="#A24716" text-anchor="start" font-weight="700">RT-DETRv4-S</text>
+<circle cx="545" cy="485" r="8" fill="#2359BC" stroke="white" stroke-width="2"/>
+<text x="560" y="490" font-size="15" fill="#2359BC" text-anchor="start" font-weight="700">YOLO26x</text>
+<path d="M698 488 L709 465" stroke="#2359BC"/>
+<circle cx="698" cy="488" r="8" fill="#2359BC" stroke="white" stroke-width="2"/>
+<text x="713" y="470" font-size="15" fill="#2359BC" text-anchor="start" font-weight="700">YOLO26l</text>
+<circle cx="743" cy="502" r="8" fill="#2359BC" stroke="white" stroke-width="2"/>
+<text x="758" y="507" font-size="15" fill="#2359BC" text-anchor="start" font-weight="700">YOLO26m</text>
+<circle cx="939" cy="527" r="8" fill="#2359BC" stroke="white" stroke-width="2"/>
+<text x="924" y="532" font-size="15" fill="#2359BC" text-anchor="end" font-weight="700">YOLO26s</text>
 </g></svg>

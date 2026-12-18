@@ -4,7 +4,7 @@ set -eu
 gpu=$1
 mkdir -p claimed-p10 models-p10 logs-p10 results-p10
 for task in neu pcb pills bccd penn aquarium gc10 wildlife; do
-    for model in bear2s rtdetrv4x yolo26x rtdetrv4l bear2t rtdetrv4m yolo26l rtdetrv4s yolo26m yolo26s; do
+    for model in bear2l bear2s rtdetrv4x yolo26x rtdetrv4l bear2t rtdetrv4m yolo26l rtdetrv4s yolo26m yolo26s; do
         key=$model-$task
         if [ -f "results-p10/$key.json" ] || ! mkdir "claimed-p10/$key" 2>/dev/null; then continue; fi
         echo "$(date -u) starting $key on $gpu"
