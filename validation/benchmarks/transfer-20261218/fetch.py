@@ -5,6 +5,9 @@ from pathlib import Path
 import subprocess
 
 urls = {
+    "wildlife": ("wildlife.zip", "https://github.com/ultralytics/assets/releases/download/v0.0.0/african-wildlife.zip"),
+    "aquarium": ("aquarium.zip", "https://huggingface.co/GLIPModel/GLIP/resolve/main/odinw_35/Aquarium.zip"),
+    "gc10": ("gc10.zip", "https://www.kaggle.com/api/v1/datasets/download/alex000kim/gc10det"),
     "bccd": ("BCCD.zip", "https://codeload.github.com/Shenggan/BCCD_Dataset/zip/refs/heads/master"),
     "pills": ("pills.zip", "https://github.com/ultralytics/assets/releases/download/v0.0.0/medical-pills.zip"),
     "neu": ("neu.zip", "https://www.kaggle.com/api/v1/datasets/download/kaustubhdikshit/neu-surface-defect-database"),

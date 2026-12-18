@@ -9,7 +9,8 @@ from statistics import fmean, median
 MODELS = {"bear2t":"BEAR v2 T", "bear2s":"BEAR v2 S",
           **{"yolo26"+s:"YOLO26"+s for s in "smlx"},
           **{"rtdetrv4"+s:"RT-DETRv4-"+s.upper() for s in "smlx"}}
-DATASETS = dict(neu="NEU-DET", pcb="PCB", bccd="BCCD", pills="Pills", penn="Penn–Fudan")
+DATASETS = dict(neu="NEU-DET", pcb="PCB", gc10="GC10-DET",
+                aquarium="Aquarium", wildlife="Wildlife", bccd="BCCD", pills="Pills", penn="Penn–Fudan")
 
 
 def require(test, key):
@@ -60,7 +61,7 @@ def summarize(data):
                                                          "ap75","source","sha256")}))
         rows.append(dict(**t,
                          mean_ap=fmean(r["ap"] for r in cells.values()),
-                         industrial_ap=fmean(cells[d]["ap"] for d in ("neu","pcb")),
+                         industrial_ap=fmean(cells[d]["ap"] for d in ("neu","pcb","gc10")),
                          mean_ap50=fmean(r["ap50"] for r in cells.values()),
                          mean_ap75=fmean(r["ap75"] for r in cells.values()),
                          **{d:r["ap"] for d,r in cells.items()}))

@@ -4,39 +4,39 @@
 
 ## Transfer results
 
-[Summary CSV](summary.csv) · [All 50 scores](scores.csv) · [Epoch logs](epochs.csv)
+[Summary CSV](summary.csv) · [All 80 scores](scores.csv) · [Epoch logs](epochs.csv)
 
-The 50 independent fine-tunes ran for 1,394 epochs in total, ranging from 11 to 53 epochs per run. Training stopped after ten epochs without a validation AP improvement. The best validation checkpoint supplied the held-out score. Each dataset has a 20% weight in the mean. Industrial AP averages the two defect tasks. Scores are held-out box AP50–95 on a 0–100 scale. Bold marks the best value in each column. AP50 is averaged over the same five datasets.
+The 80 fine-tunes ran for 2,250 epochs in total, ranging from 11 to 58 epochs per run. Training stopped after ten consecutive epochs without a higher validation AP. Each score comes from the best validation checkpoint evaluated on held-out images. Mean AP and AP50 give each of the eight datasets 12.5% weight. Industrial AP gives NEU-DET, PCB and GC10-DET equal weight. All AP scores use a 0–100 scale. Bold marks the best result in each column.
 
 | Model | Mean AP ↑ | Industrial AP ↑ | AP50 ↑ | FP16 ms ↓ | FP16 img/s ↑ |
 |---|---:|---:|---:|---:|---:|
-| BEAR v2 S | **65.65** | **39.79** | **88.23** | 28.02 | 171.2 |
-| BEAR v2 T | 63.37 | 35.47 | 84.58 | 19.13 | 421.9 |
-| RT-DETRv4-L | 63.15 | 37.33 | 85.72 | 21.85 | 370.8 |
-| RT-DETRv4-X | 61.06 | 38.62 | 80.97 | 25.72 | 228.8 |
-| RT-DETRv4-M | 60.81 | 35.35 | 83.43 | 18.02 | 382.8 |
-| YOLO26l | 60.24 | 37.77 | 87.47 | 13.60 | 496.4 |
-| YOLO26m | 60.10 | 36.19 | 87.09 | 9.82 | 598.8 |
-| RT-DETRv4-S | 59.57 | 29.70 | 80.64 | 14.68 | 628.9 |
-| YOLO26x | 59.35 | 36.52 | 87.19 | 13.66 | 267.0 |
-| YOLO26s | 58.34 | 32.15 | 84.35 | **9.52** | **1328.0** |
+| BEAR v2 S | **64.00** | **39.66** | **87.36** | 28.02 | 171.2 |
+| BEAR v2 T | 61.31 | 35.79 | 83.72 | 19.13 | 421.9 |
+| RT-DETRv4-L | 61.10 | 36.68 | 83.82 | 21.85 | 370.8 |
+| RT-DETRv4-X | 60.59 | 39.10 | 81.93 | 25.72 | 228.8 |
+| RT-DETRv4-M | 59.32 | 35.15 | 82.70 | 18.02 | 382.8 |
+| RT-DETRv4-S | 58.79 | 32.63 | 80.77 | 14.68 | 628.9 |
+| YOLO26x | 57.44 | 35.15 | 84.65 | 13.66 | 267.0 |
+| YOLO26l | 57.36 | 36.44 | 84.30 | 13.60 | 496.4 |
+| YOLO26m | 56.99 | 33.85 | 83.90 | 9.82 | 598.8 |
+| YOLO26s | 56.38 | 32.69 | 82.41 | **9.52** | **1328.0** |
 
 ![Mean AP and FP16 throughput](tradeoff.svg)
 
 ### Box AP by dataset
 
-| Model | NEU-DET | PCB | BCCD | Pills | Penn–Fudan | Mean AP ↑ |
-|---|---:|---:|---:|---:|---:|---:|
-| BEAR v2 S | 40.26 | 39.32 | **63.92** | **93.77** | 90.96 | **65.65** |
-| BEAR v2 T | **41.30** | 29.64 | 63.09 | 93.01 | 89.80 | 63.37 |
-| RT-DETRv4-L | 39.04 | 35.62 | 56.97 | 92.40 | **91.74** | 63.15 |
-| RT-DETRv4-X | 40.00 | 37.23 | 45.48 | 92.48 | 90.13 | 61.06 |
-| RT-DETRv4-M | 41.22 | 29.48 | 56.93 | 90.63 | 85.81 | 60.81 |
-| YOLO26l | 34.44 | **41.10** | 60.53 | 87.59 | 77.53 | 60.24 |
-| YOLO26m | 33.59 | 38.80 | 60.35 | 86.96 | 80.83 | 60.10 |
-| RT-DETRv4-S | 37.71 | 21.69 | 58.67 | 90.32 | 89.48 | 59.57 |
-| YOLO26x | 32.57 | 40.48 | 58.66 | 86.33 | 78.74 | 59.35 |
-| YOLO26s | 33.16 | 31.13 | 57.98 | 87.06 | 82.35 | 58.34 |
+| Model | NEU-DET | PCB | GC10-DET | Aquarium | Wildlife | BCCD | Pills | Penn–Fudan | Mean AP ↑ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| BEAR v2 S | 40.26 | 39.32 | 39.39 | **55.24** | **89.16** | **63.92** | **93.77** | 90.96 | **64.00** |
+| BEAR v2 T | **41.30** | 29.64 | 36.44 | 49.83 | 87.40 | 63.09 | 93.01 | 89.80 | 61.31 |
+| RT-DETRv4-L | 39.04 | 35.62 | 35.37 | 49.80 | 87.87 | 56.97 | 92.40 | **91.74** | 61.10 |
+| RT-DETRv4-X | 40.00 | 37.23 | **40.07** | 51.29 | 88.03 | 45.48 | 92.48 | 90.13 | 60.59 |
+| RT-DETRv4-M | 41.22 | 29.48 | 34.75 | 49.65 | 86.10 | 56.93 | 90.63 | 85.81 | 59.32 |
+| RT-DETRv4-S | 37.71 | 21.69 | 38.48 | 48.41 | 85.57 | 58.67 | 90.32 | 89.48 | 58.79 |
+| YOLO26x | 32.57 | 40.48 | 32.39 | 49.35 | 81.00 | 58.66 | 86.33 | 78.74 | 57.44 |
+| YOLO26l | 34.44 | **41.10** | 33.78 | 47.44 | 76.49 | 60.53 | 87.59 | 77.53 | 57.36 |
+| YOLO26m | 33.59 | 38.80 | 29.15 | 47.51 | 78.76 | 60.35 | 86.96 | 80.83 | 56.99 |
+| YOLO26s | 33.16 | 31.13 | 33.77 | 45.98 | 79.62 | 57.98 | 87.06 | 82.35 | 56.38 |
 
 ## RTX 4090 inference
 
@@ -68,12 +68,19 @@ Timings include native model heads and exclude file I/O, preprocessing, host tra
 | [BCCD](https://github.com/Shenggan/BCCD_Dataset/tree/d272fb14cdff6e473fafeeeba32aba5f560e9e43) | Blood cells | 3 | 205 | 87 | 72 | 945 | Original train, validation and test |
 | [Medical Pills](https://docs.ultralytics.com/datasets/detect/medical-pills/) | Pill detection | 1 | 336 | 59 | 112 | 890 | Split training by hash, original validation held out |
 | [Penn–Fudan](https://www.cis.upenn.edu/~jshi/ped_html/) | Pedestrians | 1 | 82 | 14 | 74 | 160 | Train and validate on Penn, evaluate on Fudan |
+| [GC10-DET](https://www.kaggle.com/datasets/alex000kim/gc10det) | Metal surface defects | 10 | 1,845 | 224 | 224 | 353 | Stratified by the set of defect classes |
+| [Aquarium](https://huggingface.co/GLIPModel/GLIP/tree/main/odinw_35) | Aquatic animals | 7 | 448 | 127 | 63 | 582 | ODinW train, validation and test |
+| [African Wildlife](https://docs.ultralytics.com/datasets/detect/african-wildlife/) | Wildlife | 4 | 1,027 | 220 | 216 | 369 | Source train, validation and test |
 
 The PCB and Penn–Fudan splits measure generalization across board designs and capture sites. They are specific to this experiment. PCB uses the original image folder and excludes rotated copies. Penn–Fudan includes the 78 additional objects in the archive's annotation update, for 423 total boxes. Medical Pills includes related video frames. Exact image checks cannot rule out visually similar frames across its published split.
 
 [prepare.py](prepare.py) checks decoded pixel hashes within each dataset, gives held-out images priority, clips boxes to the image, and removes nonpositive and repeated boxes. This removed one duplicate training image and three duplicate boxes from NEU-DET, and two invalid boxes from BCCD. One NEU-DET XML file was in the other split's directory. Matching its unique stem preserved the original image assignment. No evaluation image was discarded. Dataset archives and normalized manifests have SHA-256 entries in [measurements.json](measurements.json). Images and upstream checkpoints stay with their respective providers.
 
 [split.py](split.py) reserves 15% of the training pool for validation on Medical Pills and Penn–Fudan. NEU-DET reserves 15% per defect folder. Rows are ordered by a seeded hash for these inner splits. Each validation set has all classes and no image overlap with the training or final evaluation set.
+
+[additional.py](additional.py) prepares three tasks from [BEAR v1](https://github.com/xjn0412/bear-detector). Aquarium excludes two zero-area annotations. African Wildlife keeps its four original classes. GC10-DET uses one image per annotated stem, merges `10_yaozhed` into `10_yaozhe` and excludes `img_02_425616500_00770.jpg` because one label is only `d`. Each group of images with the same class set is sorted by a seeded hash. Approximately 10% goes to evaluation, 10% to validation and the remainder to training. This is an internal split. Different splits, preprocessing and stopping rules limit comparisons with earlier reports.
+
+[verify_splits.py](verify_splits.py) checks all eight manifest hashes, image dimensions, decoded pixel hashes, box bounds, class coverage and split disjointness before training. Exact duplicate checks apply within each dataset.
 
 ## Training and evaluation
 
@@ -88,7 +95,7 @@ The PCB and Penn–Fudan splits measure generalization across board designs and 
 
 The runs used an RTX 4090 with driver 580.65.06, Python 3.12.16, PyTorch 2.12.0+cu130, torchvision 0.27.0+cu130, Ultralytics headless 8.4.245, NumPy 2.5.5, SciPy 1.18.1, OpenCV headless 4.14.0.94 and pycocotools 2.0.11. GPU kernels and dependency revisions may cause differences on reruns.
 
-Build the [BEAR image](../../../docs/getting-started/DOCKER_V2.md) at [the tested revision](https://github.com/xjn0412/bear-detector-v2/commit/db8a31dc11cbfdc0abdebdc6e190b273690502d6) and tag it `bear-detector-v2:db8a31d`. Run the following from a fresh copy of this benchmark directory. The host download step uses Python 3.11+, Git and curl. Review the upstream terms before downloading. The container itself runs offline.
+Build the full local [BEAR image](../../../docs/getting-started/DOCKER_V2.md) with `WITH_TRACKING=1` at [the tested revision](https://github.com/xjn0412/bear-detector-v2/commit/db8a31dc11cbfdc0abdebdc6e190b273690502d6) and tag it `bear-detector-v2:db8a31d`. Run the following from a fresh copy of this benchmark directory. The host download step uses Python 3.11+, Git and curl. Review the upstream terms before downloading. The container itself runs offline.
 
 ```bash
 set -e
@@ -96,10 +103,12 @@ python3 fetch.py
 mkdir -p results results-p10 logs-p10 models-p10
 bash run.sh 0 prepare.py
 bash run.sh 0 split.py
+bash run.sh 0 additional.py
+bash run.sh 0 verify_splits.py
 for model in bear2t bear2s yolo26s yolo26m yolo26l yolo26x rtdetrv4s rtdetrv4m rtdetrv4l rtdetrv4x; do
   bash run.sh 0 speed.py "$model" fp32
   bash run.sh 0 speed.py "$model" fp16
-  for task in neu pcb bccd pills penn; do
+  for task in neu pcb bccd pills penn aquarium gc10 wildlife; do
     bash run.sh 0 fit.py "$model" "$task"
     bash run.sh 0 score.py "$model" "$task"
   done

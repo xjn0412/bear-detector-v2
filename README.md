@@ -42,38 +42,40 @@ Open `runs/predict/` for the annotated image and `results.jsonl`. For detection,
 
 ## Benchmarks
 
-Each model was fine-tuned separately on five datasets. After 10 epochs without improvement in validation AP, we evaluated the best checkpoint on held-out images. **Mean AP** weights all five datasets equally. **Industrial AP** averages the steel and PCB tasks. Both measure box mAP50–95. Each run used one seed and FP32 evaluation with TF32 enabled.
+We fine-tuned each model on eight datasets, stopped after 10 consecutive epochs without higher validation AP and evaluated the best checkpoint on held-out images. **Mean AP** averages box mAP50–95 equally across all eight datasets. **Industrial AP** averages NEU-DET, PCB and GC10-DET. Each run used one seed and FP32 evaluation with TF32 enabled.
 
 | Model | Mean AP ↑ | Industrial AP ↑ | AP50 ↑ | FP16 ms ↓ | FP16 img/s ↑ |
 |---|---:|---:|---:|---:|---:|
-| BEAR v2 S | **65.65** | **39.79** | **88.23** | 28.02 | 171.2 |
-| BEAR v2 T | 63.37 | 35.47 | 84.58 | 19.13 | 421.9 |
-| RT-DETRv4-L | 63.15 | 37.33 | 85.72 | 21.85 | 370.8 |
-| RT-DETRv4-X | 61.06 | 38.62 | 80.97 | 25.72 | 228.8 |
-| RT-DETRv4-M | 60.81 | 35.35 | 83.43 | 18.02 | 382.8 |
-| YOLO26l | 60.24 | 37.77 | 87.47 | 13.60 | 496.4 |
-| YOLO26m | 60.10 | 36.19 | 87.09 | 9.82 | 598.8 |
-| RT-DETRv4-S | 59.57 | 29.70 | 80.64 | 14.68 | 628.9 |
-| YOLO26x | 59.35 | 36.52 | 87.19 | 13.66 | 267.0 |
-| YOLO26s | 58.34 | 32.15 | 84.35 | **9.52** | **1328.0** |
+| BEAR v2 S | **64.00** | **39.66** | **87.36** | 28.02 | 171.2 |
+| BEAR v2 T | 61.31 | 35.79 | 83.72 | 19.13 | 421.9 |
+| RT-DETRv4-L | 61.10 | 36.68 | 83.82 | 21.85 | 370.8 |
+| RT-DETRv4-X | 60.59 | 39.10 | 81.93 | 25.72 | 228.8 |
+| RT-DETRv4-M | 59.32 | 35.15 | 82.70 | 18.02 | 382.8 |
+| RT-DETRv4-S | 58.79 | 32.63 | 80.77 | 14.68 | 628.9 |
+| YOLO26x | 57.44 | 35.15 | 84.65 | 13.66 | 267.0 |
+| YOLO26l | 57.36 | 36.44 | 84.30 | 13.60 | 496.4 |
+| YOLO26m | 56.99 | 33.85 | 83.90 | 9.82 | 598.8 |
+| YOLO26s | 56.38 | 32.69 | 82.41 | **9.52** | **1328.0** |
 
-One RTX 4090, 640 × 640 inputs. Latency is measured at batch 1 and throughput at batch 16. FP16 uses PyTorch autocast and FP32 allows TF32. Timings cover the model forward pass and exclude preprocessing, external postprocessing and tracking.
+We timed the original COCO models on one RTX 4090 with 640 × 640 inputs. Latency is measured at batch 1 and throughput at batch 16. FP16 uses PyTorch autocast and FP32 allows TF32. Timings cover the model forward pass and exclude preprocessing, external postprocessing and tracking.
+
+[![Mean AP and FP16 throughput](validation/benchmarks/transfer-20261218/tradeoff.svg)](validation/benchmarks/transfer-20261218/README.md)
 
 <details>
 <summary>Box AP by dataset</summary>
 
-| Model | NEU-DET | PCB | BCCD | Pills | Penn–Fudan | Mean AP ↑ |
-|---|---:|---:|---:|---:|---:|---:|
-| BEAR v2 S | 40.26 | 39.32 | **63.92** | **93.77** | 90.96 | **65.65** |
-| BEAR v2 T | **41.30** | 29.64 | 63.09 | 93.01 | 89.80 | 63.37 |
-| RT-DETRv4-L | 39.04 | 35.62 | 56.97 | 92.40 | **91.74** | 63.15 |
-| RT-DETRv4-X | 40.00 | 37.23 | 45.48 | 92.48 | 90.13 | 61.06 |
-| RT-DETRv4-M | 41.22 | 29.48 | 56.93 | 90.63 | 85.81 | 60.81 |
-| YOLO26l | 34.44 | **41.10** | 60.53 | 87.59 | 77.53 | 60.24 |
-| YOLO26m | 33.59 | 38.80 | 60.35 | 86.96 | 80.83 | 60.10 |
-| RT-DETRv4-S | 37.71 | 21.69 | 58.67 | 90.32 | 89.48 | 59.57 |
-| YOLO26x | 32.57 | 40.48 | 58.66 | 86.33 | 78.74 | 59.35 |
-| YOLO26s | 33.16 | 31.13 | 57.98 | 87.06 | 82.35 | 58.34 |
+| Model | NEU-DET | PCB | GC10-DET | Aquarium | Wildlife | BCCD | Pills | Penn–Fudan | Mean AP ↑ |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| BEAR v2 S | 40.26 | 39.32 | 39.39 | **55.24** | **89.16** | **63.92** | **93.77** | 90.96 | **64.00** |
+| BEAR v2 T | **41.30** | 29.64 | 36.44 | 49.83 | 87.40 | 63.09 | 93.01 | 89.80 | 61.31 |
+| RT-DETRv4-L | 39.04 | 35.62 | 35.37 | 49.80 | 87.87 | 56.97 | 92.40 | **91.74** | 61.10 |
+| RT-DETRv4-X | 40.00 | 37.23 | **40.07** | 51.29 | 88.03 | 45.48 | 92.48 | 90.13 | 60.59 |
+| RT-DETRv4-M | 41.22 | 29.48 | 34.75 | 49.65 | 86.10 | 56.93 | 90.63 | 85.81 | 59.32 |
+| RT-DETRv4-S | 37.71 | 21.69 | 38.48 | 48.41 | 85.57 | 58.67 | 90.32 | 89.48 | 58.79 |
+| YOLO26x | 32.57 | 40.48 | 32.39 | 49.35 | 81.00 | 58.66 | 86.33 | 78.74 | 57.44 |
+| YOLO26l | 34.44 | **41.10** | 33.78 | 47.44 | 76.49 | 60.53 | 87.59 | 77.53 | 57.36 |
+| YOLO26m | 33.59 | 38.80 | 29.15 | 47.51 | 78.76 | 60.35 | 86.96 | 80.83 | 56.99 |
+| YOLO26s | 33.16 | 31.13 | 33.77 | 45.98 | 79.62 | 57.98 | 87.06 | 82.35 | 56.38 |
 
 </details>
 
@@ -95,7 +97,7 @@ One RTX 4090, 640 × 640 inputs. Latency is measured at batch 1 and throughput a
 
 </details>
 
-[Protocol and code](validation/benchmarks/transfer-20261218/README.md) · [Throughput CSV](validation/benchmarks/transfer-20261218/throughput.csv) · [All 50 results](validation/benchmarks/transfer-20261218/scores.csv) · [Summary CSV](validation/benchmarks/transfer-20261218/summary.csv)
+[Protocol and code](validation/benchmarks/transfer-20261218/README.md) · [Throughput CSV](validation/benchmarks/transfer-20261218/throughput.csv) · [All 80 results](validation/benchmarks/transfer-20261218/scores.csv) · [Summary CSV](validation/benchmarks/transfer-20261218/summary.csv)
 
 ## Command line
 

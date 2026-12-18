@@ -38,6 +38,21 @@
     "sha256": "3e20eb2363673052d0630da044125f916d6879d55687088e356fecef4b01ecc5",
     "torch": "2.12.0+cu130"
   },
+  "bear2s-aquarium": {
+    "ap": 55.24434436721798,
+    "ap50": 86.44343762719562,
+    "ap75": 59.173718687038246,
+    "best_epoch": 6,
+    "boxes": 582,
+    "dataset": "aquarium",
+    "epochs": 16,
+    "held_out": 63,
+    "model": "bear2s",
+    "sha256": "53d91c7f0758d77ab34ca606dbad82749ba611a91584b16d1322851530240790",
+    "source": "3e20eb2363673052d0630da044125f916d6879d55687088e356fecef4b01ecc5",
+    "steps": 896,
+    "val_ap": 55.30555427030828
+  },
   "bear2s-bccd": {
     "ap": 63.92356564207571,
     "ap50": 92.05575650716047,
@@ -52,6 +67,21 @@
     "source": "3e20eb2363673052d0630da044125f916d6879d55687088e356fecef4b01ecc5",
     "steps": 425,
     "val_ap": 64.04683060526162
+  },
+  "bear2s-gc10": {
+    "ap": 39.39373250821705,
+    "ap50": 73.2916675778251,
+    "ap75": 37.78211373252249,
+    "best_epoch": 10,
+    "boxes": 353,
+    "dataset": "gc10",
+    "epochs": 20,
+    "held_out": 224,
+    "model": "bear2s",
+    "sha256": "7c1ab5def5f89f05146a29db94c5b0176c46eb10846a29990c4989a20bd96fb5",
+    "source": "3e20eb2363673052d0630da044125f916d6879d55687088e356fecef4b01ecc5",
+    "steps": 4600,
+    "val_ap": 42.12774650909202
   },
   "bear2s-neu": {
     "ap": 40.25955441488146,
@@ -143,6 +173,21 @@
     "sha256": "3e20eb2363673052d0630da044125f916d6879d55687088e356fecef4b01ecc5",
     "torch": "2.12.0+cu130"
   },
+  "bear2s-wildlife": {
+    "ap": 89.15589951469943,
+    "ap50": 97.9798493540697,
+    "ap75": 95.27446985414839,
+    "best_epoch": 2,
+    "boxes": 369,
+    "dataset": "wildlife",
+    "epochs": 12,
+    "held_out": 216,
+    "model": "bear2s",
+    "sha256": "594699a66c7d3ef4725a5c179c501386464668f05827c24ed19d9f8656a32083",
+    "source": "3e20eb2363673052d0630da044125f916d6879d55687088e356fecef4b01ecc5",
+    "steps": 1536,
+    "val_ap": 89.67580991605907
+  },
   "bear2t-amp": {
     "1": {
       "ips": 52.2641678712057,
@@ -182,6 +227,21 @@
     "sha256": "ad854dce042d5f9145bf783534b517d1d3ab7f770375e1e78d89aafdc87915ce",
     "torch": "2.12.0+cu130"
   },
+  "bear2t-aquarium": {
+    "ap": 49.83417047381151,
+    "ap50": 80.76193849879508,
+    "ap75": 51.02081850946303,
+    "best_epoch": 13,
+    "boxes": 582,
+    "dataset": "aquarium",
+    "epochs": 23,
+    "held_out": 63,
+    "model": "bear2t",
+    "sha256": "88a91ee57b4cc2d722161eebd0d7a0b09d22c2d70db130b9199c139c5f22cbe1",
+    "source": "ad854dce042d5f9145bf783534b517d1d3ab7f770375e1e78d89aafdc87915ce",
+    "steps": 1288,
+    "val_ap": 50.48983531935244
+  },
   "bear2t-bccd": {
     "ap": 63.08504102152467,
     "ap50": 91.61520319851535,
@@ -196,6 +256,21 @@
     "source": "ad854dce042d5f9145bf783534b517d1d3ab7f770375e1e78d89aafdc87915ce",
     "steps": 525,
     "val_ap": 63.26420935654752
+  },
+  "bear2t-gc10": {
+    "ap": 36.43634775874335,
+    "ap50": 69.2245959035292,
+    "ap75": 36.689286470713526,
+    "best_epoch": 16,
+    "boxes": 353,
+    "dataset": "gc10",
+    "epochs": 26,
+    "held_out": 224,
+    "model": "bear2t",
+    "sha256": "b69173350af41c97c872f9c51bd1f7d85f02fa049529b6a22dce3d51c904e823",
+    "source": "ad854dce042d5f9145bf783534b517d1d3ab7f770375e1e78d89aafdc87915ce",
+    "steps": 5980,
+    "val_ap": 39.398781168570125
   },
   "bear2t-neu": {
     "ap": 41.302188900038885,
@@ -287,6 +362,21 @@
     "sha256": "ad854dce042d5f9145bf783534b517d1d3ab7f770375e1e78d89aafdc87915ce",
     "torch": "2.12.0+cu130"
   },
+  "bear2t-wildlife": {
+    "ap": 87.4048640728733,
+    "ap50": 96.83553424086936,
+    "ap75": 94.12671673541178,
+    "best_epoch": 6,
+    "boxes": 369,
+    "dataset": "wildlife",
+    "epochs": 16,
+    "held_out": 216,
+    "model": "bear2t",
+    "sha256": "9f47f82a1a40e369fb34337ccb7a1d41b51e03f4a17142e06824f573ecfeef5e",
+    "source": "ad854dce042d5f9145bf783534b517d1d3ab7f770375e1e78d89aafdc87915ce",
+    "steps": 2048,
+    "val_ap": 87.77860236873487
+  },
   "rtdetrv4l-amp": {
     "1": {
       "ips": 45.757885932047415,
@@ -326,6 +416,21 @@
     "sha256": "935c691dbd4f282a6a4ba59a57d77f13ad6963411dbb1b29615a72af2452f6e1",
     "torch": "2.12.0+cu130"
   },
+  "rtdetrv4l-aquarium": {
+    "ap": 49.7975249300545,
+    "ap50": 79.54861571115579,
+    "ap75": 50.63943606868312,
+    "best_epoch": 14,
+    "boxes": 582,
+    "dataset": "aquarium",
+    "epochs": 24,
+    "held_out": 63,
+    "model": "rtdetrv4l",
+    "sha256": "d05058fdbb7db0d9dc396089edab35151659edf1ebc29937827111809a1321c0",
+    "source": "935c691dbd4f282a6a4ba59a57d77f13ad6963411dbb1b29615a72af2452f6e1",
+    "steps": 1344,
+    "val_ap": 51.54797201723651
+  },
   "rtdetrv4l-bccd": {
     "ap": 56.967951930355476,
     "ap50": 82.3593609593236,
@@ -340,6 +445,21 @@
     "source": "935c691dbd4f282a6a4ba59a57d77f13ad6963411dbb1b29615a72af2452f6e1",
     "steps": 500,
     "val_ap": 58.93455642123121
+  },
+  "rtdetrv4l-gc10": {
+    "ap": 35.37185991752779,
+    "ap50": 64.59184029545764,
+    "ap75": 33.01629342327488,
+    "best_epoch": 4,
+    "boxes": 353,
+    "dataset": "gc10",
+    "epochs": 14,
+    "held_out": 224,
+    "model": "rtdetrv4l",
+    "sha256": "6f63d6e409f863aa8108c5e13d12c6bc5b5d40d5150284817a9128afa8f03cd2",
+    "source": "935c691dbd4f282a6a4ba59a57d77f13ad6963411dbb1b29615a72af2452f6e1",
+    "steps": 3220,
+    "val_ap": 39.531792768908986
   },
   "rtdetrv4l-neu": {
     "ap": 39.040347833701425,
@@ -431,6 +551,21 @@
     "sha256": "935c691dbd4f282a6a4ba59a57d77f13ad6963411dbb1b29615a72af2452f6e1",
     "torch": "2.12.0+cu130"
   },
+  "rtdetrv4l-wildlife": {
+    "ap": 87.87417621796541,
+    "ap50": 97.82343072371614,
+    "ap75": 94.59526982295266,
+    "best_epoch": 9,
+    "boxes": 369,
+    "dataset": "wildlife",
+    "epochs": 19,
+    "held_out": 216,
+    "model": "rtdetrv4l",
+    "sha256": "6db305e742294021975ee2b05ef822234f8307f2f4fd4554b1faa2c80ba06ce8",
+    "source": "935c691dbd4f282a6a4ba59a57d77f13ad6963411dbb1b29615a72af2452f6e1",
+    "steps": 2432,
+    "val_ap": 86.77370848072123
+  },
   "rtdetrv4m-amp": {
     "1": {
       "ips": 55.48571676275521,
@@ -470,6 +605,21 @@
     "sha256": "8f1bd54437e9a227dc41ff3f65986f15097a4aab27e6a4e944c845e441f27501",
     "torch": "2.12.0+cu130"
   },
+  "rtdetrv4m-aquarium": {
+    "ap": 49.649396974834744,
+    "ap50": 79.383141917636,
+    "ap75": 52.701211379776424,
+    "best_epoch": 15,
+    "boxes": 582,
+    "dataset": "aquarium",
+    "epochs": 25,
+    "held_out": 63,
+    "model": "rtdetrv4m",
+    "sha256": "60c6f167f32176c7ad005329e8307e1f4885bc4551a1d225ebb7a367f63b8fcf",
+    "source": "8f1bd54437e9a227dc41ff3f65986f15097a4aab27e6a4e944c845e441f27501",
+    "steps": 1400,
+    "val_ap": 50.37499208706446
+  },
   "rtdetrv4m-bccd": {
     "ap": 56.92793559617636,
     "ap50": 87.40407093719156,
@@ -484,6 +634,21 @@
     "source": "8f1bd54437e9a227dc41ff3f65986f15097a4aab27e6a4e944c845e441f27501",
     "steps": 800,
     "val_ap": 59.55279371307729
+  },
+  "rtdetrv4m-gc10": {
+    "ap": 34.74976821042324,
+    "ap50": 68.97722609349184,
+    "ap75": 28.156029317653708,
+    "best_epoch": 13,
+    "boxes": 353,
+    "dataset": "gc10",
+    "epochs": 23,
+    "held_out": 224,
+    "model": "rtdetrv4m",
+    "sha256": "3839223ba8b9e048651911843814b5576c824c3eea40edb461f0573b04353b6e",
+    "source": "8f1bd54437e9a227dc41ff3f65986f15097a4aab27e6a4e944c845e441f27501",
+    "steps": 5290,
+    "val_ap": 39.840906746203046
   },
   "rtdetrv4m-neu": {
     "ap": 41.22146225654546,
@@ -575,6 +740,21 @@
     "sha256": "8f1bd54437e9a227dc41ff3f65986f15097a4aab27e6a4e944c845e441f27501",
     "torch": "2.12.0+cu130"
   },
+  "rtdetrv4m-wildlife": {
+    "ap": 86.0958504722566,
+    "ap50": 96.08777091637593,
+    "ap75": 92.47158723681953,
+    "best_epoch": 7,
+    "boxes": 369,
+    "dataset": "wildlife",
+    "epochs": 17,
+    "held_out": 216,
+    "model": "rtdetrv4m",
+    "sha256": "c773d4aa4f428db21a20e124aa6c771171b3dff97fb1e517321ab3bd19af0559",
+    "source": "8f1bd54437e9a227dc41ff3f65986f15097a4aab27e6a4e944c845e441f27501",
+    "steps": 2176,
+    "val_ap": 87.05396554515525
+  },
   "rtdetrv4s-amp": {
     "1": {
       "ips": 68.13665341486941,
@@ -614,6 +794,21 @@
     "sha256": "238a3f6537bf3b75b55e73f91f9d4cec8d21259b4908b3f21896f3e038b5a3ee",
     "torch": "2.12.0+cu130"
   },
+  "rtdetrv4s-aquarium": {
+    "ap": 48.40566723385359,
+    "ap50": 76.58830886339669,
+    "ap75": 51.32075515048309,
+    "best_epoch": 19,
+    "boxes": 582,
+    "dataset": "aquarium",
+    "epochs": 29,
+    "held_out": 63,
+    "model": "rtdetrv4s",
+    "sha256": "3ecf0fab9b3de9351d1fa5300fb5fab189dff750443a180ac6dfbbe4ae7eba89",
+    "source": "238a3f6537bf3b75b55e73f91f9d4cec8d21259b4908b3f21896f3e038b5a3ee",
+    "steps": 1624,
+    "val_ap": 46.62904049802879
+  },
   "rtdetrv4s-bccd": {
     "ap": 58.66564780399644,
     "ap50": 85.47116065821257,
@@ -628,6 +823,21 @@
     "source": "238a3f6537bf3b75b55e73f91f9d4cec8d21259b4908b3f21896f3e038b5a3ee",
     "steps": 1075,
     "val_ap": 59.75632749418974
+  },
+  "rtdetrv4s-gc10": {
+    "ap": 38.484660310109504,
+    "ap50": 69.87893928335183,
+    "ap75": 36.513655536574205,
+    "best_epoch": 12,
+    "boxes": 353,
+    "dataset": "gc10",
+    "epochs": 22,
+    "held_out": 224,
+    "model": "rtdetrv4s",
+    "sha256": "70f39e547acf8ca7495ceb64a6432e3806df334c542c7989da3029de4019f5f3",
+    "source": "238a3f6537bf3b75b55e73f91f9d4cec8d21259b4908b3f21896f3e038b5a3ee",
+    "steps": 5060,
+    "val_ap": 39.24869108817489
   },
   "rtdetrv4s-neu": {
     "ap": 37.713010506164416,
@@ -719,6 +929,21 @@
     "sha256": "238a3f6537bf3b75b55e73f91f9d4cec8d21259b4908b3f21896f3e038b5a3ee",
     "torch": "2.12.0+cu130"
   },
+  "rtdetrv4s-wildlife": {
+    "ap": 85.57254801975634,
+    "ap50": 96.455631891461,
+    "ap75": 91.44602122627343,
+    "best_epoch": 18,
+    "boxes": 369,
+    "dataset": "wildlife",
+    "epochs": 28,
+    "held_out": 216,
+    "model": "rtdetrv4s",
+    "sha256": "504afe37940b05f639c5b80b01661d2140a7bf3cc995dcf6ce2db0fb40241b3d",
+    "source": "238a3f6537bf3b75b55e73f91f9d4cec8d21259b4908b3f21896f3e038b5a3ee",
+    "steps": 3584,
+    "val_ap": 83.2660159383642
+  },
   "rtdetrv4x-amp": {
     "1": {
       "ips": 38.883098193113064,
@@ -758,6 +983,21 @@
     "sha256": "2925ec2e53d48e6141db8601c8656566219e696cd63bf8d6955190cae6bfd3f9",
     "torch": "2.12.0+cu130"
   },
+  "rtdetrv4x-aquarium": {
+    "ap": 51.289418696537346,
+    "ap50": 79.82122161905744,
+    "ap75": 55.1533170560533,
+    "best_epoch": 22,
+    "boxes": 582,
+    "dataset": "aquarium",
+    "epochs": 32,
+    "held_out": 63,
+    "model": "rtdetrv4x",
+    "sha256": "955d1d71aca2aef061341a5254714eea218aeea5f31ab668514a98a04a8995d1",
+    "source": "2925ec2e53d48e6141db8601c8656566219e696cd63bf8d6955190cae6bfd3f9",
+    "steps": 1792,
+    "val_ap": 53.30726629223492
+  },
   "rtdetrv4x-bccd": {
     "ap": 45.47514429346458,
     "ap50": 60.45586609065903,
@@ -772,6 +1012,21 @@
     "source": "2925ec2e53d48e6141db8601c8656566219e696cd63bf8d6955190cae6bfd3f9",
     "steps": 350,
     "val_ap": 45.467018699781434
+  },
+  "rtdetrv4x-gc10": {
+    "ap": 40.07282364424107,
+    "ap50": 73.35476596424704,
+    "ap75": 39.206526966986594,
+    "best_epoch": 10,
+    "boxes": 353,
+    "dataset": "gc10",
+    "epochs": 20,
+    "held_out": 224,
+    "model": "rtdetrv4x",
+    "sha256": "16cfc947257f4601a791462e6217e672d2a365b12ae71da5d6ca25527a506dbb",
+    "source": "2925ec2e53d48e6141db8601c8656566219e696cd63bf8d6955190cae6bfd3f9",
+    "steps": 4600,
+    "val_ap": 40.05037998663744
   },
   "rtdetrv4x-neu": {
     "ap": 40.00345832534837,
@@ -863,7 +1118,41 @@
     "sha256": "2925ec2e53d48e6141db8601c8656566219e696cd63bf8d6955190cae6bfd3f9",
     "torch": "2.12.0+cu130"
   },
+  "rtdetrv4x-wildlife": {
+    "ap": 88.030620722585,
+    "ap50": 97.47157326993738,
+    "ap75": 93.52955820266749,
+    "best_epoch": 11,
+    "boxes": 369,
+    "dataset": "wildlife",
+    "epochs": 21,
+    "held_out": 216,
+    "model": "rtdetrv4x",
+    "sha256": "dfc357a089ee4f06bc45b251491bc0d9ab243d25a7ca507ecee5aa1808424b21",
+    "source": "2925ec2e53d48e6141db8601c8656566219e696cd63bf8d6955190cae6bfd3f9",
+    "steps": 2688,
+    "val_ap": 87.5874019636824
+  },
   "splits": {
+    "aquarium": {
+      "archive": "4affbfd66ef640b6154c694da3f2e730a97fe0fb0f8a22aa7ec8d32c2f04a536",
+      "held_out": 63,
+      "manifest": "7d9f081f0d17086d753bae63a42206297e219c944a6097aa784a8b3843759baa",
+      "names": [
+        "fish",
+        "jellyfish",
+        "penguin",
+        "puffin",
+        "shark",
+        "starfish",
+        "stingray"
+      ],
+      "removed": {
+        "invalid": 2
+      },
+      "train": 448,
+      "val": 127
+    },
     "bccd": {
       "archive": "2eae886a645cba4710c4987d15ed1706480232dab8f0a9466824cdd37efb3a1c",
       "held_out": 72,
@@ -878,6 +1167,26 @@
       },
       "train": 205,
       "val": 87
+    },
+    "gc10": {
+      "archive": "7b1f8b2fbdc90d2ae64a03e2ae44957cf3318b01bf566c26e46e46f8132aad9c",
+      "held_out": 224,
+      "manifest": "6cefdf7780215f9b0ee7ee138c6b786ee27a3501af993970a0803fbad5d3a8e0",
+      "names": [
+        "10_yaozhe",
+        "1_chongkong",
+        "2_hanfeng",
+        "3_yueyawan",
+        "4_shuiban",
+        "5_youban",
+        "6_siban",
+        "7_yiwu",
+        "8_yahen",
+        "9_zhehen"
+      ],
+      "removed": {},
+      "train": 1845,
+      "val": 224
     },
     "neu": {
       "archive": "2ccaff85d88567c52708c2f9dc4dec10cff8650749df2984f03b38716998460f",
@@ -935,6 +1244,20 @@
       "removed": {},
       "train": 336,
       "val": 59
+    },
+    "wildlife": {
+      "archive": "00597c2aee62a2a95336aba7fd5440a8eff68827c026bb40b0af911381146b6a",
+      "held_out": 216,
+      "manifest": "fe14f64be1b73296f4f710cb8d9d4fb19554608db46825b46c4bb5cc04547f62",
+      "names": [
+        "buffalo",
+        "elephant",
+        "rhino",
+        "zebra"
+      ],
+      "removed": {},
+      "train": 1027,
+      "val": 220
     }
   },
   "yolo26l-amp": {
@@ -974,6 +1297,21 @@
     "sha256": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26",
     "torch": "2.12.0+cu130"
   },
+  "yolo26l-aquarium": {
+    "ap": 47.440923657881214,
+    "ap50": 77.83898743665291,
+    "ap75": 51.87851848326467,
+    "best_epoch": 48,
+    "boxes": 582,
+    "dataset": "aquarium",
+    "epochs": 58,
+    "held_out": 63,
+    "model": "yolo26l",
+    "sha256": "10cd0ced34dfe3b6849fbd1d5ac9b97ea7c649a0a86b6d8e7051d3f7bdd2ac28",
+    "source": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26",
+    "steps": 3248,
+    "val_ap": 49.31905443543571
+  },
   "yolo26l-bccd": {
     "ap": 60.525162557207445,
     "ap50": 91.1943638341158,
@@ -988,6 +1326,21 @@
     "source": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26",
     "steps": 425,
     "val_ap": 60.2430932907009
+  },
+  "yolo26l-gc10": {
+    "ap": 33.780100189753554,
+    "ap50": 65.76611730345519,
+    "ap75": 29.196607345843507,
+    "best_epoch": 11,
+    "boxes": 353,
+    "dataset": "gc10",
+    "epochs": 21,
+    "held_out": 224,
+    "model": "yolo26l",
+    "sha256": "dcf5015dfdbec57227b1f4e1ec651e602687c62ba79687df42deeeec9e179f35",
+    "source": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26",
+    "steps": 4830,
+    "val_ap": 35.00074343522208
   },
   "yolo26l-neu": {
     "ap": 34.43520633576374,
@@ -1079,6 +1432,21 @@
     "sha256": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26",
     "torch": "2.12.0+cu130"
   },
+  "yolo26l-wildlife": {
+    "ap": 76.48987688052024,
+    "ap50": 93.47014666002003,
+    "ap75": 84.8525373603972,
+    "best_epoch": 23,
+    "boxes": 369,
+    "dataset": "wildlife",
+    "epochs": 33,
+    "held_out": 216,
+    "model": "yolo26l",
+    "sha256": "5cd6fc4acc6638daf00dd86fb9e24079632678e32e999eca746b179a0601a7c6",
+    "source": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26",
+    "steps": 4224,
+    "val_ap": 75.85717357113288
+  },
   "yolo26m-amp": {
     "1": {
       "ips": 101.85868475221993,
@@ -1116,6 +1484,21 @@
     "sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
     "torch": "2.12.0+cu130"
   },
+  "yolo26m-aquarium": {
+    "ap": 47.5146621724915,
+    "ap50": 79.55280294478794,
+    "ap75": 51.911083898460106,
+    "best_epoch": 20,
+    "boxes": 582,
+    "dataset": "aquarium",
+    "epochs": 30,
+    "held_out": 63,
+    "model": "yolo26m",
+    "sha256": "50b875c869ccf1371cbb24fb1e0f059d616e6dc0f69e6fa0b2464c5d207f440b",
+    "source": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
+    "steps": 1680,
+    "val_ap": 46.05039297940425
+  },
   "yolo26m-bccd": {
     "ap": 60.34679854929054,
     "ap50": 89.83129610195824,
@@ -1130,6 +1513,21 @@
     "source": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
     "steps": 925,
     "val_ap": 60.23821262404482
+  },
+  "yolo26m-gc10": {
+    "ap": 29.153675098749243,
+    "ap50": 60.71878333439216,
+    "ap75": 24.276402043225133,
+    "best_epoch": 9,
+    "boxes": 353,
+    "dataset": "gc10",
+    "epochs": 19,
+    "held_out": 224,
+    "model": "yolo26m",
+    "sha256": "f44e4ea3012ea367683652e12cdf7204a83f3aa257cb7d9006caf3a46b664bc1",
+    "source": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
+    "steps": 4370,
+    "val_ap": 34.61816628036537
   },
   "yolo26m-neu": {
     "ap": 33.590820547384716,
@@ -1221,6 +1619,21 @@
     "sha256": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
     "torch": "2.12.0+cu130"
   },
+  "yolo26m-wildlife": {
+    "ap": 78.76301222297991,
+    "ap50": 95.4771793652147,
+    "ap75": 89.16772624098431,
+    "best_epoch": 28,
+    "boxes": 369,
+    "dataset": "wildlife",
+    "epochs": 38,
+    "held_out": 216,
+    "model": "yolo26m",
+    "sha256": "a9ffd10bab098b9103f09f9d244f0ff9b3144a1efbc4b886bce228632139e39b",
+    "source": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
+    "steps": 4864,
+    "val_ap": 76.78537129928887
+  },
   "yolo26s-amp": {
     "1": {
       "ips": 105.00756760775468,
@@ -1258,6 +1671,21 @@
     "sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
     "torch": "2.12.0+cu130"
   },
+  "yolo26s-aquarium": {
+    "ap": 45.980255289267525,
+    "ap50": 76.05810819868384,
+    "ap75": 48.41446181719613,
+    "best_epoch": 20,
+    "boxes": 582,
+    "dataset": "aquarium",
+    "epochs": 30,
+    "held_out": 63,
+    "model": "yolo26s",
+    "sha256": "6820079674d14421587c5bbbbad849684864da940abfa5ac32acd5a8c48fabf3",
+    "source": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "steps": 1680,
+    "val_ap": 43.235973550939775
+  },
   "yolo26s-bccd": {
     "ap": 57.983235953901634,
     "ap50": 90.33107163065763,
@@ -1272,6 +1700,21 @@
     "source": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
     "steps": 450,
     "val_ap": 60.41526294395844
+  },
+  "yolo26s-gc10": {
+    "ap": 33.77341767094399,
+    "ap50": 66.74910063483172,
+    "ap75": 31.99270955032887,
+    "best_epoch": 40,
+    "boxes": 353,
+    "dataset": "gc10",
+    "epochs": 50,
+    "held_out": 224,
+    "model": "yolo26s",
+    "sha256": "b1648e6a89811f74fcfe2e939fed9962335da55849c4d0f53c7c410d933ea7e3",
+    "source": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "steps": 11500,
+    "val_ap": 38.833315261104254
   },
   "yolo26s-neu": {
     "ap": 33.163588959524645,
@@ -1363,6 +1806,21 @@
     "sha256": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
     "torch": "2.12.0+cu130"
   },
+  "yolo26s-wildlife": {
+    "ap": 79.62310551166414,
+    "ap50": 94.71583623875308,
+    "ap75": 88.34882860571697,
+    "best_epoch": 43,
+    "boxes": 369,
+    "dataset": "wildlife",
+    "epochs": 53,
+    "held_out": 216,
+    "model": "yolo26s",
+    "sha256": "dd2268b8edfe599e22fb76ad75c2bd1824aac30bcd25f025d061c469e24be1ab",
+    "source": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "steps": 6784,
+    "val_ap": 78.7179350737951
+  },
   "yolo26x-amp": {
     "1": {
       "ips": 73.22301018793787,
@@ -1400,6 +1858,21 @@
     "sha256": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92",
     "torch": "2.12.0+cu130"
   },
+  "yolo26x-aquarium": {
+    "ap": 49.35334261306849,
+    "ap50": 83.08633641299802,
+    "ap75": 51.94869215624153,
+    "best_epoch": 38,
+    "boxes": 582,
+    "dataset": "aquarium",
+    "epochs": 48,
+    "held_out": 63,
+    "model": "yolo26x",
+    "sha256": "41cea3fa0973f004c746c415ac9b2bde0167fe2573de7f6e03c4007e8395dfe5",
+    "source": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92",
+    "steps": 2688,
+    "val_ap": 48.336688713747236
+  },
   "yolo26x-bccd": {
     "ap": 58.66287388116432,
     "ap50": 88.92878760476208,
@@ -1414,6 +1887,21 @@
     "source": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92",
     "steps": 625,
     "val_ap": 60.8339844390627
+  },
+  "yolo26x-gc10": {
+    "ap": 32.38890808719511,
+    "ap50": 62.5437083940019,
+    "ap75": 27.58619687115424,
+    "best_epoch": 27,
+    "boxes": 353,
+    "dataset": "gc10",
+    "epochs": 37,
+    "held_out": 224,
+    "model": "yolo26x",
+    "sha256": "fb9097a95fe3d1f3dfea4c6827987c45222e69cbe4aea14987b16b5ae337e15e",
+    "source": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92",
+    "steps": 8510,
+    "val_ap": 36.653091310232696
   },
   "yolo26x-neu": {
     "ap": 32.56687583406289,
@@ -1504,5 +1992,20 @@
     "params": 58993368,
     "sha256": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92",
     "torch": "2.12.0+cu130"
+  },
+  "yolo26x-wildlife": {
+    "ap": 81.00142047299222,
+    "ap50": 95.6420413833988,
+    "ap75": 89.26135627427414,
+    "best_epoch": 42,
+    "boxes": 369,
+    "dataset": "wildlife",
+    "epochs": 52,
+    "held_out": 216,
+    "model": "yolo26x",
+    "sha256": "0da73f553f1b98dfbb808995d60981db58138b05867ecded2af5b844702a8571",
+    "source": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92",
+    "steps": 6656,
+    "val_ap": 78.0708149492293
   }
 }

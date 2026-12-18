@@ -12,7 +12,7 @@ def render(rows):
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 645" role="img" '
         'aria-labelledby="title desc">',
         '<title id="title">Transfer accuracy and RTX 4090 throughput</title>',
-        '<desc id="desc">Mean box AP across five datasets versus images per second. '
+        '<desc id="desc">Mean box AP across eight datasets versus images per second. '
         'Higher and farther right are better. The horizontal scale is logarithmic.</desc>',
         '<rect width="1040" height="645" fill="#fff"/>',
         '<g font-family="DejaVu Sans, sans-serif" fill="#152C41">',
@@ -26,10 +26,10 @@ def render(rows):
         elements.append(f'<path d="M{x1} {y1} L{x2} {y2}" stroke="{color}"/>')
 
     text(44, 45, "Transfer accuracy and throughput", 27, weight=700)
-    text(44, 76, "Five datasets  ·  10-epoch patience  ·  640 × 640  ·  PyTorch on RTX 4090", 16, "#4B6075")
+    text(44, 76, "Eight datasets  ·  10-epoch patience  ·  640 × 640  ·  PyTorch on RTX 4090", 16, "#4B6075")
     text(44, 118, "Mean box AP", 15, weight=700)
     lo = math.floor((rows[-1]["mean_ap"]-1)/5)*5
-    hi = math.ceil((rows[0]["mean_ap"]+1)/5)*5
+    hi = math.ceil((rows[0]["mean_ap"]+.5)/5)*5
     x = lambda v: round(92 + math.log(v/145)/math.log(1490/145)*875)
     y = lambda v: round(542 - (v-lo)/(hi-lo)*399)
     for value in range(lo, hi+1, 5):
