@@ -7,9 +7,10 @@
 | Evaluation | Box AP | AP50 | AP75 | Small | Medium | Large |
 |---|---:|---:|---:|---:|---:|---:|
 | Best training validation, EMA epoch 90 | 58.59429 | 76.11856 | 63.87992 | 40.15985 | 63.26992 | 75.82182 |
-| Independent evaluation of the packaged EMA | 58.53909 | 76.05962 | 63.82590 | 40.12639 | 63.18808 | 75.82125 |
+| Archived FP32 EMA | 58.53909 | 76.05962 | 63.82590 | 40.12639 | 63.18808 | 75.82125 |
+| FP16 release | 58.53359 | 76.06000 | 63.83276 | 40.13136 | 63.17866 | 75.81252 |
 
-The headline AP comes from the epoch log. The separate FP32 run evaluated the reconstructed checkpoint on all 5,000 images with batch 16, 300 predictions per image and pycocotools. It scored 0.055 AP points lower. Both rows use the 0–100 scale.
+The release row uses downloaded FP16 weights with default inference arithmetic. Both packaged checkpoints were evaluated on all 5,000 images with batch 16, 300 predictions per image and pycocotools. AP uses the 0–100 scale.
 
 ## Checkpoint
 
@@ -21,9 +22,9 @@ bear predict model=bear2s.pt source=assets/bear-input.jpg
 python tools/eval_v2_coco.py --model bear2s.pt --coco /data/coco --device cuda
 ```
 
-[Weight manifest](https://github.com/xjn0412/bear-detector-v2/blob/weights/s-cn33-20261218/checkpoint/manifest.json) · 66 ordered parts · 206,215,908 bytes
+[Weight manifest](https://github.com/xjn0412/bear-detector-v2/blob/weights/bear2s-fp16/checkpoint/manifest.json) · 33 ordered parts · 103,298,061 bytes
 
-SHA-256 for `bear2s.pt` is `3b703c60d97ec0c9b9edb9ba27edcdd21547b416d2963d309cd96112c2c31fc3`.
+SHA-256 for `bear2s.pt` is `3e20eb2363673052d0630da044125f916d6879d55687088e356fecef4b01ecc5`.
 
 ## Architecture
 

@@ -11,10 +11,16 @@ if not (ROOT / "tools").is_dir():
     ROOT = ROOT.parent.parent
 
 MODELS = {
-    "t": ("V2-T-ViT.yml", "weights/t-coco-20261218", 24,
-          "aa8fbd3fa9fb5767069c6881c531b65b8441ef88cb4dc077aefd33b10e4d5be5"),
-    "s": ("V2-S-CN33.yml", "weights/s-cn33-20261218", 66,
-          "3b703c60d97ec0c9b9edb9ba27edcdd21547b416d2963d309cd96112c2c31fc3"),
+    "t": ("V2-T-ViT.yml", "weights/bear2t-fp16", 12,
+          "ad854dce042d5f9145bf783534b517d1d3ab7f770375e1e78d89aafdc87915ce"),
+    "s": ("V2-S-CN33.yml", "weights/bear2s-fp16", 33,
+          "3e20eb2363673052d0630da044125f916d6879d55687088e356fecef4b01ecc5"),
+}
+
+# Existing local copies may still contain the full-precision release.
+ARCHIVED_FP32 = {
+    "t": "aa8fbd3fa9fb5767069c6881c531b65b8441ef88cb4dc077aefd33b10e4d5be5",
+    "s": "3b703c60d97ec0c9b9edb9ba27edcdd21547b416d2963d309cd96112c2c31fc3",
 }
 
 
@@ -27,12 +33,16 @@ def release_key(name):
     return None
 
 
-def verify(path, expected):
+def checksum_of(path):
     digest = hashlib.sha256()
     with path.open("rb") as src:
         for block in iter(lambda: src.read(1 << 20), b""):
             digest.update(block)
-    if digest.hexdigest() != expected:
+    return digest.hexdigest()
+
+
+def verify(path, expected):
+    if checksum_of(path) != expected:
         raise ValueError(f"SHA-256 mismatch for {path}. Move the file aside and retry.")
 
 
@@ -48,22 +58,18 @@ def download(variant, destination=None):
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"bear2{key}.pt"
     if path.exists():
-        verify(path, checksum)
-        return path
-    legacy = folder / f"bear-v2-{key}.pt"
-    if legacy.is_file():
-        verify(legacy, checksum)
-        # An old cache may be a symlink to a different filesystem.
-        with tempfile.TemporaryDirectory(dir=folder) as tmp:
-            import shutil
-            staged = Path(tmp) / path.name
-            shutil.copyfile(legacy, staged)
-            verify(staged, checksum)
-            try:
-                os.link(staged, path)
-            except FileExistsError:
-                verify(path, checksum)
-        return path
+        actual = checksum_of(path)
+        if actual == checksum:
+            return path
+        if actual != ARCHIVED_FP32.get(key):
+            raise ValueError(f"SHA-256 mismatch for {path}. Move the file aside and retry.")
+        # Preserve a verified older cache. New downloads use a sibling directory.
+        folder = folder / "fp16"
+        folder.mkdir(exist_ok=True)
+        path = folder / path.name
+        if path.exists():
+            verify(path, checksum)
+            return path
     remote = os.getenv("BEAR_REMOTE") or (
         "origin" if clone else "https://github.com/xjn0412/bear-detector-v2.git")
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
@@ -94,8 +100,8 @@ def resolve(model, config=None, classes=None):
             config = ROOT / "configs" / MODELS[key][0]
         if key == str(model).lower() or not path.is_file():
             path = download(key)
-        else:
-            verify(path, MODELS[key][3])
+        elif checksum_of(path) not in (MODELS[key][3], ARCHIVED_FP32.get(key)):
+            raise ValueError(f"Unrecognized release checkpoint at {path}")
     if not path.is_file():
         raise FileNotFoundError(f"Expected bear2t.pt, bear2s.pt or a checkpoint path. Cannot open {path}")
     name = path.name

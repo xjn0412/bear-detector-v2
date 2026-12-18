@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from bear.cli import parse
 from bear.model import BEAR, _run
-from bear.weights import MODELS, download, release_key
+from bear.weights import ARCHIVED_FP32, MODELS, download, release_key
 from tools.tracking import Tracker
 
 
@@ -95,6 +95,13 @@ class Commands(unittest.TestCase):
                     patch("bear.weights.ROOT", root):
                 path = download("mock", root / "weights")
                 self.assertEqual(path.read_bytes(), b"abcdef")
+                path.write_bytes(b"legacy")
+                with patch.dict(ARCHIVED_FP32, mock=hashlib.sha256(b"legacy").hexdigest()):
+                    current = download("mock", path.parent)
+                    self.assertEqual(current, path.parent / "fp16" / path.name)
+                    self.assertEqual(current.read_bytes(), b"abcdef")
+                    self.assertEqual(download("mock", path.parent), current)
+                    self.assertEqual(path.read_bytes(), b"legacy")
                 path.write_bytes(b"bad")
                 with self.assertRaises(ValueError):
                     download("mock", path.parent)

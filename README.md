@@ -6,12 +6,12 @@
 
 Choose **bear2t.pt** for the smaller model or **bear2s.pt** for higher COCO accuracy. Both accept 640 × 640 inputs and return boxes in the original image coordinates.
 
-| Model | Backbone | Params | Epoch | mAP50–95 | AP50 | AP75 | AP small | Weights |
-|---|---|---:|---:|---:|---:|---:|---:|---|
-| [bear2t.pt](docs/models/BEAR_V2_T.md) | ViT-T+ with local CNN | 18.53M | 131 | **53.36** | 70.57 | 57.96 | 34.75 | [74.6 MB](https://github.com/xjn0412/bear-detector-v2/tree/weights/t-coco-20261218/checkpoint) |
-| [bear2s.pt](docs/models/BEAR_V2_S_CN33.md) | ConvNeXt-S + ViT-S+ | 51.37M | 90 | **58.59** | 76.12 | 63.88 | 40.16 | [206.2 MB](https://github.com/xjn0412/bear-detector-v2/tree/weights/s-cn33-20261218/checkpoint) |
+| Model | Backbone | Params | Epoch | Training AP | Release AP | FP16 weights |
+|---|---|---:|---:|---:|---:|---|
+| [bear2t.pt](docs/models/BEAR_V2_T.md) | ViT-T+ with local CNN | 18.53M | 131 | 53.36 | **53.37** | [37.4 MB](https://github.com/xjn0412/bear-detector-v2/tree/weights/bear2t-fp16/checkpoint) |
+| [bear2s.pt](docs/models/BEAR_V2_S_CN33.md) | ConvNeXt-S + ViT-S+ | 51.37M | 90 | 58.59 | **58.53** | [103.3 MB](https://github.com/xjn0412/bear-detector-v2/tree/weights/bear2s-fp16/checkpoint) |
 
-Scores are COCO val2017 box AP from the selected EMA epochs, on a 0–100 scale. The detectors use COCO train2017 annotations and pretrained or distilled backbones. Independent FP32 evaluations of the packaged weights scored **53.37** for T and **58.54** for S. Each model page links to the full training log and evaluation command.
+Both downloads contain FP16 weights for prediction, tracking, fine-tuning and export. Training AP is the selected EMA epoch’s score. Release AP is the independent evaluation of the downloadable weights on all 5,000 COCO val2017 images. Both report box mAP50–95 at 640 × 640. The detectors use COCO train2017 annotations and pretrained or distilled backbones.
 
 ## Install
 
@@ -20,23 +20,22 @@ Use Python 3.10+ with a matching PyTorch and torchvision installation. Clone the
 ```bash
 git clone --single-branch https://github.com/xjn0412/bear-detector-v2.git
 cd bear-detector-v2
-python -m pip install -e ".[export]"
+python -m pip install -e ".[export,tracking]"
 bear predict model=bear2t.pt source=assets/bear-input.jpg
 ```
 
-Open `runs/predict/` for the annotated image and `results.jsonl`. For detection and training alone, install with `python -m pip install -e .`.
+Open `runs/predict/` for the annotated image and `results.jsonl`. For detection, training and the built-in tracker, install with `python -m pip install -e .`.
 
 ## Command line
 
 ```bash
 bear predict model=bear2s.pt source=images/ conf=0.35
-bear track model=bear2t.pt source=video.mp4
+bear track model=bear2t.pt source=video.mp4 tracker=ultralytics-tracker
 bear train model=bear2s.pt data=data.yaml epochs=30 batch=8 device=0
 bear export model=bear2s.pt format=onnx
-bear export model=bear2s.pt format=pt half=true
 ```
 
-Use `half=true` for mixed-precision CUDA inference and tracking. On PT export it halves the weight file size. [FP16 accuracy measurements](docs/guides/BEAR.md#fp16-weights-and-inference)
+Use `tracker=ultralytics-tracker` for appearance matching with BEAR’s P3 features. You can also select `bytetrack`, `botsort` or the built-in default `bear`. [Choosing a tracker](docs/guides/BEAR.md#choosing-a-tracker) · [FP16 accuracy and speed](docs/guides/BEAR.md#fp16-weights-and-inference)
 
 ## Python
 
@@ -47,7 +46,7 @@ model = BEAR("bear2s.pt")
 result = model("assets/bear-input.jpg", conf=0.35)[0]
 print(result["detections"])
 
-for frame in model.track("video.mp4", stream=True, save=True):
+for frame in model.track("video.mp4", tracker="ultralytics-tracker", stream=True, save=True):
     print(frame["frame"], [d["track_id"] for d in frame["detections"]])
 ```
 

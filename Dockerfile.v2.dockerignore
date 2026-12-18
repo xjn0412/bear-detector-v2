@@ -18,8 +18,8 @@ exports
 *.gz
 *.engine
 *.onnx
-!weights/bear2t.pt
-!weights/bear2s.pt
+!weights/release/bear2t.pt
+!weights/release/bear2s.pt
 *.egg-info
 build
 dist

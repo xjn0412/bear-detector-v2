@@ -53,11 +53,13 @@ def parse(argv):
             p.add_argument("--strict-labels", type=boolean, default=False)
             continue
         p.add_argument("--source", required=True)
-        p.add_argument("--conf", type=float, default=.35 if name == "track" else .3)
+        p.add_argument("--conf", type=float, default=None if name == "track" else .3)
         p.add_argument("--save", type=boolean, default=True)
         if name == "track":
-            p.add_argument("--iou", type=float, default=.25)
-            p.add_argument("--max-age", type=int, default=15)
+            p.add_argument("--tracker", default="bear",
+                           help="bear, ultralytics-tracker, botsort or bytetrack (optional .yaml suffix)")
+            p.add_argument("--iou", type=float, help="Minimum overlap for the built-in bear tracker")
+            p.add_argument("--max-age", type=int, help="Maximum missing frames")
     normalized = []
     for arg in argv:
         key, sep, value = arg.partition("=")

@@ -70,12 +70,15 @@ class BEAR:
 
     __call__ = predict
 
-    def track(self, source, *, conf=.35, device=None, half=False, save=False, output=None,
-              stream=False, iou=.25, max_age=15):
+    def track(self, source, *, tracker="bear", conf=None, device=None, half=False, save=False, output=None,
+              stream=False, iou=None, max_age=None):
         """Start an independent class-aware tracker for this source."""
         sys.path.insert(0, str(ROOT))
-        from tools.tracking import Tracker
-        tracker = Tracker(threshold=conf, low=min(.1, conf), min_iou=iou, max_age=max_age)
+        from .trackers import canonical_name, make_tracker
+        name = canonical_name(tracker)
+        if conf is None:
+            conf = {"bear": .35, "ultralytics-tracker": .1}.get(name, .25)
+        tracker = make_tracker(name, conf, iou, max_age)
         return self._infer(source, conf, device, half, save, output, stream, tracker)
 
     def _infer(self, source, conf, device, half, save, output, stream, tracker):

@@ -6,12 +6,12 @@
 
 **bear2t.pt** 参数量较小，**bear2s.pt** 在 COCO 上的检测精度更高。两款模型均使用 640 × 640 输入，输出原图像素坐标。
 
-| 模型 | 主干网络 | 参数量 | 轮次 | mAP50–95 | AP50 | AP75 | 小目标 AP | 权重 |
-|---|---|---:|---:|---:|---:|---:|---:|---|
-| [bear2t.pt](docs/models/BEAR_V2_T.md) | ViT-T+ 与局部 CNN | 18.53M | 131 | **53.36** | 70.57 | 57.96 | 34.75 | [74.6 MB](https://github.com/xjn0412/bear-detector-v2/tree/weights/t-coco-20261218/checkpoint) |
-| [bear2s.pt](docs/models/BEAR_V2_S_CN33.md) | ConvNeXt-S + ViT-S+ | 51.37M | 90 | **58.59** | 76.12 | 63.88 | 40.16 | [206.2 MB](https://github.com/xjn0412/bear-detector-v2/tree/weights/s-cn33-20261218/checkpoint) |
+| 模型 | 主干网络 | 参数量 | 轮次 | 训练 mAP50–95 | 发布版 mAP50–95 | FP16 权重 |
+|---|---|---:|---:|---:|---:|---|
+| [bear2t.pt](docs/models/BEAR_V2_T.md) | ViT-T+ 与局部 CNN | 18.53M | 131 | 53.36 | **53.37** | [37.4 MB](https://github.com/xjn0412/bear-detector-v2/tree/weights/bear2t-fp16/checkpoint) |
+| [bear2s.pt](docs/models/BEAR_V2_S_CN33.md) | ConvNeXt-S + ViT-S+ | 51.37M | 90 | 58.59 | **58.53** | [103.3 MB](https://github.com/xjn0412/bear-detector-v2/tree/weights/bear2s-fp16/checkpoint) |
 
-表中数据来自所选轮次的 EMA 验证记录，采用 COCO val2017 边界框 AP，满分为 100。检测训练使用 COCO train2017 标注，主干使用预训练或蒸馏权重。发布权重经 FP32 独立复测，T 为 **53.37**，S 为 **58.54**。点击模型名称可查看逐轮记录及复测命令。
+两款模型均以 FP16 格式发布，可直接用于推理、跟踪、微调和导出。表中列出所选轮次的 EMA 验证成绩及发布权重在全部 5,000 张 COCO val2017 图片上的独立复测成绩。检测训练使用 COCO train2017 标注及预训练或蒸馏主干。点击模型名称可查看逐轮记录。
 
 ## 安装
 
@@ -20,23 +20,22 @@
 ```bash
 git clone --single-branch https://github.com/xjn0412/bear-detector-v2.git
 cd bear-detector-v2
-python -m pip install -e ".[export]"
+python -m pip install -e ".[export,tracking]"
 bear predict model=bear2t.pt source=assets/bear-input.jpg
 ```
 
-标注图和 `results.jsonl` 保存在 `runs/predict/`。无需导出时，可使用 `python -m pip install -e .` 安装。
+标注图和 `results.jsonl` 保存在 `runs/predict/`。仅使用检测、训练和内置跟踪器时，可使用 `python -m pip install -e .` 安装。
 
 ## 命令行
 
 ```bash
 bear predict model=bear2s.pt source=images/ conf=0.35
-bear track model=bear2t.pt source=video.mp4
+bear track model=bear2t.pt source=video.mp4 tracker=ultralytics-tracker
 bear train model=bear2s.pt data=data.yaml epochs=30 batch=8 device=0
 bear export model=bear2s.pt format=onnx
-bear export model=bear2s.pt format=pt half=true
 ```
 
-使用 `half=true` 可在 CUDA 推理与跟踪中启用混合精度。导出 PT 时，同一参数可将文件大小减半。[FP16 精度实测](docs/guides/BEAR.md#fp16-weights-and-inference)
+使用 `tracker=ultralytics-tracker` 可结合 BEAR 的 P3 特征保持目标 ID。还可选择 `bytetrack`、`botsort` 或默认的 `bear`。[跟踪器选择](docs/guides/BEAR.md#choosing-a-tracker) · [FP16 精度和速度](docs/guides/BEAR.md#fp16-weights-and-inference)
 
 ## Python
 
@@ -47,7 +46,7 @@ model = BEAR("bear2s.pt")
 result = model("assets/bear-input.jpg", conf=0.35)[0]
 print(result["detections"])
 
-for frame in model.track("video.mp4", stream=True, save=True):
+for frame in model.track("video.mp4", tracker="ultralytics-tracker", stream=True, save=True):
     print(frame["frame"], [d["track_id"] for d in frame["detections"]])
 ```
 

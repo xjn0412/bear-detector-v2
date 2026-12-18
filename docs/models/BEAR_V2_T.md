@@ -8,9 +8,10 @@
 |---|---:|---:|---:|---:|---:|---:|
 | Selected EMA, epoch 131 | 53.3644 | 70.57 | 57.96 | 34.75 | 57.58 | 71.40 |
 | Final validation, epoch 132 | 53.3630 | 70.56 | 57.87 | 34.82 | 57.62 | 71.25 |
-| Independent PyTorch FP32 evaluation of the exported EMA | 53.36855 | 70.58 | 57.97 | 34.75 | 57.59 | 71.40 |
+| Archived FP32 EMA | 53.36855 | 70.58 | 57.97 | 34.75 | 57.59 | 71.40 |
+| FP16 release | 53.36594 | 70.58 | 57.96 | 34.86 | 57.59 | 71.40 |
 
-The model table uses the original training log. The separate evaluation used the integrated model, 5,000 images, 300 detections per image, batch 16 and pycocotools. The two evaluations differ by 0.0041 AP. Scores use a 0–100 scale.
+The release row uses the downloaded FP16 weights with default inference arithmetic, 5,000 images, 300 detections per image, batch 16 and pycocotools. Scores use a 0–100 scale.
 
 ## Weights and inference
 
@@ -24,11 +25,12 @@ bear predict model=bear2t.pt source=assets/bear-input.jpg
 python tools/eval_v2_coco.py --model bear2t.pt --coco /data/coco --device cuda
 ```
 
-The [weight branch](https://github.com/xjn0412/bear-detector-v2/tree/weights/t-coco-20261218/checkpoint) stores 24 ordered parts. The downloader checks SHA-256 and refuses to overwrite different weights. Set `BEAR_REMOTE` to select a different Git remote. The package holds all 763 EMA model tensors in `model`, the one-based epoch and box AP. It can initialize inference or a fresh fine-tune. Resuming the optimizer requires the original training checkpoint.
+The [weight branch](https://github.com/xjn0412/bear-detector-v2/tree/weights/bear2t-fp16/checkpoint) stores 12 ordered parts. The downloader checks SHA-256 and refuses to overwrite different weights. Set `BEAR_REMOTE` to select a different Git remote. The package holds all 763 EMA model tensors in `model`, the one-based epoch and box AP. It can initialize inference or a fresh fine-tune. Resuming the optimizer requires the original training checkpoint.
 
 | File | SHA-256 |
 |---|---|
-| Exported `bear2t.pt`, 74,608,459 bytes | `aa8fbd3fa9fb5767069c6881c531b65b8441ef88cb4dc077aefd33b10e4d5be5` |
+| FP16 `bear2t.pt`, 37,417,035 bytes | `ad854dce042d5f9145bf783534b517d1d3ab7f770375e1e78d89aafdc87915ce` |
+| Archived FP32 EMA, 74,608,459 bytes | `aa8fbd3fa9fb5767069c6881c531b65b8441ef88cb4dc077aefd33b10e4d5be5` |
 | Original `best_stg2.pth` | `2726a628915c6a10bd895df54d1329cba59a94c13686d5fd44b228c5f07714bf` |
 | Initial distilled ViT-T+ | `bfec9e76752d8a6e6e1efce5f86ab0fe77886bf9239d307963cc2f662287b946` |
 

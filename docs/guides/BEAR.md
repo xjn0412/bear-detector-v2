@@ -12,7 +12,7 @@ bear download model=bear2s.pt
 bear predict model=bear2s.pt source=assets/bear-input.jpg device=cpu
 ```
 
-The first call with a release filename fetches the corresponding Git branch, assembles the parts in order and checks SHA-256. It leaves the working branch unchanged. In an editable checkout the default cache is `weights/`. A wheel installation uses `~/.cache/bear/`. Set `BEAR_WEIGHTS` for a different cache and `BEAR_REMOTE` for a different Git remote or URL. Git must already have read access to this repository. Once cached, inference works offline.
+The first call with a release filename fetches the corresponding Git branch, assembles the parts in order and checks SHA-256. It leaves the working branch unchanged. In an editable checkout the default cache is `weights/`. A wheel installation uses `~/.cache/bear/`. Set `BEAR_WEIGHTS` for a different cache and `BEAR_REMOTE` for a different Git remote or URL. Git must already have read access to this repository. Once cached, inference works offline. If an earlier verified FP32 release already occupies the cache filename, the downloader preserves that file and saves the current release in the fp16/ subdirectory. An explicitly supplied local file still takes precedence.
 
 Use a local checkpoint path for a fine-tuned detector. Keep the run's `config.yml` and `classes.json` one level above `training/`. When moving files separately, supply both paths explicitly. Only load trusted PyTorch checkpoints.
 
@@ -43,7 +43,33 @@ for frame in detector.track("clip.mp4", stream=True, device=0):
         print(frame["frame"], obj["track_id"], obj["name"], obj["xyxy"])
 ```
 
-BEAR uses a built-in class-aware IoU tracker with constant-velocity prediction. It has no appearance model or Kalman filter. Use `stream=True` to process long videos with bounded memory. With the default `stream=False`, Python returns a list. Each call starts a new tracker. Association uses class labels, predicted motion, IoU and Hungarian matching. A score above the confidence threshold can start a track. A weaker match down to 0.1 can extend an existing track. `max_age` controls how many missing frames a track survives. Long occlusions may produce a new ID.
+Use `stream=True` for bounded memory. Each call starts an independent sequence. A frame can contain zero confirmed IDs while new tracks accumulate evidence.
+
+### Choosing a tracker
+
+| CLI or Python name | When to use it | Default settings |
+|---|---|---|
+| `ultralytics-tracker` | Keep identities through crossings and occlusions using appearance and motion | BEAR P3 features, optical flow, 0.10 reporting threshold, 10 seconds of retention |
+| `bytetrack` | Minimize work on a fixed camera | Two-stage matching, 0.25 high threshold, 30 frames |
+| `botsort` | Compensate for camera movement | Sparse optical flow, no separate ReID model, 0.25 high threshold, 30 frames |
+| `bear` | Built-in default with no tracking extra | Class-aware Hungarian matching, 0.35 confidence, 0.25 IoU, 15 frames |
+
+```bash
+python -m pip install -e ".[tracking]"
+bear track model=bear2s.pt source=video.mp4 tracker=ultralytics-tracker
+bear track model=bear2s.pt source=video.mp4 tracker=bytetrack
+bear track model=bear2s.pt source=video.mp4 tracker=botsort
+```
+
+```python
+from bear import BEAR
+for frame in BEAR("bear2s.pt").track("video.mp4", tracker="ultralytics-tracker", stream=True):
+    print(frame["frame"], frame["detections"])
+```
+
+The three optional backends use the [Ultralytics tracker implementations](https://docs.ultralytics.com/modes/track/). BEAR supplies detection boxes, scores and labels, without loading a YOLO detector. For Ultralytics Tracker, BEAR pools features from four regions of each detection on its stride-8 feature map. There is no extra appearance network. IDs can change after a long gap. Confirmed tracks can start after the first frame.
+
+The preset names also accept a `.yaml` suffix. `max_age` overrides retention in frames, using video FPS or 30 FPS for image sequences. `iou` applies only to `tracker=bear`. The optional package has separate [licensing terms](../../THIRD_PARTY.md).
 
 ## Fine-tune a detector
 
@@ -77,17 +103,19 @@ Batch size is global and must divide evenly across selected GPUs. Use `device=0,
 
 ## FP16 weights and inference
 
-The release checkpoints preserve the full FP32 EMA for fine-tuning and reproducible comparisons. For deployment, export a smaller bundle and select mixed precision independently.
+The release files already store floating tensors in FP16. No separate FP32 download is needed to fine-tune, run a tracker or export. Original FP32 files remain in the archive for exact comparisons. Resuming training with the original optimizer requires a full training checkpoint. Converting rounded values back to FP32 cannot recover discarded precision.
+
+To compact a custom training checkpoint and run mixed-precision inference, use the following commands.
 
 ```bash
-bear export model=bear2s.pt format=pt half=true output=exports/s16
-bear predict model=exports/s16/bear2s-fp16.pt source=assets/bear-input.jpg half=true
+bear export model=runs/helmets/training/last.pth format=pt half=true output=exports/s16
+bear predict model=exports/s16/last-fp16.pt source=test.jpg half=true
 ```
 
 ```python
 from bear import BEAR
 
-path = BEAR("bear2t.pt").export(format="pt", half=True)
+path = BEAR("runs/helmets/training/last.pth").export(format="pt", half=True)
 model = BEAR(path)
 results = model.predict("photo.jpg", device=0, half=True)
 ```
@@ -98,12 +126,12 @@ For prediction and tracking, `half=True` enables CUDA autocast for the backbone 
 
 ### COCO val2017 verification
 
-Box AP at 640 × 640 on 5,000 images, batch 16, 300 predictions per image, RTX 4090. The FP32 reference here is the packaged checkpoint evaluation. Scores use the 0–100 scale.
+Box AP at 640 × 640 on 5,000 images, batch 16, 300 predictions per image, RTX 4090. The FP32 reference is the evaluation of the archived full-precision weights. Scores use the 0–100 scale.
 
 | Model | FP32 file | FP16 file | FP32 weights, FP32 compute | FP16 weights, FP32 compute | FP16 weights, mixed compute |
 |---|---:|---:|---:|---:|---:|
-| bear2t.pt | 74.61 MB | 37.43 MB | 53.36855 | 53.36594 | 53.36129 |
-| bear2s.pt | 206.22 MB | 103.25 MB | 58.53909 | 58.53359 | 58.52714 |
+| bear2t.pt | 74.61 MB | 37.42 MB | 53.36855 | 53.36594 | 53.36129 |
+| bear2s.pt | 206.22 MB | 103.30 MB | 58.53909 | 58.53359 | 58.52714 |
 
 Both mixed-precision runs completed with zero fallbacks.
 
@@ -129,12 +157,11 @@ Throughput below uses 16 copies of the same input tensor per forward, 10 warmups
 
 On this GPU, mixed precision improved batched throughput by 1.96× for T and 1.89× for S. Benchmark your own batch size and hardware before changing compute precision.
 
-To repeat the S comparison after the export above, run the following from the repository root.
+To evaluate the released S model under both compute policies, run the following from the repository root.
 
 ```bash
 python tools/eval_v2_coco.py --model bear2s.pt --coco /data/coco
-python tools/eval_v2_coco.py --model exports/s16/bear2s-fp16.pt --coco /data/coco
-python tools/eval_v2_coco.py --model exports/s16/bear2s-fp16.pt --coco /data/coco --half
+python tools/eval_v2_coco.py --model bear2s.pt --coco /data/coco --half
 ```
 
 ## Deployment

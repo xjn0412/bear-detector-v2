@@ -6,6 +6,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps
 
+from .trackers import Association, capture_p3
+
 IMAGES = {".bmp", ".jpg", ".jpeg", ".png", ".webp", ".tif", ".tiff"}
 
 
@@ -65,12 +67,17 @@ def frames(model, source, conf, device, folder, tracker, half):
             log = stack.enter_context((folder / "results.jsonl").open("w", encoding="utf-8"))
         for count, (path, image, fps) in enumerate(_read(source, stack), 1):
             w, h = image.size
-            with torch.inference_mode():
+            with torch.inference_mode(), capture_p3(backend, getattr(tracker, "needs_p3", False)) as p3:
                 labels, boxes, scores = backend(transform(image)[None].to(device),
                                                 torch.tensor([[w, h]], device=device))
             labels, boxes, scores = (v[0].cpu().numpy() for v in (labels, boxes, scores))
             boxes = boxes.clip(0, [w, h, w, h])
-            if tracker:
+            if isinstance(tracker, Association):
+                with torch.inference_mode():
+                    boxes, scores, labels, selected = tracker.associate(
+                        boxes, scores, labels, image, fps, p3[0] if p3 else None)
+                p3.clear()
+            elif tracker:
                 selected = tracker.update(boxes, scores, labels)
             else:
                 valid = (boxes[:, 2:] > boxes[:, :2]).all(1)

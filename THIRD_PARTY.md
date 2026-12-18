@@ -14,3 +14,7 @@ This repository is a modified research integration, not a new implementation of 
 Modifications: ConvNeXt context/detail backbone integration; shared B/S/T configurations; runtime finite guards and decoderFP32 safety; strict arbitrary-class transfer/schema tooling; inference/evaluation/export utilities; portable bilinear sampling for TensorRT; documentation and tests. These modifications do not remove third-party restrictions. No pretrained weights, data images or TensorRT engines are committed in this initial source release.
 
 Copies of the DINOv3, DEIM, D-FINE and RT-DETR license texts are retained under `licenses/`. Their scope remains with the respective third-party materials.
+
+## Optional tracking backends
+
+The tracking extra integrates the [Ultralytics Python package](https://github.com/ultralytics/ultralytics) with its Ultralytics Tracker, ByteTrack and BoT-SORT implementations. See the [upstream license](https://github.com/ultralytics/ultralytics/blob/main/LICENSE) and the [Ultralytics licensing page](https://www.ultralytics.com/license). The CUDA image includes this dependency unless built with `WITH_TRACKING=0`. The built-in BEAR tracker uses NumPy and SciPy.

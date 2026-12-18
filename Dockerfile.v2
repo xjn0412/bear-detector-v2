@@ -12,6 +12,9 @@ ARG WITH_TENSORRT=1
 RUN if [ "$WITH_TENSORRT" = 1 ]; then python -m pip install tensorrt-cu13==10.13.3.9.post1; fi
 
 FROM runtime AS detector
+ARG WITH_TRACKING=1
+ENV YOLO_AUTOINSTALL=false YOLO_CONFIG_DIR=/tmp/bear-tracker
+RUN if [ "$WITH_TRACKING" = 1 ]; then python -m pip install ultralytics-opencv-headless==8.4.245 lap==0.5.14; fi
 ARG SOURCE_REVISION=local
 LABEL org.opencontainers.image.title="BEAR Detector v2" \
       org.opencontainers.image.source="https://github.com/xjn0412/bear-detector-v2" \
@@ -28,5 +31,5 @@ WORKDIR /workspace
 CMD ["bear", "--help"]
 
 FROM detector AS release
-COPY weights/bear2t.pt weights/bear2s.pt /opt/bear/weights/
+COPY weights/release/bear2t.pt weights/release/bear2s.pt /opt/bear/weights/
 RUN --network=none bear download model=bear2t.pt && bear download model=bear2s.pt
