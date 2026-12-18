@@ -1,49 +1,95 @@
-name: Private v2 image (manual only)
+name: BEAR v2 weights and CUDA image
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/container.yml']
 concurrency:
-  group: bear-container-${{ github.ref }}
+  group: bear-v2-release
   cancel-in-progress: false
+permissions:
+  contents: read
+env:
+  TAG: v2.1.0
+  IMAGE: ghcr.io/xjn0412/bear-detector-v2
 jobs:
-  container:
+  release:
+    if: github.repository == 'xjn0412/bear-detector-v2' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release-v2]'))
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     permissions:
-      contents: read
+      contents: write
       packages: write
     steps:
       - uses: actions/checkout@v4
-      - name: Free unused runner disk
-        run: sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
-      - name: Build CUDA training image
-        run: docker build --provenance=false --sbom=false --build-arg SOURCE_REVISION=${{ github.sha }} -t bear-detector:test .
-      - name: Test installed image and offline COCO/YOLO paths
-        run: |
-          mkdir -p container-results
-          docker run --rm -v "$PWD/container-results:/results" bear-detector:test python tools/verify_cpu.py --output /results/cpu-verification.json
-          docker run --rm bear-detector:test python tools/train_custom.py --help
-          docker run --rm bear-detector:test python tools/evaluate.py --help
-      - name: Record installed environment
-        run: |
-          docker run --rm bear-detector:test python -m pip freeze > container-results/pip-freeze.txt
-          docker image inspect bear-detector:test > container-results/image-inspect.json
-      - name: Authenticate to GitHub Container Registry
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-      - name: Publish tested image
-        run: |
-          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
-          docker tag bear-detector:test "$IMAGE:sha-${GITHUB_SHA}"
-          docker tag bear-detector:test "$IMAGE:finetune-cu130"
-          docker push "$IMAGE:sha-${GITHUB_SHA}"
-          docker push "$IMAGE:finetune-cu130"
-          docker image inspect "$IMAGE:finetune-cu130" --format '{{json .RepoDigests}}' > container-results/registry-digests.json
-          echo "### Verified fine-tuning image" >> "$GITHUB_STEP_SUMMARY"
-          echo "$IMAGE:sha-${GITHUB_SHA}" >> "$GITHUB_STEP_SUMMARY"
-          cat container-results/registry-digests.json >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        if: always()
         with:
-          name: container-verification
-          path: container-results/
+          fetch-depth: 0
+      - name: Check history for common credentials before publication
+        run: |
+          python3 - <<'PY'
+          import re, subprocess
+          git = lambda *args: subprocess.check_output(['git', *args])
+          names = git('rev-list', '--objects', '--all')
+          info = subprocess.check_output(['git','cat-file','--batch-check=%(objecttype) %(objectsize) %(objectname) %(rest)'], input=names)
+          secrets = re.compile(rb'(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[\w]{60,}|hf_[a-zA-Z0-9]{30,}|AKIA[A-Z0-9]{16}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|https?://[^:/\s]+:[^/\s@]{8,}@)')
+          risky = re.compile(rb'(?:^|/)(?:id_rsa|id_ed25519|\.env|\.netrc|credentials\.json|\.pypirc)$')
+          checked = 0
+          hits = []
+          for entry in info.splitlines():
+              if not entry.startswith(b'blob '): continue
+              _, size, oid, path = entry.split(b' ', 3)
+              if risky.search(path):
+                  hits.append(oid[:12])
+              if int(size)>8000000 or path.startswith(b'checkpoint/part-'): continue
+              body = git('cat-file','blob',oid)
+              checked += 1
+              if b'\0' not in body and secrets.search(body): hits.append(oid[:12])
+          print('Checked',checked,'blobs. Flagged blob IDs',hits)
+          if hits: raise SystemExit(1)
+          PY
+      - name: Assemble and validate FP16 checkpoints
+        env:
+          BEAR_REMOTE: origin
+        run: |
+          python3 -m bear download model=bear2t.pt output=weights/release
+          python3 -m bear download model=bear2s.pt output=weights/release
+          zip -q -r BEAR-notices.zip LICENSE.md THIRD_PARTY.md licenses
+          cd weights/release
+          sha256sum bear2t.pt bear2s.pt > SHA256SUMS
+          cat SHA256SUMS
+      - name: Publish or verify existing model release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --target "$GITHUB_SHA" --title "BEAR v2 T and S · FP16" \
+              --notes "COCO detection, 640 × 640. T and S score 53.37 and 58.53 box AP respectively after conversion. BEAR modifies DEIMv2 with new backbones, feature fusion, training and deployment tools. Uses Meta DINOv3 materials and TinyFormer components. For non-commercial research and evaluation. See BEAR-notices.zip for accompanying licenses, attributions and conditions." \
+              weights/release/bear2t.pt weights/release/bear2s.pt weights/release/SHA256SUMS BEAR-notices.zip
+          fi
+          gh release download "$TAG" --dir "$RUNNER_TEMP/verify"
+          cd "$RUNNER_TEMP/verify"
+          sha256sum -c "$GITHUB_WORKSPACE/weights/release/SHA256SUMS"
+          unzip -tq BEAR-notices.zip
+      - name: Build CUDA 13 image with both verified models
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
+          docker build -f Dockerfile.v2 --build-arg SOURCE_REVISION="$GITHUB_SHA" \
+            --build-arg WITH_TRACKING=0 --build-arg WITH_TENSORRT=0 -t "$IMAGE:sha-$GITHUB_SHA" .
+      - name: Verify offline detection
+        run: |
+          for variant in t s; do
+            docker run --rm --network none "$IMAGE:sha-$GITHUB_SHA" bear predict \
+              model="bear2$variant.pt" source=/opt/bear/assets/bear-input.jpg device=cpu
+          done
+      - name: Push tested container to GHCR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:sha-$GITHUB_SHA"
+          for tag in cu130 latest; do
+            docker tag "$IMAGE:sha-$GITHUB_SHA" "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done
+          docker buildx imagetools inspect "$IMAGE:cu130"
+          docker logout ghcr.io
