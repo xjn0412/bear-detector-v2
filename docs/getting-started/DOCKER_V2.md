@@ -1,16 +1,18 @@
 # Run BEAR v2 in Docker
 
-[Quick start](../../README.md) · [CLI and Python](../guides/BEAR.md) · [Model files](https://github.com/xjn0412/bear-detector-v2/releases/tag/v2.1.0)
+[Quick start](../../README.md) · [CLI and Python](../guides/BEAR.md) · [Model files](https://github.com/xjn0412/bear-detector-v2/releases)
 
-The Linux x86-64 image includes both FP16 checkpoints, PyTorch with CUDA 13, the built-in BEAR tracker and ONNX export. The publisher verifies both SHA-256 hashes and runs detection on a sample image with networking disabled before pushing the image. The model licenses and notices are in `/opt/bear`. See [non-commercial terms](../../LICENSE.md) and [third-party licenses](../../THIRD_PARTY.md).
+The Linux x86-64 image includes the T, S and L FP16 checkpoints in `/opt/bear/weights`, PyTorch with CUDA 13, the built-in BEAR tracker and ONNX export. The publisher verifies all three SHA-256 hashes and runs detection on a sample image with networking disabled before pushing the image. The model licenses and notices are in `/opt/bear`. See [non-commercial terms](../../LICENSE.md) and [third-party licenses](../../THIRD_PARTY.md).
 
 ## Pull and predict
 
+Use `v2.2.0` for all three models. The earlier `cu130` and `latest` images bundle T and S only. No weight download or mount is required after pulling the image.
+
 ```bash
-IMAGE=ghcr.io/xjn0412/bear-detector-v2:cu130
+IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.2.0
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
-  bear predict model=bear2s.pt source=/opt/bear/assets/bear-input.jpg half=true
+  bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
 ```
 
 Mount your working directory at `/workspace` to keep predictions, training checkpoints and exports on the host. The first command below runs on the CPU. GPU use requires NVIDIA Container Toolkit and a CUDA 13 compatible driver.
@@ -29,11 +31,13 @@ docker run --rm --gpus all -v "$PWD:/workspace" "$IMAGE" \
   bear export model=bear2s.pt format=onnx
 ```
 
-Keep the dataset YAML and its referenced paths accessible inside the mount. The image resolves the bundled models from `/opt/bear/weights`. A file in the working directory named `bear2t.pt` or `bear2s.pt` takes precedence and must pass the official checksum check.
+Keep the dataset YAML and its referenced paths accessible inside the mount. The image resolves the bundled models from `/opt/bear/weights`. A file in the working directory named `bear2t.pt`, `bear2s.pt` or `bear2l.pt` takes precedence and must pass the official checksum check.
+
+The [tested build](https://github.com/xjn0412/bear-detector-v2/actions/runs/50326721169) has digest `sha256:975f481cf16cfbf894ba05ec1754e93eb62b0432465accfa6432cd2d5e49206e`. To pin it, use `ghcr.io/xjn0412/bear-detector-v2@sha256:975f481cf16cfbf894ba05ec1754e93eb62b0432465accfa6432cd2d5e49206e` as the image name.
 
 ## Build from source
 
-From the project root, use Python 3.10+ and Docker BuildKit. The build below adds L to the original T and S image.
+From the project root, use Python 3.10+ and Docker BuildKit. The build below uses the same features as the published v2.2.0 image.
 
 ```bash
 python3 -m bear download model=bear2t.pt output=weights/release

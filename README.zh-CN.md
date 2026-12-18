@@ -1,6 +1,6 @@
 # BEAR Detector v2
 
-[English](README.md) · [安装](#安装) · [Docker](#docker) · [实测对比](#实测对比) · [命令行与 Python](docs/guides/BEAR.md) · [历史模型](HISTORY.zh-CN.md)
+[English](README.md) · [模型](#模型) · [Docker](#docker) · [安装](#安装) · [实测对比](#实测对比) · [命令行与 Python](docs/guides/BEAR.md) · [历史模型](HISTORY.zh-CN.md)
 
 BEAR v2 支持目标检测、视频跟踪、微调和模型导出。三款模型均使用 640 × 640 输入。选择 **T** 可获得最高的 BEAR 吞吐量，**S** 在速度与精度之间折中，**L** 的 COCO 精度最高。
 
@@ -18,12 +18,12 @@ BEAR v2 支持目标检测、视频跟踪、微调和模型导出。三款模型
 
 ## Docker
 
-镜像内含 T 和 S 两款 FP16 模型、内置跟踪器和 ONNX 导出工具，可离线推理。使用 NVIDIA GPU 运行示例，结果保存在当前目录下的 `runs/predict/`。
+CUDA 13 镜像在 `/opt/bear/weights` 中内置 T、S、L 三款 FP16 权重，无需另行下载或挂载权重。镜像支持离线推理、内置跟踪器和 ONNX 导出。使用 NVIDIA GPU 运行示例，结果保存在当前目录下的 `runs/predict/`。
 
 ```bash
-docker pull ghcr.io/xjn0412/bear-detector-v2:cu130
-docker run --rm --network none --gpus all -v "$PWD:/workspace" ghcr.io/xjn0412/bear-detector-v2:cu130 \
-  bear predict model=bear2s.pt source=/opt/bear/assets/bear-input.jpg half=true
+docker pull ghcr.io/xjn0412/bear-detector-v2:v2.2.0
+docker run --rm --network none --gpus all -v "$PWD:/workspace" ghcr.io/xjn0412/bear-detector-v2:v2.2.0 \
+  bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
 ```
 
 [CPU 推理、挂载数据集与可选的 TensorRT 和 Ultralytics 跟踪器](docs/getting-started/DOCKER_V2.md)
@@ -103,7 +103,7 @@ bear predict model=bear2t.pt source=assets/bear-input.jpg
 ## 命令行
 
 ```bash
-bear predict model=bear2s.pt source=images/ conf=0.35
+bear predict model=bear2l.pt source=images/ conf=0.35
 bear track model=bear2t.pt source=video.mp4 tracker=bear
 bear train model=bear2s.pt data=data.yaml epochs=30 batch=8 imgsz=640 lr0=0.0001 device=0
 bear export model=bear2s.pt format=onnx
@@ -116,7 +116,7 @@ bear export model=bear2s.pt format=onnx
 ```python
 from bear import BEAR
 
-model = BEAR("bear2s.pt")
+model = BEAR("bear2l.pt")
 result = model.predict("assets/bear-input.jpg", conf=0.35)[0]
 print(result["detections"])
 

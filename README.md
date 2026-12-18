@@ -1,6 +1,6 @@
 # BEAR Detector v2
 
-[简体中文](README.zh-CN.md) · [Install](#install) · [Docker](#docker) · [Benchmarks](#benchmarks) · [CLI & Python](docs/guides/BEAR.md) · [Model history](HISTORY.md)
+[简体中文](README.zh-CN.md) · [Models](#models) · [Docker](#docker) · [Install](#install) · [Benchmarks](#benchmarks) · [CLI & Python](docs/guides/BEAR.md) · [Model history](HISTORY.md)
 
 BEAR v2 supports object detection, video tracking, fine-tuning and export at 640 × 640. Choose **T** for the highest BEAR throughput, **S** for a balance of speed and accuracy, or **L** for the highest COCO AP.
 
@@ -18,12 +18,12 @@ Training AP is the selected EMA validation score. Release AP uses the downloadab
 
 ## Docker
 
-The CUDA 13 image includes T and S, the built-in tracker and ONNX export. Run this offline example on an NVIDIA GPU to save predictions under `runs/predict/`.
+The CUDA 13 image bundles all three FP16 models in `/opt/bear/weights`, plus the built-in tracker and ONNX export. No separate weight download or mount is needed. Run this offline example on an NVIDIA GPU to save predictions under `runs/predict/`.
 
 ```bash
-docker pull ghcr.io/xjn0412/bear-detector-v2:cu130
-docker run --rm --network none --gpus all -v "$PWD:/workspace" ghcr.io/xjn0412/bear-detector-v2:cu130 \
-  bear predict model=bear2s.pt source=/opt/bear/assets/bear-input.jpg half=true
+docker pull ghcr.io/xjn0412/bear-detector-v2:v2.2.0
+docker run --rm --network none --gpus all -v "$PWD:/workspace" ghcr.io/xjn0412/bear-detector-v2:v2.2.0 \
+  bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
 ```
 
 [CPU example, dataset mounts, optional TensorRT and Ultralytics trackers](docs/getting-started/DOCKER_V2.md)
@@ -103,7 +103,7 @@ We timed the original COCO models on one RTX 4090 with 640 × 640 inputs. Latenc
 ## Command line
 
 ```bash
-bear predict model=bear2s.pt source=images/ conf=0.35
+bear predict model=bear2l.pt source=images/ conf=0.35
 bear track model=bear2t.pt source=video.mp4 tracker=bear
 bear train model=bear2s.pt data=data.yaml epochs=30 batch=8 imgsz=640 lr0=0.0001 device=0
 bear export model=bear2s.pt format=onnx
@@ -116,7 +116,7 @@ Install `python -m pip install -e ".[tracking]"` to enable the additional tracke
 ```python
 from bear import BEAR
 
-model = BEAR("bear2s.pt")
+model = BEAR("bear2l.pt")
 result = model.predict("assets/bear-input.jpg", conf=0.35)[0]
 print(result["detections"])
 
