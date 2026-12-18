@@ -4,7 +4,12 @@ import json
 from pathlib import Path
 import subprocess
 
+odinw = "https://huggingface.co/GLIPModel/GLIP/resolve/main/odinw_35/"
 urls = {
+    "pothole": ("pothole.zip", odinw+"pothole.zip"),
+    "maritime": ("AerialMaritimeDrone.zip", odinw+"AerialMaritimeDrone.zip"),
+    "raccoon": ("Raccoon.zip", odinw+"Raccoon.zip"),
+    "smoke": ("WildfireSmoke.zip", odinw+"WildfireSmoke.zip"),
     "wildlife": ("wildlife.zip", "https://github.com/ultralytics/assets/releases/download/v0.0.0/african-wildlife.zip"),
     "aquarium": ("aquarium.zip", "https://huggingface.co/GLIPModel/GLIP/resolve/main/odinw_35/Aquarium.zip"),
     "gc10": ("gc10.zip", "https://www.kaggle.com/api/v1/datasets/download/alex000kim/gc10det"),

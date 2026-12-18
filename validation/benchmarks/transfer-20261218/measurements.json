@@ -83,6 +83,21 @@
     "steps": 3910,
     "val_ap": 43.03844710390203
   },
+  "bear2l-maritime": {
+    "ap": 46.00511309046675,
+    "ap50": 70.78992704495823,
+    "ap75": 48.64703980443269,
+    "best_epoch": 7,
+    "boxes": 98,
+    "dataset": "maritime",
+    "epochs": 17,
+    "held_out": 32,
+    "model": "bear2l",
+    "sha256": "c8bd7cd567c1376955e62737fd1a4e0064832bc17b7bc11f440ff29eea474621",
+    "source": "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e",
+    "steps": 782,
+    "val_ap": 54.95472199823086
+  },
   "bear2l-neu": {
     "ap": 40.70060029535744,
     "ap50": 74.27702950856938,
@@ -142,6 +157,51 @@
     "source": "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e",
     "steps": 1848,
     "val_ap": 93.9898111699251
+  },
+  "bear2l-pothole": {
+    "ap": 63.49783356578854,
+    "ap50": 86.8049593104648,
+    "ap75": 72.93160309276463,
+    "best_epoch": 12,
+    "boxes": 153,
+    "dataset": "pothole",
+    "epochs": 22,
+    "held_out": 67,
+    "model": "bear2l",
+    "sha256": "d3934e5fd4901c0f57f3b57aefe1d98743d7bd107fe55c6b35ddc7ddc30ea982",
+    "source": "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e",
+    "steps": 1276,
+    "val_ap": 61.98951163779537
+  },
+  "bear2l-raccoon": {
+    "ap": 82.23744764921648,
+    "ap50": 99.45994599459944,
+    "ap75": 89.09133637821986,
+    "best_epoch": 6,
+    "boxes": 20,
+    "dataset": "raccoon",
+    "epochs": 16,
+    "held_out": 17,
+    "model": "bear2l",
+    "sha256": "85d2458af130b72698327f8de4b4e380be7fb95dda1c9958a219f5b9b5db78b3",
+    "source": "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e",
+    "steps": 288,
+    "val_ap": 77.2047691991298
+  },
+  "bear2l-smoke": {
+    "ap": 59.15145524535647,
+    "ap50": 96.46464333749543,
+    "ap75": 63.94964241459562,
+    "best_epoch": 4,
+    "boxes": 74,
+    "dataset": "smoke",
+    "epochs": 14,
+    "held_out": 74,
+    "model": "bear2l",
+    "sha256": "ef466802fffc4455cadfa8805e31d45ea39c610b9ac7aed211b896e3a8d74ed2",
+    "source": "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e",
+    "steps": 896,
+    "val_ap": 54.977814959202995
   },
   "bear2l-speed": {
     "1": {
@@ -281,6 +341,21 @@
     "steps": 4600,
     "val_ap": 42.12774650909202
   },
+  "bear2s-maritime": {
+    "ap": 43.44302771290933,
+    "ap50": 68.36201408229581,
+    "ap75": 42.89868682618151,
+    "best_epoch": 9,
+    "boxes": 98,
+    "dataset": "maritime",
+    "epochs": 19,
+    "held_out": 32,
+    "model": "bear2s",
+    "sha256": "875368275a8d93d684a211c993928db05f25a16923e982d2bd118f0a322763fb",
+    "source": "3e20eb2363673052d0630da044125f916d6879d55687088e356fecef4b01ecc5",
+    "steps": 874,
+    "val_ap": 53.72509295534576
+  },
   "bear2s-neu": {
     "ap": 40.25955441488146,
     "ap50": 73.34304328984729,
@@ -340,6 +415,51 @@
     "source": "3e20eb2363673052d0630da044125f916d6879d55687088e356fecef4b01ecc5",
     "steps": 1386,
     "val_ap": 93.29210273440108
+  },
+  "bear2s-pothole": {
+    "ap": 59.95771896900145,
+    "ap50": 86.57111999692107,
+    "ap75": 69.24516588959781,
+    "best_epoch": 7,
+    "boxes": 153,
+    "dataset": "pothole",
+    "epochs": 17,
+    "held_out": 67,
+    "model": "bear2s",
+    "sha256": "e035819fdccbc13ef73210ce73918a0dca1ccd7c1acba1367d704442db9bf606",
+    "source": "3e20eb2363673052d0630da044125f916d6879d55687088e356fecef4b01ecc5",
+    "steps": 986,
+    "val_ap": 57.099579541263864
+  },
+  "bear2s-raccoon": {
+    "ap": 82.59802703759932,
+    "ap50": 99.7171145685997,
+    "ap75": 91.25642465923863,
+    "best_epoch": 7,
+    "boxes": 20,
+    "dataset": "raccoon",
+    "epochs": 17,
+    "held_out": 17,
+    "model": "bear2s",
+    "sha256": "a724e3db5e3ce4e6dc50a08ca66be19780062297b362ec9576c53a7d1c3f50bc",
+    "source": "3e20eb2363673052d0630da044125f916d6879d55687088e356fecef4b01ecc5",
+    "steps": 306,
+    "val_ap": 74.33573175201128
+  },
+  "bear2s-smoke": {
+    "ap": 58.71972539443262,
+    "ap50": 94.20417853843331,
+    "ap75": 54.50447253786814,
+    "best_epoch": 6,
+    "boxes": 74,
+    "dataset": "smoke",
+    "epochs": 16,
+    "held_out": 74,
+    "model": "bear2s",
+    "sha256": "98b2022121ce13eea5dc26f7b3f01e9ed007cf213aa11bba1912864a4a65f1fe",
+    "source": "3e20eb2363673052d0630da044125f916d6879d55687088e356fecef4b01ecc5",
+    "steps": 1024,
+    "val_ap": 53.42760350743473
   },
   "bear2s-speed": {
     "1": {
@@ -470,6 +590,21 @@
     "steps": 5980,
     "val_ap": 39.398781168570125
   },
+  "bear2t-maritime": {
+    "ap": 42.85075344572689,
+    "ap50": 69.63242949047242,
+    "ap75": 42.50396524775347,
+    "best_epoch": 20,
+    "boxes": 98,
+    "dataset": "maritime",
+    "epochs": 30,
+    "held_out": 32,
+    "model": "bear2t",
+    "sha256": "04575d618f4797d5f7e56954128874c22dbd13bd19f0e17f14564b803f50a988",
+    "source": "ad854dce042d5f9145bf783534b517d1d3ab7f770375e1e78d89aafdc87915ce",
+    "steps": 1380,
+    "val_ap": 51.299605488509535
+  },
   "bear2t-neu": {
     "ap": 41.302188900038885,
     "ap50": 72.36915733717156,
@@ -529,6 +664,51 @@
     "source": "ad854dce042d5f9145bf783534b517d1d3ab7f770375e1e78d89aafdc87915ce",
     "steps": 1092,
     "val_ap": 92.34393152272031
+  },
+  "bear2t-pothole": {
+    "ap": 53.46694922527734,
+    "ap50": 81.18516139522781,
+    "ap75": 59.65947347748678,
+    "best_epoch": 23,
+    "boxes": 153,
+    "dataset": "pothole",
+    "epochs": 33,
+    "held_out": 67,
+    "model": "bear2t",
+    "sha256": "3ed99527121ff164d32650e9de791877aaa7974103030431b40890ecfb9cfb49",
+    "source": "ad854dce042d5f9145bf783534b517d1d3ab7f770375e1e78d89aafdc87915ce",
+    "steps": 1914,
+    "val_ap": 54.78613069473227
+  },
+  "bear2t-raccoon": {
+    "ap": 81.11626570949343,
+    "ap50": 94.13893196548568,
+    "ap75": 88.88614950912182,
+    "best_epoch": 11,
+    "boxes": 20,
+    "dataset": "raccoon",
+    "epochs": 21,
+    "held_out": 17,
+    "model": "bear2t",
+    "sha256": "4cf65738107fafa910db85d0c6f34f5c9ab27739364fd0b290385c4b8fc79e9d",
+    "source": "ad854dce042d5f9145bf783534b517d1d3ab7f770375e1e78d89aafdc87915ce",
+    "steps": 378,
+    "val_ap": 74.99397208989726
+  },
+  "bear2t-smoke": {
+    "ap": 60.862763741055204,
+    "ap50": 92.64537279302493,
+    "ap75": 65.51800121006373,
+    "best_epoch": 7,
+    "boxes": 74,
+    "dataset": "smoke",
+    "epochs": 17,
+    "held_out": 74,
+    "model": "bear2t",
+    "sha256": "f2c99a0d6be8ff94357a27dbbbfc5f601ce2820f0c6afa2b1b52acba2671c157",
+    "source": "ad854dce042d5f9145bf783534b517d1d3ab7f770375e1e78d89aafdc87915ce",
+    "steps": 1088,
+    "val_ap": 53.80888267125938
   },
   "bear2t-speed": {
     "1": {
@@ -659,6 +839,21 @@
     "steps": 3220,
     "val_ap": 39.531792768908986
   },
+  "rtdetrv4l-maritime": {
+    "ap": 43.49841878813954,
+    "ap50": 68.9110028939311,
+    "ap75": 44.44281345823988,
+    "best_epoch": 15,
+    "boxes": 98,
+    "dataset": "maritime",
+    "epochs": 25,
+    "held_out": 32,
+    "model": "rtdetrv4l",
+    "sha256": "affa53cf4dbe2e7ac5055932fc747ff1de2c63a4fa6bd6b7556367939cceafea",
+    "source": "935c691dbd4f282a6a4ba59a57d77f13ad6963411dbb1b29615a72af2452f6e1",
+    "steps": 1150,
+    "val_ap": 50.12989791786646
+  },
   "rtdetrv4l-neu": {
     "ap": 39.040347833701425,
     "ap50": 71.39352063916833,
@@ -718,6 +913,51 @@
     "source": "935c691dbd4f282a6a4ba59a57d77f13ad6963411dbb1b29615a72af2452f6e1",
     "steps": 882,
     "val_ap": 92.8953165405559
+  },
+  "rtdetrv4l-pothole": {
+    "ap": 54.18122579195632,
+    "ap50": 78.30139130485064,
+    "ap75": 59.398742393506744,
+    "best_epoch": 21,
+    "boxes": 153,
+    "dataset": "pothole",
+    "epochs": 31,
+    "held_out": 67,
+    "model": "rtdetrv4l",
+    "sha256": "36f653700952b64187dbea0ce2067168f63fa302e3d2986717b7e624c5d0f899",
+    "source": "935c691dbd4f282a6a4ba59a57d77f13ad6963411dbb1b29615a72af2452f6e1",
+    "steps": 1798,
+    "val_ap": 51.28710738183957
+  },
+  "rtdetrv4l-raccoon": {
+    "ap": 70.83279925821702,
+    "ap50": 90.24713494971543,
+    "ap75": 78.85375719100573,
+    "best_epoch": 15,
+    "boxes": 20,
+    "dataset": "raccoon",
+    "epochs": 25,
+    "held_out": 17,
+    "model": "rtdetrv4l",
+    "sha256": "638b192979f7e5e37647c0f6a08eeb9dc7773b93eef6e0296efcf6dda504b314",
+    "source": "935c691dbd4f282a6a4ba59a57d77f13ad6963411dbb1b29615a72af2452f6e1",
+    "steps": 450,
+    "val_ap": 77.3434630884564
+  },
+  "rtdetrv4l-smoke": {
+    "ap": 52.37720595121304,
+    "ap50": 88.61146874018297,
+    "ap75": 55.34760586973195,
+    "best_epoch": 10,
+    "boxes": 74,
+    "dataset": "smoke",
+    "epochs": 20,
+    "held_out": 74,
+    "model": "rtdetrv4l",
+    "sha256": "0db3d227900bfae53557115a1d96d0c467c6c38aae789dabb988cb848578961e",
+    "source": "935c691dbd4f282a6a4ba59a57d77f13ad6963411dbb1b29615a72af2452f6e1",
+    "steps": 1280,
+    "val_ap": 51.59324867200561
   },
   "rtdetrv4l-speed": {
     "1": {
@@ -848,6 +1088,21 @@
     "steps": 5290,
     "val_ap": 39.840906746203046
   },
+  "rtdetrv4m-maritime": {
+    "ap": 38.77102707938958,
+    "ap50": 65.5391940617205,
+    "ap75": 37.311607218470236,
+    "best_epoch": 15,
+    "boxes": 98,
+    "dataset": "maritime",
+    "epochs": 25,
+    "held_out": 32,
+    "model": "rtdetrv4m",
+    "sha256": "63181bc93706c32aa32fbde74c6eeb3c43383013abc7b6c4a6b030622ef1dccd",
+    "source": "8f1bd54437e9a227dc41ff3f65986f15097a4aab27e6a4e944c845e441f27501",
+    "steps": 1150,
+    "val_ap": 48.312881231320716
+  },
   "rtdetrv4m-neu": {
     "ap": 41.22146225654546,
     "ap50": 74.85078510381781,
@@ -907,6 +1162,51 @@
     "source": "8f1bd54437e9a227dc41ff3f65986f15097a4aab27e6a4e944c845e441f27501",
     "steps": 1428,
     "val_ap": 92.91323991608154
+  },
+  "rtdetrv4m-pothole": {
+    "ap": 56.758948115397004,
+    "ap50": 81.62387733301432,
+    "ap75": 66.83980345504256,
+    "best_epoch": 13,
+    "boxes": 153,
+    "dataset": "pothole",
+    "epochs": 23,
+    "held_out": 67,
+    "model": "rtdetrv4m",
+    "sha256": "a8fc9bea82f231501b865d1ee1d7b2fd37cff16d3d8e05e3b111774a6e000234",
+    "source": "8f1bd54437e9a227dc41ff3f65986f15097a4aab27e6a4e944c845e441f27501",
+    "steps": 1334,
+    "val_ap": 51.318026883956044
+  },
+  "rtdetrv4m-raccoon": {
+    "ap": 67.94798084548623,
+    "ap50": 86.16093005745499,
+    "ap75": 76.51762285753225,
+    "best_epoch": 6,
+    "boxes": 20,
+    "dataset": "raccoon",
+    "epochs": 16,
+    "held_out": 17,
+    "model": "rtdetrv4m",
+    "sha256": "7c36ea17aab47556e08be47685dba5503e4fa139b80f8ac40eaa7697f34f42c8",
+    "source": "8f1bd54437e9a227dc41ff3f65986f15097a4aab27e6a4e944c845e441f27501",
+    "steps": 288,
+    "val_ap": 75.68622224614874
+  },
+  "rtdetrv4m-smoke": {
+    "ap": 55.32244726366413,
+    "ap50": 95.34415800116999,
+    "ap75": 59.45041621730732,
+    "best_epoch": 8,
+    "boxes": 74,
+    "dataset": "smoke",
+    "epochs": 18,
+    "held_out": 74,
+    "model": "rtdetrv4m",
+    "sha256": "9ac5072e474e0178542815fbedb9bb7c7fa1d6c135438d85fcad2223588687c8",
+    "source": "8f1bd54437e9a227dc41ff3f65986f15097a4aab27e6a4e944c845e441f27501",
+    "steps": 1152,
+    "val_ap": 53.07400270337108
   },
   "rtdetrv4m-speed": {
     "1": {
@@ -1037,6 +1337,21 @@
     "steps": 5060,
     "val_ap": 39.24869108817489
   },
+  "rtdetrv4s-maritime": {
+    "ap": 35.72366030416622,
+    "ap50": 58.70840495917773,
+    "ap75": 34.56679133716298,
+    "best_epoch": 18,
+    "boxes": 98,
+    "dataset": "maritime",
+    "epochs": 28,
+    "held_out": 32,
+    "model": "rtdetrv4s",
+    "sha256": "bdf4db7eb879a1bf1e0780566257e0330d2bb59766d1e9ce9529aa15aadd7fdf",
+    "source": "238a3f6537bf3b75b55e73f91f9d4cec8d21259b4908b3f21896f3e038b5a3ee",
+    "steps": 1288,
+    "val_ap": 48.30671191114892
+  },
   "rtdetrv4s-neu": {
     "ap": 37.713010506164416,
     "ap50": 71.06609865950675,
@@ -1096,6 +1411,51 @@
     "source": "238a3f6537bf3b75b55e73f91f9d4cec8d21259b4908b3f21896f3e038b5a3ee",
     "steps": 2226,
     "val_ap": 91.91763304948748
+  },
+  "rtdetrv4s-pothole": {
+    "ap": 54.764560660297725,
+    "ap50": 80.89471151650459,
+    "ap75": 61.025811871292625,
+    "best_epoch": 18,
+    "boxes": 153,
+    "dataset": "pothole",
+    "epochs": 28,
+    "held_out": 67,
+    "model": "rtdetrv4s",
+    "sha256": "bf8fc2453777a1a444dda90605063dd0f243a8d42411b005be1dd836f167392c",
+    "source": "238a3f6537bf3b75b55e73f91f9d4cec8d21259b4908b3f21896f3e038b5a3ee",
+    "steps": 1624,
+    "val_ap": 52.5945131732052
+  },
+  "rtdetrv4s-raccoon": {
+    "ap": 66.41670338158349,
+    "ap50": 85.84538416990632,
+    "ap75": 71.54771257193858,
+    "best_epoch": 11,
+    "boxes": 20,
+    "dataset": "raccoon",
+    "epochs": 21,
+    "held_out": 17,
+    "model": "rtdetrv4s",
+    "sha256": "7e92780f3037bc3ddea78a9034e25746822cdf9560a291ebdaaa1fa98823dbd0",
+    "source": "238a3f6537bf3b75b55e73f91f9d4cec8d21259b4908b3f21896f3e038b5a3ee",
+    "steps": 378,
+    "val_ap": 79.48825747847434
+  },
+  "rtdetrv4s-smoke": {
+    "ap": 56.11810253752252,
+    "ap50": 91.89407391167859,
+    "ap75": 61.86415622161917,
+    "best_epoch": 11,
+    "boxes": 74,
+    "dataset": "smoke",
+    "epochs": 21,
+    "held_out": 74,
+    "model": "rtdetrv4s",
+    "sha256": "f845b59f3ab6926355fd9ce4708c18482a787d069aaac879b17631c870734522",
+    "source": "238a3f6537bf3b75b55e73f91f9d4cec8d21259b4908b3f21896f3e038b5a3ee",
+    "steps": 1344,
+    "val_ap": 55.3280370734599
   },
   "rtdetrv4s-speed": {
     "1": {
@@ -1226,6 +1586,21 @@
     "steps": 4600,
     "val_ap": 40.05037998663744
   },
+  "rtdetrv4x-maritime": {
+    "ap": 40.54886710450861,
+    "ap50": 64.58457179802947,
+    "ap75": 40.67547690988467,
+    "best_epoch": 15,
+    "boxes": 98,
+    "dataset": "maritime",
+    "epochs": 25,
+    "held_out": 32,
+    "model": "rtdetrv4x",
+    "sha256": "9dc078c8ffd6938aee350eb1b948ca18da99a175f002ae17983e47ff98b4a30a",
+    "source": "2925ec2e53d48e6141db8601c8656566219e696cd63bf8d6955190cae6bfd3f9",
+    "steps": 1150,
+    "val_ap": 53.66832327381496
+  },
   "rtdetrv4x-neu": {
     "ap": 40.00345832534837,
     "ap50": 71.74755903820792,
@@ -1285,6 +1660,51 @@
     "source": "2925ec2e53d48e6141db8601c8656566219e696cd63bf8d6955190cae6bfd3f9",
     "steps": 966,
     "val_ap": 92.30124321171716
+  },
+  "rtdetrv4x-pothole": {
+    "ap": 55.747441292862334,
+    "ap50": 81.14474753636564,
+    "ap75": 62.44098060235813,
+    "best_epoch": 7,
+    "boxes": 153,
+    "dataset": "pothole",
+    "epochs": 17,
+    "held_out": 67,
+    "model": "rtdetrv4x",
+    "sha256": "0f41a2272e771c66d292c7e1d40e4ce8466203be8bf1dda2b339a9c0d6087be6",
+    "source": "2925ec2e53d48e6141db8601c8656566219e696cd63bf8d6955190cae6bfd3f9",
+    "steps": 986,
+    "val_ap": 53.589011393754205
+  },
+  "rtdetrv4x-raccoon": {
+    "ap": 80.06563881445615,
+    "ap50": 94.85980530826191,
+    "ap75": 88.59841128023228,
+    "best_epoch": 20,
+    "boxes": 20,
+    "dataset": "raccoon",
+    "epochs": 30,
+    "held_out": 17,
+    "model": "rtdetrv4x",
+    "sha256": "b7f3acae3157b0df81cf4fc35c5e6073200d05f654e752d2c3b954a1ef6d9148",
+    "source": "2925ec2e53d48e6141db8601c8656566219e696cd63bf8d6955190cae6bfd3f9",
+    "steps": 540,
+    "val_ap": 76.87875588694155
+  },
+  "rtdetrv4x-smoke": {
+    "ap": 56.4931233252622,
+    "ap50": 92.9675397668542,
+    "ap75": 59.20398616010555,
+    "best_epoch": 6,
+    "boxes": 74,
+    "dataset": "smoke",
+    "epochs": 16,
+    "held_out": 74,
+    "model": "rtdetrv4x",
+    "sha256": "47198b674ba987dd364bacee2ac65dcb9fe1ec24c973a7a4b9ad6f6f9ecda5de",
+    "source": "2925ec2e53d48e6141db8601c8656566219e696cd63bf8d6955190cae6bfd3f9",
+    "steps": 1024,
+    "val_ap": 53.63379837518099
   },
   "rtdetrv4x-speed": {
     "1": {
@@ -1386,6 +1806,21 @@
       "train": 1845,
       "val": 224
     },
+    "maritime": {
+      "archive": "4bf97c0e0f0264bc2c778114d8da70114ab01be3ccb71033e8cea30201f874bd",
+      "held_out": 32,
+      "manifest": "4fdf42cd3af0d02887d32aebdc355220436e2a2df8a8c50b5218862802574190",
+      "names": [
+        "boat",
+        "car",
+        "dock",
+        "jetski",
+        "lift"
+      ],
+      "removed": {},
+      "train": 371,
+      "val": 105
+    },
     "neu": {
       "archive": "2ccaff85d88567c52708c2f9dc4dec10cff8650749df2984f03b38716998460f",
       "held_out": 360,
@@ -1442,6 +1877,41 @@
       "removed": {},
       "train": 336,
       "val": 59
+    },
+    "pothole": {
+      "archive": "c1ace1ef64c47ba99b066a4100c17c23d74cd4746782339c0c9c45eceaf44ee5",
+      "held_out": 67,
+      "manifest": "1bbbaccda834fbdcb2f90a75cb6c4239f677cd01be44766bb67f3a16688ae35c",
+      "names": [
+        "pothole"
+      ],
+      "removed": {
+        "invalid": 1
+      },
+      "train": 465,
+      "val": 133
+    },
+    "raccoon": {
+      "archive": "52e86c2debf427c6184b6fe93e09df4f4c540b2f0b9dcd6f34fb87a8ff60b914",
+      "held_out": 17,
+      "manifest": "7013e2f39181aa1b3e1fb9a551dc712beb589cf802edb4662bccd0cb7610be77",
+      "names": [
+        "raccoon"
+      ],
+      "removed": {},
+      "train": 150,
+      "val": 29
+    },
+    "smoke": {
+      "archive": "b31e30806786a5c5b7fb7ef702c7c7978d4569719b61d450bb6e518592c12522",
+      "held_out": 74,
+      "manifest": "7c4ca92084800e3fcd2827f14496504c8ffa603745daf75850957ee6dbe7a9e5",
+      "names": [
+        "smoke"
+      ],
+      "removed": {},
+      "train": 516,
+      "val": 147
     },
     "wildlife": {
       "archive": "00597c2aee62a2a95336aba7fd5440a8eff68827c026bb40b0af911381146b6a",
@@ -1540,6 +2010,21 @@
     "steps": 4830,
     "val_ap": 35.00074343522208
   },
+  "yolo26l-maritime": {
+    "ap": 34.141867428715244,
+    "ap50": 59.412440341172925,
+    "ap75": 32.010759296801346,
+    "best_epoch": 27,
+    "boxes": 98,
+    "dataset": "maritime",
+    "epochs": 37,
+    "held_out": 32,
+    "model": "yolo26l",
+    "sha256": "8c57049a57369b4cc9424134b6b9e2438f611ba4c43871c381e374f136633f7c",
+    "source": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26",
+    "steps": 1702,
+    "val_ap": 45.458623066943765
+  },
   "yolo26l-neu": {
     "ap": 34.43520633576374,
     "ap50": 70.500742105059,
@@ -1599,6 +2084,51 @@
     "source": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26",
     "steps": 1722,
     "val_ap": 88.47822109450604
+  },
+  "yolo26l-pothole": {
+    "ap": 50.255727681641375,
+    "ap50": 80.514436740884,
+    "ap75": 53.97449158284182,
+    "best_epoch": 46,
+    "boxes": 153,
+    "dataset": "pothole",
+    "epochs": 56,
+    "held_out": 67,
+    "model": "yolo26l",
+    "sha256": "e8d8b7d06c1a30bd3c3f5f49d1bff765d355381a7701adabb70a150582ec7e5f",
+    "source": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26",
+    "steps": 3248,
+    "val_ap": 48.88427639619481
+  },
+  "yolo26l-raccoon": {
+    "ap": 58.74530890417267,
+    "ap50": 80.41485757224633,
+    "ap75": 69.36667378960789,
+    "best_epoch": 36,
+    "boxes": 20,
+    "dataset": "raccoon",
+    "epochs": 46,
+    "held_out": 17,
+    "model": "yolo26l",
+    "sha256": "1f3d527bf692b2b95a530d66a428207ee4003f5b5ad365eda0b101bbf518fd0d",
+    "source": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26",
+    "steps": 828,
+    "val_ap": 71.54575478603753
+  },
+  "yolo26l-smoke": {
+    "ap": 52.27442123323684,
+    "ap50": 91.9137740102658,
+    "ap75": 54.54376013946367,
+    "best_epoch": 58,
+    "boxes": 74,
+    "dataset": "smoke",
+    "epochs": 68,
+    "held_out": 74,
+    "model": "yolo26l",
+    "sha256": "9fec186b6b1b228f01f4ca2ed1379d542f1a210499c88bae5656666d73b41ae0",
+    "source": "9fe3c544f2b19bebad7ea41e76d7ad3d88b7c2f10d11d24430c5311f6b32db26",
+    "steps": 4352,
+    "val_ap": 52.0511047166613
   },
   "yolo26l-speed": {
     "1": {
@@ -1727,6 +2257,21 @@
     "steps": 4370,
     "val_ap": 34.61816628036537
   },
+  "yolo26m-maritime": {
+    "ap": 39.158580100629095,
+    "ap50": 65.6775205874979,
+    "ap75": 43.13704342062116,
+    "best_epoch": 34,
+    "boxes": 98,
+    "dataset": "maritime",
+    "epochs": 44,
+    "held_out": 32,
+    "model": "yolo26m",
+    "sha256": "44258d51137e6ab740a18e005920af00a0267c489c10957f5bd55ec1446c9247",
+    "source": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
+    "steps": 2024,
+    "val_ap": 47.18182277976901
+  },
   "yolo26m-neu": {
     "ap": 33.590820547384716,
     "ap50": 68.32024713803092,
@@ -1786,6 +2331,51 @@
     "source": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
     "steps": 1344,
     "val_ap": 88.67489960562868
+  },
+  "yolo26m-pothole": {
+    "ap": 46.57506438934719,
+    "ap50": 77.39555916177096,
+    "ap75": 46.93606193629499,
+    "best_epoch": 22,
+    "boxes": 153,
+    "dataset": "pothole",
+    "epochs": 32,
+    "held_out": 67,
+    "model": "yolo26m",
+    "sha256": "f7eab6851aa77ee6528c2fc8a0d4af77116cc0f3383aed40c00b6e14247fbdf9",
+    "source": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
+    "steps": 1856,
+    "val_ap": 46.955479511482814
+  },
+  "yolo26m-raccoon": {
+    "ap": 59.23773453877482,
+    "ap50": 82.29619796972585,
+    "ap75": 71.39868916469112,
+    "best_epoch": 28,
+    "boxes": 20,
+    "dataset": "raccoon",
+    "epochs": 38,
+    "held_out": 17,
+    "model": "yolo26m",
+    "sha256": "1f9eecc5e8a18651dfefa92d81379df3ce59e0e3fa23abfcfcaef9d1070e2173",
+    "source": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
+    "steps": 684,
+    "val_ap": 72.44215246467711
+  },
+  "yolo26m-smoke": {
+    "ap": 51.47915649682041,
+    "ap50": 93.89980478351876,
+    "ap75": 54.053661713145054,
+    "best_epoch": 22,
+    "boxes": 74,
+    "dataset": "smoke",
+    "epochs": 32,
+    "held_out": 74,
+    "model": "yolo26m",
+    "sha256": "ece4d741a1fa8bfab257c2562cceb57041d087c2b60dd6bdb4195ce6e1026dbd",
+    "source": "401cea9ab23ad19246ff7744859816bc599f350e93c9dd30367b6f0a0745d0b7",
+    "steps": 2048,
+    "val_ap": 50.64380030333149
   },
   "yolo26m-speed": {
     "1": {
@@ -1914,6 +2504,21 @@
     "steps": 11500,
     "val_ap": 38.833315261104254
   },
+  "yolo26s-maritime": {
+    "ap": 40.33957981953679,
+    "ap50": 69.22413666596111,
+    "ap75": 42.12900196463462,
+    "best_epoch": 26,
+    "boxes": 98,
+    "dataset": "maritime",
+    "epochs": 36,
+    "held_out": 32,
+    "model": "yolo26s",
+    "sha256": "d077f2ac6a6ea52c788c43450eb62e4b885e4682676f59314d4581a99bdd515c",
+    "source": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "steps": 1656,
+    "val_ap": 44.074061607909215
+  },
   "yolo26s-neu": {
     "ap": 33.163588959524645,
     "ap50": 70.40080009140385,
@@ -1973,6 +2578,51 @@
     "source": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
     "steps": 1722,
     "val_ap": 88.26791135975616
+  },
+  "yolo26s-pothole": {
+    "ap": 45.605340578771006,
+    "ap50": 73.57262014595109,
+    "ap75": 51.56938790719756,
+    "best_epoch": 20,
+    "boxes": 153,
+    "dataset": "pothole",
+    "epochs": 30,
+    "held_out": 67,
+    "model": "yolo26s",
+    "sha256": "388949f16cc8bc83704d078b669955290e903fa623d0be162536ac43580f0612",
+    "source": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "steps": 1740,
+    "val_ap": 44.19362926687918
+  },
+  "yolo26s-raccoon": {
+    "ap": 55.913237694737205,
+    "ap50": 82.20305901557897,
+    "ap75": 63.69636963696368,
+    "best_epoch": 35,
+    "boxes": 20,
+    "dataset": "raccoon",
+    "epochs": 45,
+    "held_out": 17,
+    "model": "yolo26s",
+    "sha256": "0dbffc8b95949423cb38789115471ca09d7b275557e9b52164b6517f5e1ff1c6",
+    "source": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "steps": 810,
+    "val_ap": 72.26070041858186
+  },
+  "yolo26s-smoke": {
+    "ap": 55.118909795351975,
+    "ap50": 95.4646964120073,
+    "ap75": 54.76875926366023,
+    "best_epoch": 21,
+    "boxes": 74,
+    "dataset": "smoke",
+    "epochs": 31,
+    "held_out": 74,
+    "model": "yolo26s",
+    "sha256": "5a3e05b9a9cd1da8a029d76e2508bd3586a16815d0947322a090a7a71470c4ad",
+    "source": "646f8bc3fe0a656803d95c294f7852321748cb29d13466a1af8862e2db384a1b",
+    "steps": 1984,
+    "val_ap": 49.9898459458519
   },
   "yolo26s-speed": {
     "1": {
@@ -2101,6 +2751,21 @@
     "steps": 8510,
     "val_ap": 36.653091310232696
   },
+  "yolo26x-maritime": {
+    "ap": 40.89722701358461,
+    "ap50": 63.44943470619111,
+    "ap75": 42.75968925672404,
+    "best_epoch": 19,
+    "boxes": 98,
+    "dataset": "maritime",
+    "epochs": 29,
+    "held_out": 32,
+    "model": "yolo26x",
+    "sha256": "7d6d086b4b557fdae78144b197067b6f05283069c706396ae8c538155950ddb4",
+    "source": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92",
+    "steps": 1334,
+    "val_ap": 46.181654586544354
+  },
   "yolo26x-neu": {
     "ap": 32.56687583406289,
     "ap50": 69.00127382617488,
@@ -2160,6 +2825,51 @@
     "source": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92",
     "steps": 1722,
     "val_ap": 88.58064162557301
+  },
+  "yolo26x-pothole": {
+    "ap": 47.610627604382245,
+    "ap50": 78.74919463970826,
+    "ap75": 54.37785380800323,
+    "best_epoch": 14,
+    "boxes": 153,
+    "dataset": "pothole",
+    "epochs": 24,
+    "held_out": 67,
+    "model": "yolo26x",
+    "sha256": "a8ba082465471fa529b84750d6ff70ddff76accb5cf0cd303c1fea96da9f9569",
+    "source": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92",
+    "steps": 1392,
+    "val_ap": 46.29118894641324
+  },
+  "yolo26x-raccoon": {
+    "ap": 52.33685525651227,
+    "ap50": 91.11900320466827,
+    "ap75": 52.09134148708989,
+    "best_epoch": 13,
+    "boxes": 20,
+    "dataset": "raccoon",
+    "epochs": 23,
+    "held_out": 17,
+    "model": "yolo26x",
+    "sha256": "8fa04f45ac44ed70416ceb4e8016e9337b54c52d577c79999470991a08ab7fd0",
+    "source": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92",
+    "steps": 414,
+    "val_ap": 69.03781699488701
+  },
+  "yolo26x-smoke": {
+    "ap": 52.6654660867115,
+    "ap50": 90.86602898133891,
+    "ap75": 46.72992726727551,
+    "best_epoch": 15,
+    "boxes": 74,
+    "dataset": "smoke",
+    "epochs": 25,
+    "held_out": 74,
+    "model": "yolo26x",
+    "sha256": "26da162e6922c8c66379d8b9a80d29ba407639bdf1d317fbabeffea61fa28b04",
+    "source": "9fdd44a31c504547ffb81d2c6d9e6dac3493c8eaa8b0398d3f43bae6c7003e92",
+    "steps": 1600,
+    "val_ap": 49.77344647426473
   },
   "yolo26x-speed": {
     "1": {

@@ -1,4 +1,4 @@
-"""Prepare additional detection datasets used in BEAR v1, with disjoint splits."""
+"""Prepare additional detection datasets, with disjoint splits."""
 from collections import Counter, defaultdict
 import hashlib
 import json
@@ -9,6 +9,35 @@ from zipfile import ZipFile
 
 import cv2
 import numpy as np
+
+
+ODINW = {
+    "pothole": ("pothole", "pothole/", 1),
+    "maritime": ("AerialMaritimeDrone", "AerialMaritimeDrone/tiled/", 5),
+    "raccoon": ("Raccoon", "Raccoon/Raccoon.v2-raw.coco/", 1),
+    "smoke": ("WildfireSmoke", "WildfireSmoke/", 1),
+}
+
+
+def odinw(z, ds):
+    _, base, count = ODINW[ds]
+    parents = {}
+    for split, dest in [("test","eval"),("valid","val"),("train","train")]:
+        path = base + split + "/"
+        data = json.loads(z.read(path+"annotations_without_background.json"))
+        classes = {c["id"]:c["name"] for c in data["categories"]}
+        images = {im["id"] for im in data["images"]}
+        assert len(classes) == count and len(images) == len(data["images"])
+        boxes = defaultdict(list)
+        for ann in data["annotations"]:
+            assert ann["image_id"] in images and not ann.get("iscrowd")
+            x,y,w,h = ann["bbox"]
+            boxes[ann["image_id"]].append([classes[ann["category_id"]],x,y,x+w,y+h])
+        for im in sorted(data["images"],key=lambda r:r["file_name"]):
+            if ds == "maritime":
+                parent = im["file_name"].split(".rf.")[0]
+                assert parents.setdefault(parent, dest) == dest, parent
+            yield dest,path+im["file_name"],boxes[im["id"]],False,(im["width"],im["height"])
 
 
 def aquarium(z):
@@ -70,17 +99,20 @@ def gc10(z):
 
 
 def prepare(ds):
-    archive = Path(ds+".zip")
+    archive = Path(ODINW[ds][0]+".zip" if ds in ODINW else ds+".zip")
     out = Path("data")/ds
     out.mkdir(exist_ok=True,parents=True)
     partitions = dict(train=[],val=[],eval=[])
     seen = set()
     removed = Counter()
     with ZipFile(archive) as z:
-        for dest,f,boxes,normalized in globals()[ds](z):
+        source = odinw(z, ds) if ds in ODINW else globals()[ds](z)
+        for dest,f,boxes,normalized,*dims in source:
             buf = z.read(f)
             img = cv2.imdecode(np.frombuffer(buf,np.uint8),cv2.IMREAD_COLOR)
             h,w = img.shape[:2]
+            if dims:
+                assert (w,h) == dims[0], f
             digest = hashlib.sha256(img).hexdigest()
             if digest in seen:
                 removed[dest+"_duplicate_image"] += 1
@@ -102,7 +134,8 @@ def prepare(ds):
             (out/(digest+Path(f).suffix)).write_bytes(buf)
             partitions[dest].append(dict(source=f,sha256=digest,w=w,h=h,boxes=rows))
     names = sorted({b[0] for r in partitions["train"] for b in r["boxes"]})
-    assert len(names) == dict(wildlife=4,aquarium=7,gc10=10)[ds]
+    expected = ODINW[ds][2] if ds in ODINW else dict(wildlife=4,aquarium=7,gc10=10)[ds]
+    assert len(names) == expected
     for records in partitions.values():
         assert {b[0] for r in records for b in r["boxes"]} == set(names)
         for r in records:
@@ -119,8 +152,8 @@ def prepare(ds):
 if __name__ == "__main__":
     p = Path("results-p10/splits.json")
     info = json.loads(p.read_text())
-    for ds in sys.argv[1:] or ["wildlife","aquarium","gc10"]:
-        if ds not in ("wildlife","aquarium","gc10"):
+    for ds in sys.argv[1:] or ["wildlife","aquarium","gc10",*ODINW]:
+        if ds not in ("wildlife","aquarium","gc10",*ODINW):
             raise ValueError(ds)
         info[ds] = prepare(ds)
         print(ds,info[ds])

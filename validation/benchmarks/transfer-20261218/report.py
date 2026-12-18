@@ -9,8 +9,10 @@ from statistics import fmean, median
 MODELS = {"bear2t":"BEAR v2 T", "bear2s":"BEAR v2 S", "bear2l":"BEAR v2 L",
           **{"yolo26"+s:"YOLO26"+s for s in "smlx"},
           **{"rtdetrv4"+s:"RT-DETRv4-"+s.upper() for s in "smlx"}}
-DATASETS = dict(neu="NEU-DET", pcb="PCB", gc10="GC10-DET",
+ORIGINAL = dict(neu="NEU-DET", pcb="PCB", gc10="GC10-DET",
                 aquarium="Aquarium", wildlife="Wildlife", bccd="BCCD", pills="Pills", penn="Penn–Fudan")
+ADDED = dict(pothole="Pothole", maritime="Aerial Maritime Drone", raccoon="Raccoon", smoke="Wildfire Smoke")
+DATASETS = {**ORIGINAL, **ADDED}
 
 
 def require(test, key):
@@ -61,6 +63,8 @@ def summarize(data):
                                                          "ap75","source","sha256")}))
         rows.append(dict(**t,
                          mean_ap=fmean(r["ap"] for r in cells.values()),
+                         original_mean_ap=fmean(cells[d]["ap"] for d in ORIGINAL),
+                         added_mean_ap=fmean(cells[d]["ap"] for d in ADDED),
                          industrial_ap=fmean(cells[d]["ap"] for d in ("neu","pcb","gc10")),
                          mean_ap50=fmean(r["ap50"] for r in cells.values()),
                          mean_ap75=fmean(r["ap75"] for r in cells.values()),
@@ -120,7 +124,9 @@ if __name__ == "__main__":
             writer = csv.DictWriter(f, fieldnames=list(items[0]), lineterminator="\n")
             writer.writeheader()
             writer.writerows(items)
-    table(rows, dict(mean_ap="Mean AP ↑", industrial_ap="Industrial AP ↑", mean_ap50="AP50 ↑",
+    table(rows, dict(mean_ap="12-set AP ↑", added_mean_ap="4-set AP ↑", industrial_ap="Industrial AP ↑", mean_ap50="AP50 ↑",
                      fp16_ms="FP16 ms ↓", fp16_ips="FP16 img/s ↑"))
     print()
-    table(rows, dict(**DATASETS, mean_ap="Mean AP ↑"))
+    table(rows, dict(**ADDED, added_mean_ap="4-set AP ↑"))
+    print()
+    table(rows, dict(**ORIGINAL, original_mean_ap="8-set AP ↑"))

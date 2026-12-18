@@ -38,7 +38,7 @@ The configuration provides the model definition and fine-tuning defaults. The or
 
 ## Transfer and throughput
 
-The [eight-dataset comparison](../../validation/benchmarks/transfer-20261218/README.md) recorded **65.08 mean AP** and **39.76 industrial AP** for L. Each run started from the COCO release above and stopped after 10 consecutive epochs without a higher validation AP. The table reports held-out box AP from the best validation checkpoint.
+The [12-dataset comparison](../../validation/benchmarks/transfer-20261218/README.md) recorded **64.29 mean AP** and **39.76 industrial AP** for L. Each run started from the COCO release above and stopped after 10 consecutive epochs without a higher validation AP. The table reports held-out box AP from the best validation checkpoint.
 
 | Dataset | Best epoch | Total epochs | AP | AP50 | AP75 |
 |---|---:|---:|---:|---:|---:|
@@ -50,5 +50,9 @@ The [eight-dataset comparison](../../validation/benchmarks/transfer-20261218/REA
 | BCCD | 4 | 14 | 64.30 | 89.80 | 73.67 |
 | Pills | 34 | 44 | 93.91 | 99.97 | 98.97 |
 | Penn–Fudan | 9 | 19 | 91.24 | 95.21 | 94.26 |
+| Pothole | 12 | 22 | 63.50 | 86.80 | 72.93 |
+| Aerial Maritime Drone | 7 | 17 | 46.01 | 70.79 | 48.65 |
+| Raccoon | 6 | 16 | 82.24 | 99.46 | 89.09 |
+| Wildfire Smoke | 4 | 14 | 59.15 | 96.46 | 63.95 |
 
 The COCO detector took 27.71 ms per image at batch 1 and processed 48.8 images/s at batch 16 on an RTX 4090. These are forward-only PyTorch FP16 autocast measurements at 640 × 640.
