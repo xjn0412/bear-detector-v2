@@ -9,11 +9,39 @@ from unittest.mock import patch
 
 from bear.cli import parse
 from bear.model import BEAR, _run
-from bear.weights import MODELS, download
+from bear.weights import MODELS, download, release_key
 from tools.tracking import Tracker
 
 
 class Commands(unittest.TestCase):
+    def test_model_filenames(self):
+        for key in ("s", "t"):
+            name = f"bear2{key}.pt"
+            self.assertEqual(release_key(name), key)
+            self.assertEqual(release_key(f"bear-v2-{key}.pt"), key)
+            self.assertEqual(parse(["download", "model=" + name])[1]["model"], name)
+            with patch("bear.weights.download", return_value=Path(__file__)) as fetch:
+                model = BEAR(name)
+                fetch.assert_called_once_with(key)
+                self.assertEqual(model.config.name, MODELS[key][0])
+        self.assertEqual(parse(["predict", "source=1.jpg"])[1]["model"], "bear2t.pt")
+        self.assertTrue(parse(["export", "format=pt", "half=true"])[1]["half"])
+
+    def test_half_bundle(self):
+        import torch
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            path = run / "last.pth"
+            tensors = {"x": torch.ones(3), "counter": torch.tensor(2)}
+            torch.save({"model": tensors}, path)
+            (run / "config.yml").touch()
+            (run / "classes.json").write_text('{"classes":[{"name":"bear"}]}')
+            result = BEAR(path).export(format="pt", half=True, output=run / "bundle")
+            data = torch.load(result, weights_only=True)["model"]
+            self.assertEqual(data["x"].dtype, torch.float16)
+            self.assertEqual(data["counter"].dtype, torch.int64)
+            self.assertEqual(BEAR(result).names[0]["name"], "bear")
+
     def test_both_syntaxes(self):
         _, a = parse(["track", "model=s", "source=movie 1.mp4", "max_age=4", "save=false"])
         _, b = parse(["track", "--model", "s", "--source", "movie 1.mp4", "--max-age", "4", "--save", "no"])

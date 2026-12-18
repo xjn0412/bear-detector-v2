@@ -13,17 +13,17 @@ The headline AP comes from the epoch log. The separate FP32 run evaluated the re
 
 ## Checkpoint
 
-The release combines the eight EMA shards from epoch 90. It contains the full detector state without optimizer state. Use the `s` alias to select the corresponding configuration automatically.
+The release combines the eight EMA shards from epoch 90. It contains the full detector state without optimizer state. Use `bear2s.pt` to select the corresponding configuration automatically.
 
 ```bash
-bear download model=s
-bear predict model=s source=assets/bear-input.jpg
-python tools/eval_v2_coco.py --model s --coco /data/coco --device cuda
+bear download model=bear2s.pt
+bear predict model=bear2s.pt source=assets/bear-input.jpg
+python tools/eval_v2_coco.py --model bear2s.pt --coco /data/coco --device cuda
 ```
 
 [Weight manifest](https://github.com/xjn0412/bear-detector-v2/blob/weights/s-cn33-20261218/checkpoint/manifest.json) · 66 ordered parts · 206,215,908 bytes
 
-SHA-256 for `bear-v2-s.pt` is `3b703c60d97ec0c9b9edb9ba27edcdd21547b416d2963d309cd96112c2c31fc3`.
+SHA-256 for `bear2s.pt` is `3b703c60d97ec0c9b9edb9ba27edcdd21547b416d2963d309cd96112c2c31fc3`.
 
 ## Architecture
 

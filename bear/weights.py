@@ -18,6 +18,15 @@ MODELS = {
 }
 
 
+def release_key(name):
+    """Canonical filenames, with shorthand and older names retained for compatibility."""
+    name = str(name).lower()
+    for key in MODELS:
+        if name in (key, f"bear2{key}.pt", f"bear-v2-{key}", f"bear-v2-{key}.pt"):
+            return key
+    return None
+
+
 def verify(path, expected):
     digest = hashlib.sha256()
     with path.open("rb") as src:
@@ -29,14 +38,31 @@ def verify(path, expected):
 
 def download(variant, destination=None):
     """Fetch immutable model data without changing branches or overwriting files."""
-    _, branch, count, checksum = MODELS[variant]
+    key = release_key(variant)
+    if key is None:
+        raise ValueError("Choose bear2t.pt or bear2s.pt")
+    _, branch, count, checksum = MODELS[key]
     clone = (ROOT / ".git").exists()
     default = ROOT / "weights" if clone else Path.home() / ".cache" / "bear"
     folder = Path(destination or os.getenv("BEAR_WEIGHTS") or default).expanduser().resolve()
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"bear-v2-{variant}.pt"
+    path = folder / f"bear2{key}.pt"
     if path.exists():
         verify(path, checksum)
+        return path
+    legacy = folder / f"bear-v2-{key}.pt"
+    if legacy.is_file():
+        verify(legacy, checksum)
+        # An old cache may be a symlink to a different filesystem.
+        with tempfile.TemporaryDirectory(dir=folder) as tmp:
+            import shutil
+            staged = Path(tmp) / path.name
+            shutil.copyfile(legacy, staged)
+            verify(staged, checksum)
+            try:
+                os.link(staged, path)
+            except FileExistsError:
+                verify(path, checksum)
         return path
     remote = os.getenv("BEAR_REMOTE") or (
         "origin" if clone else "https://github.com/xjn0412/bear-detector-v2.git")
@@ -62,26 +88,24 @@ def download(variant, destination=None):
 
 def resolve(model, config=None, classes=None):
     path = Path(model).expanduser()
-    variant = str(model).lower()
-    for key in MODELS:
-        if variant in (key, f"bear-v2-{key}", f"bear-v2-{key}.pt"):
-            variant = key
-            if config is None:
-                config = ROOT / "configs" / MODELS[key][0]
-            if not path.is_file() or str(model) == key:
-                path = download(key)
-            else:
-                verify(path, MODELS[key][3])
-            break
+    key = release_key(model)
+    if key is not None:
+        if config is None:
+            config = ROOT / "configs" / MODELS[key][0]
+        if key == str(model).lower() or not path.is_file():
+            path = download(key)
+        else:
+            verify(path, MODELS[key][3])
     if not path.is_file():
-        raise FileNotFoundError(f"Expected t, s or a local checkpoint. Cannot open {path}")
+        raise FileNotFoundError(f"Expected bear2t.pt, bear2s.pt or a checkpoint path. Cannot open {path}")
+    name = path.name
     path = path.resolve()
     run = path.parent.parent if path.parent.name == "training" else path.parent
     if config is None:
         if (run / "config.yml").is_file():
             config = run / "config.yml"
         else:
-            key = next((k for k in MODELS if path.name == f"bear-v2-{k}.pt"), None)
+            key = release_key(name)
             if key is None:
                 raise ValueError("Pass config=... for a standalone custom checkpoint")
             config = ROOT / "configs" / MODELS[key][0]

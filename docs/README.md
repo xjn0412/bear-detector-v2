@@ -4,7 +4,7 @@
 
 ## BEAR v2
 
-[CLI and Python guide / 使用指南](guides/BEAR.md) · [T · ViT-T+](models/BEAR_V2_T.md) · [S · ConvNeXt-S + ViT-S+](models/BEAR_V2_S_CN33.md)
+[Docker · CUDA 13](getting-started/DOCKER_V2.md) · [CLI and Python guide / 使用指南](guides/BEAR.md) · [T · ViT-T+](models/BEAR_V2_T.md) · [S · ConvNeXt-S + ViT-S+](models/BEAR_V2_S_CN33.md)
 
 ## Previous models / 历史模型
 

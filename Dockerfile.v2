@@ -1,0 +1,32 @@
+FROM python:3.12-slim-bookworm AS runtime
+ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
+    NVIDIA_VISIBLE_DEVICES=all NVIDIA_DRIVER_CAPABILITIES=compute,utility \
+    BEAR_WEIGHTS=/opt/bear/weights TORCH_HOME=/tmp/torch HF_HOME=/tmp/hf
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates git libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /opt/bear
+RUN python -m pip install --retries 5 torch==2.12.0 torchvision==0.27.0 --index-url https://download.pytorch.org/whl/cu130
+COPY requirements.txt requirements-export.txt ./
+RUN python -m pip install -r requirements-export.txt && python -m pip check
+ARG WITH_TENSORRT=1
+RUN if [ "$WITH_TENSORRT" = 1 ]; then python -m pip install tensorrt-cu13==10.13.3.9; fi
+
+FROM runtime AS detector
+ARG SOURCE_REVISION=local
+LABEL org.opencontainers.image.title="BEAR Detector v2" \
+      org.opencontainers.image.source="https://github.com/xjn0412/bear-detector-v2" \
+      org.opencontainers.image.revision=$SOURCE_REVISION
+COPY *.py pyproject.toml LICENSE.md THIRD_PARTY.md ./
+COPY bear/ bear/
+COPY source/ source/
+COPY configs/ configs/
+COPY tools/ tools/
+COPY licenses/ licenses/
+COPY assets/bear-input.jpg assets/bear-input.jpg
+RUN python -m pip install --no-deps . && python -m pip check && bear --help
+WORKDIR /workspace
+CMD ["bear", "--help"]
+
+FROM detector AS release
+COPY weights/bear2t.pt weights/bear2s.pt /opt/bear/weights/
+RUN --network=none bear download model=bear2t.pt && bear download model=bear2s.pt

@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 from .model import BEAR
-from .weights import MODELS, download
+from .weights import download
 
 
 def boolean(value):
@@ -18,27 +18,30 @@ def boolean(value):
 
 def parse(argv):
     parser = argparse.ArgumentParser(prog="bear", description="BEAR v2 • 640 x 640 detection",
-                                     epilog="Example: bear track model=s source=clip.mp4")
+                                     epilog="Example: bear track model=bear2s.pt source=clip.mp4")
     tasks = parser.add_subparsers(dest="task", required=True)
     for name, description in [
         ("predict", "Detect objects in an image, directory or video"),
         ("track", "Assign IDs across consecutive frames"),
         ("train", "Fine-tune on YOLO data.yaml or a COCO 2017 directory"),
-        ("export", "Export ONNX or TensorRT"),
+        ("export", "Export PT, ONNX or TensorRT"),
         ("download", "Fetch and verify a release checkpoint"),
     ]:
         p = tasks.add_parser(name, help=description, description=description +
                              ". Use key=value or --key value.")
         if name == "download":
-            p.add_argument("--model", choices=sorted(MODELS), default="t")
+            p.add_argument("--model", default="bear2t.pt", help="bear2t.pt or bear2s.pt")
             p.add_argument("--output")
             continue
-        p.add_argument("--model", default="t", help="t, s or a trusted checkpoint path")
+        p.add_argument("--model", default="bear2t.pt", help="bear2t.pt, bear2s.pt or a trusted checkpoint path")
         p.add_argument("--config")
         p.add_argument("--classes")
         p.add_argument("--output", help="New output directory")
+        if name != "train":
+            p.add_argument("--half", type=boolean, default=False,
+                           help="FP16 storage for PT export or mixed precision for CUDA inference")
         if name == "export":
-            p.add_argument("--format", choices=("onnx", "engine"), default="onnx")
+            p.add_argument("--format", choices=("pt", "onnx", "engine"), default="onnx")
             continue
         p.add_argument("--device", help="cpu (inference), cuda, GPU index or training GPU list")
         if name == "train":

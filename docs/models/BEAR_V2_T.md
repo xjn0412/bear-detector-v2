@@ -19,16 +19,16 @@ Use `configs/V2-T-ViT.yml` for these weights. The existing `configs/V2-T.yml` de
 Follow the [installation instructions](../../README.md#install), then run these commands from the repository root.
 
 ```bash
-bear download model=t
-bear predict model=t source=assets/bear-input.jpg
-python tools/eval_v2_coco.py --model t --coco /data/coco --device cuda
+bear download model=bear2t.pt
+bear predict model=bear2t.pt source=assets/bear-input.jpg
+python tools/eval_v2_coco.py --model bear2t.pt --coco /data/coco --device cuda
 ```
 
 The [weight branch](https://github.com/xjn0412/bear-detector-v2/tree/weights/t-coco-20261218/checkpoint) stores 24 ordered parts. The downloader checks SHA-256 and refuses to overwrite different weights. Set `BEAR_REMOTE` to select a different Git remote. The package holds all 763 EMA model tensors in `model`, the one-based epoch and box AP. It can initialize inference or a fresh fine-tune. Resuming the optimizer requires the original training checkpoint.
 
 | File | SHA-256 |
 |---|---|
-| Exported `bear-v2-t.pt`, 74,608,459 bytes | `aa8fbd3fa9fb5767069c6881c531b65b8441ef88cb4dc077aefd33b10e4d5be5` |
+| Exported `bear2t.pt`, 74,608,459 bytes | `aa8fbd3fa9fb5767069c6881c531b65b8441ef88cb4dc077aefd33b10e4d5be5` |
 | Original `best_stg2.pth` | `2726a628915c6a10bd895df54d1329cba59a94c13686d5fd44b228c5f07714bf` |
 | Initial distilled ViT-T+ | `bfec9e76752d8a6e6e1efce5f86ab0fe77886bf9239d307963cc2f662287b946` |
 

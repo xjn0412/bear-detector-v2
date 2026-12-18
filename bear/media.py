@@ -51,12 +51,12 @@ def _draw(image, rows):
     return canvas
 
 
-def frames(model, source, conf, device, folder, tracker):
+def frames(model, source, conf, device, folder, tracker, half):
     import torch
     from torchvision.transforms import Compose, Normalize, Resize, ToTensor
     transform = Compose([Resize((640, 640)), ToTensor(),
                          Normalize([.485, .456, .406], [.229, .224, .225])])
-    backend, device = model._load(device)
+    backend, device = model._load(device, half)
     with ExitStack() as stack:
         writer = None
         count = 0

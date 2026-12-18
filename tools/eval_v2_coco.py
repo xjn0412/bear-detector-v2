@@ -33,13 +33,16 @@ class Images(Dataset):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--coco", type=Path, required=True)
-    parser.add_argument("--model", choices=["t", "s"], default="t")
+    parser.add_argument("--model", default="bear2t.pt", help="bear2t.pt, bear2s.pt or an exported COCO .pt bundle")
     parser.add_argument("--device", default="cuda")
+    parser.add_argument("--half", action="store_true", help="Use CUDA mixed precision")
     parser.add_argument("--batch", type=int, default=16)
     args = parser.parse_args()
     checkpoint, config, _, _ = resolve(args.model)
     cfg, core = load_model(config, checkpoint)
-    model = Inference.create(core, cfg.postprocessor).to(args.device)
+    model = Inference.create(core, cfg.postprocessor, amp=args.half).to(args.device)
+    if cfg.yaml_cfg["num_classes"] != 80 or not cfg.yaml_cfg.get("remap_mscoco_category"):
+        raise ValueError("Use an original COCO detector for this evaluation")
     gt = COCO(str(args.coco / "annotations/instances_val2017.json"))
     categories = np.array(sorted(gt.getCatIds()))
     if len(categories) != 80:
@@ -59,6 +62,7 @@ def main():
     evaluator.evaluate()
     evaluator.accumulate()
     evaluator.summarize()
+    print(model.precision_report)
     print("COCO AP x100", (100 * evaluator.stats[:6]).round(5))
 
 
