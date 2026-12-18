@@ -1,9 +1,0 @@
-{
-  "architecture": "Bear-L-Native640",
-  "parent": "../bear-l166-tiny-vit/L/run/epochs/epoch-001.pt",
-  "parent_ap": 44.813718936021424,
-  "loaded_tensors": 1349,
-  "dropped_tensors": 72,
-  "deploy_gflops": 164.76739584,
-  "deploy_parameters": 38946019
-}

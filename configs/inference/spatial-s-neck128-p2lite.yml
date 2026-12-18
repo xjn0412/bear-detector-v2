@@ -1,3 +1,0 @@
-__include__: [spatial-s-neck128.yml]
-HybridEncoder:
-  p2_bottleneck: 48

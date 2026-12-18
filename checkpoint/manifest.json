@@ -1,0 +1,8 @@
+{
+  "model": "BEAR v2 T",
+  "epoch": 131,
+  "sha256": "aa8fbd3fa9fb5767069c6881c531b65b8441ef88cb4dc077aefd33b10e4d5be5",
+  "bytes": 74608459,
+  "parts": 24,
+  "source_sha256": "2726a628915c6a10bd895df54d1329cba59a94c13686d5fd44b228c5f07714bf"
+}

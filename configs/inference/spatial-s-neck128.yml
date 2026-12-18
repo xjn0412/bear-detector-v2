@@ -1,6 +1,0 @@
-__include__: [spatial-s-e112.yml]
-HybridEncoder:
-  hidden_dim: 128
-  split_p2_projection: false
-FourScaleTransformer:
-  feat_channels: [128, 128, 128, 128]
