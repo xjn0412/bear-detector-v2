@@ -1,0 +1,11 @@
+{
+  "filename": "bear2s.pt",
+  "sha256": "3e20eb2363673052d0630da044125f916d6879d55687088e356fecef4b01ecc5",
+  "size_bytes": 103298061,
+  "storage": "fp16",
+  "epoch": 90,
+  "source_sha256": "3b703c60d97ec0c9b9edb9ba27edcdd21547b416d2963d309cd96112c2c31fc3",
+  "parts": 33,
+  "box_ap": 58.53359,
+  "config": "configs/V2-S-CN33.yml"
+}
