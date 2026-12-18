@@ -42,7 +42,7 @@ class Commands(unittest.TestCase):
         self.assertEqual(args[args.index("--lr") + 1], .0002)
 
     def test_model_filenames(self):
-        for key in ("s", "t"):
+        for key in ("s", "t", "l"):
             name = f"bear2{key}.pt"
             self.assertEqual(release_key(name), key)
             self.assertEqual(release_key(f"bear-v2-{key}.pt"), key)
@@ -137,6 +137,15 @@ class Commands(unittest.TestCase):
             self.assertEqual(path.read_bytes(), b"good")
             self.assertEqual(download("mock", tmp), path)
             self.assertEqual(fetch.call_count, 2)
+            git.assert_not_called()
+
+    def test_large_release(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("bear.weights.urlopen") as fetch, \
+                patch("bear.weights.subprocess.run") as git:
+            fetch.side_effect = URLError("offline")
+            with self.assertRaisesRegex(RuntimeError, "bear2l.pt"):
+                download("bear2l.pt", tmp)
+            self.assertTrue(fetch.call_args.args[0].endswith("/v2.2.0/bear2l.pt"))
             git.assert_not_called()
 
     def test_release_unavailable(self):

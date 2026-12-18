@@ -30,10 +30,10 @@ def parse(argv):
         p = tasks.add_parser(name, help=description, description=description +
                              ". Use key=value or --key value.")
         if name == "download":
-            p.add_argument("--model", default="bear2t.pt", help="bear2t.pt or bear2s.pt")
+            p.add_argument("--model", default="bear2t.pt", help="bear2t.pt, bear2s.pt or bear2l.pt")
             p.add_argument("--output")
             continue
-        p.add_argument("--model", default="bear2t.pt", help="bear2t.pt, bear2s.pt or a trusted checkpoint path")
+        p.add_argument("--model", default="bear2t.pt", help="bear2t.pt, bear2s.pt, bear2l.pt or a trusted checkpoint path")
         p.add_argument("--imgsz", type=int, choices=[640], default=640,
                        help="Fixed input size for released T and S models")
         p.add_argument("--config")

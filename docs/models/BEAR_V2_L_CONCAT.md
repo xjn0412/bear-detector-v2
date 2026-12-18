@@ -1,0 +1,33 @@
+# BEAR v2 L · ViT-L/16 with a ConvNeXt local branch
+
+[Configuration](../../configs/V2-L-Concat.yml) · [Backbone and pyramid](../../large_backbone.py) · [COCO training records](../../validation/training/bear-v2-l-concat/epochs.csv) · [CLI and Python](../guides/BEAR.md)
+
+## Weights
+
+[Download bear2l.pt](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/bear2l.pt) · [Checksums and licenses](https://github.com/xjn0412/bear-detector-v2/releases/tag/v2.2.0)
+
+```bash
+bear download model=bear2l.pt
+bear predict model=bear2l.pt source=assets/bear-input.jpg
+python tools/eval_v2_coco.py --model bear2l.pt --coco /data/coco --device cuda
+```
+
+The 687,841,565-byte FP16 checkpoint includes all 342,957,608 parameters and the detector buffers. Its SHA-256 is `de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e`. It initializes inference or a new fine-tune. Continuing the original optimizer schedule requires the training shards.
+
+## COCO val2017 at 640 × 640
+
+| Evaluation | Box AP | AP50 | AP75 | Small | Medium | Large |
+|---|---:|---:|---:|---:|---:|---:|
+| Training validation, EMA 0.9996 at epoch 51 | 62.35653 | 80.06591 | 68.29422 | 45.44264 | 67.62054 | 79.11468 |
+
+The full COCO training run lasted 58 epochs. Epoch 51 had the highest recorded box AP. The training validator used BF16 autocast. The linked CSV gives scores on a 0–1 scale and lists each evaluated weight source separately. The slow EMA and raw parameters were evaluated less often than the fast EMA.
+
+The release combines eight FSDP shards in rank order, restores the convolution memory layout and keeps the running statistics of the selected EMA. The original detector and release implementation produced identical query logits and boxes on a fixed random input with the same converted weights.
+
+## Architecture
+
+The DINOv3 ViT-L backbone supplies normalized features after blocks 12, 18 and 24. Each 40 × 40 grid has 1,024 channels. A ConvNeXt stem and two stages with three blocks each supply an 80 × 80 local feature map. P3 concatenates the local features with the upsampled first ViT projection, then uses a 1 × 1 projection and normalization. The middle tap feeds P4. The final tap is average pooled to form P5.
+
+The 384-channel pyramid applies self-attention at P4 and P5. Four CSP fusion stages each use four residual bottlenecks. The six-layer decoder has 300 queries, six attention heads and a 1,536-wide feed-forward layer. The large backbone recomputes ViT activations during training to fit the transfer benchmark on a 24 GB GPU.
+
+The configuration provides the model definition and fine-tuning defaults. The original COCO run used a separate distributed trainer with an effective batch of 128. Detection annotations came from COCO train2017. The ViT branch uses DINOv3 pretraining from Meta. See [license](../../LICENSE.md) and [third-party notices](../../THIRD_PARTY.md).

@@ -1,4 +1,4 @@
-"""Evaluate BEAR v2 T and S box predictions on COCO val2017 at 640 pixels."""
+"""Evaluate BEAR v2 T, S and L box predictions on COCO val2017 at 640 pixels."""
 import argparse
 from pathlib import Path
 
@@ -33,7 +33,7 @@ class Images(Dataset):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--coco", type=Path, required=True)
-    parser.add_argument("--model", default="bear2t.pt", help="bear2t.pt, bear2s.pt or an exported COCO .pt bundle")
+    parser.add_argument("--model", default="bear2t.pt", help="bear2t.pt, bear2s.pt, bear2l.pt or an exported COCO .pt bundle")
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--half", action="store_true", help="Use CUDA mixed precision")
     parser.add_argument("--batch", type=int, default=16)

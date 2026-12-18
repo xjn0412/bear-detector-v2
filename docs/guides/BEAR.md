@@ -1,18 +1,19 @@
 # BEAR command line and Python API
 
-[Models and installation](../../README.md) · [中文首页](../../README.zh-CN.md) · [T](../models/BEAR_V2_T.md) · [S](../models/BEAR_V2_S_CN33.md)
+[Models and installation](../../README.md) · [中文首页](../../README.zh-CN.md) · [T](../models/BEAR_V2_T.md) · [S](../models/BEAR_V2_S_CN33.md) · [L](../models/BEAR_V2_L_CONCAT.md)
 
-Use `bear --help` or `bear track --help` to list options. The CLI accepts both `key=value` and `--key value`. You can also run `python -m bear`. Both release models use a fixed 640 × 640 input. Training, prediction, tracking and export accept `imgsz=640` in either interface and reject other sizes.
+Use `bear --help` or `bear track --help` to list options. The CLI accepts both `key=value` and `--key value`. You can also run `python -m bear`. All three release models use a fixed 640 × 640 input. Training, prediction, tracking and export accept `imgsz=640` in either interface and reject other sizes.
 
 ## Select a checkpoint
 
 ```bash
 bear download model=bear2t.pt
 bear download model=bear2s.pt
+bear download model=bear2l.pt
 bear predict model=bear2s.pt source=assets/bear-input.jpg device=cpu
 ```
 
-The first call downloads the selected file from [GitHub Releases](https://github.com/xjn0412/bear-detector-v2/releases/tag/v2.1.0) and checks its SHA-256 before caching it. If GitHub Releases is unreachable, BEAR tries the matching Git weight branch. Setting `BEAR_REMOTE` explicitly selects that Git path, which also works with a local mirror. A checksum mismatch stops the download. In an editable checkout the default cache is `weights/`. A wheel installation uses `~/.cache/bear/`. Set `BEAR_WEIGHTS` to change it. Once cached, inference works offline. If an earlier verified FP32 release already occupies the cache filename, the downloader preserves that file and saves the current release in the fp16/ subdirectory. An explicitly supplied local file still takes precedence.
+The first call downloads the selected file from [GitHub Releases](https://github.com/xjn0412/bear-detector-v2/releases) and checks its SHA-256 before caching it. The 687.8 MB L checkpoint is available as a single release file. T and S also support a fallback Git weight branch when Releases is unreachable. Setting `BEAR_REMOTE` selects that Git path for T or S. A checksum mismatch stops the download. In an editable checkout the default cache is `weights/`. A wheel installation uses `~/.cache/bear/`. Set `BEAR_WEIGHTS` to change it. Once cached, inference works offline. If an earlier verified FP32 release already occupies the cache filename, the downloader preserves that file and saves the current release in the fp16/ subdirectory. An explicitly supplied local file still takes precedence.
 
 Use a local checkpoint path for a fine-tuned detector. Keep the run's `config.yml` and `classes.json` one level above `training/`. When moving files separately, supply both paths explicitly. Only load trusted PyTorch checkpoints.
 

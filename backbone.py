@@ -114,3 +114,4 @@ import spatial_backbone  # register the spatial S and L models
 import cnn_c2c3_backbone  # register the three-scale S model
 import tiny_backbone  # register BEAR v2 T
 import small_backbone  # register BEAR v2 S (ConvNeXt-S + ViT-S+)
+import large_backbone  # register BEAR v2 L and its CSP encoder

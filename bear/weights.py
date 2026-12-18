@@ -9,7 +9,7 @@ from http.client import IncompleteRead
 from urllib.error import URLError
 from urllib.request import urlopen
 
-RELEASE_URL = "https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0"
+RELEASE_URL = "https://github.com/xjn0412/bear-detector-v2/releases/download"
 
 
 ROOT = Path(__file__).resolve().parent / "_project"
@@ -17,6 +17,8 @@ if not (ROOT / "tools").is_dir():
     ROOT = ROOT.parent.parent
 
 MODELS = {
+    "l": ("V2-L-Concat.yml", None, 0,
+          "de3a85ae52685da50e0f9795ecf5deede82f760bda04e636918e6e91a6793f4e"),
     "t": ("V2-T-ViT.yml", "weights/bear2t-fp16", 12,
           "ad854dce042d5f9145bf783534b517d1d3ab7f770375e1e78d89aafdc87915ce"),
     "s": ("V2-S-CN33.yml", "weights/bear2s-fp16", 33,
@@ -54,8 +56,9 @@ def verify(path, expected):
 
 def _release_file(staged):
     """Stream a single release asset. Git is a fallback for unavailable assets."""
+    tag = "v2.2.0" if staged.name == "bear2l.pt" else "v2.1.0"
     try:
-        with urlopen(f"{RELEASE_URL}/{staged.name}", timeout=60) as response, staged.open("wb") as out:
+        with urlopen(f"{RELEASE_URL}/{tag}/{staged.name}", timeout=60) as response, staged.open("wb") as out:
             while block := response.read(1 << 20):
                 out.write(block)
     except (URLError, TimeoutError, ConnectionError, IncompleteRead):
@@ -67,7 +70,7 @@ def download(variant, destination=None):
     """Fetch immutable model data without changing branches or overwriting files."""
     key = release_key(variant)
     if key is None:
-        raise ValueError("Choose bear2t.pt or bear2s.pt")
+        raise ValueError("Choose bear2t.pt, bear2s.pt or bear2l.pt")
     _, branch, count, checksum = MODELS[key]
     clone = (ROOT / ".git").exists()
     default = ROOT / "weights" if clone else Path.home() / ".cache" / "bear"
@@ -91,7 +94,9 @@ def download(variant, destination=None):
         "origin" if clone else "https://github.com/xjn0412/bear-detector-v2.git")
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         staged = Path(tmp) / path.name
-        if os.getenv("BEAR_REMOTE") or not _release_file(staged):
+        if (branch and os.getenv("BEAR_REMOTE")) or not _release_file(staged):
+            if not branch:
+                raise RuntimeError(f"Could not download {path.name}. Download it from GitHub Releases and retry.")
             repo = ROOT if clone else Path(tmp)
             if not clone:
                 subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
@@ -121,7 +126,7 @@ def resolve(model, config=None, classes=None):
         elif checksum_of(path) not in (MODELS[key][3], ARCHIVED_FP32.get(key)):
             raise ValueError(f"Unrecognized release checkpoint at {path}")
     if not path.is_file():
-        raise FileNotFoundError(f"Expected bear2t.pt, bear2s.pt or a checkpoint path. Cannot open {path}")
+        raise FileNotFoundError(f"Expected bear2t.pt, bear2s.pt, bear2l.pt or a checkpoint path. Cannot open {path}")
     name = path.name
     # A symlink can point into the original training folder. Prefer metadata
     # beside the supplied file over unrelated config.yml files at its target.
