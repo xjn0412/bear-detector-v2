@@ -2,6 +2,42 @@
 
 [Front page](../../../README.md) · [Throughput CSV](throughput.csv) · [Measurements](measurements.json)
 
+## Transfer results
+
+[Summary CSV](summary.csv) · [All 50 scores](scores.csv) · [Epoch logs](epochs.csv)
+
+The 50 independent fine-tunes ran for 1,394 epochs in total, ranging from 11 to 53 epochs per run. Training stopped after ten epochs without a validation AP improvement. The best validation checkpoint supplied the held-out score. Each dataset has a 20% weight in the mean. Industrial AP averages the two defect tasks. Scores are held-out box AP50–95 on a 0–100 scale. Bold marks the best value in each column. AP50 is averaged over the same five datasets.
+
+| Model | Mean AP ↑ | Industrial AP ↑ | AP50 ↑ | FP16 ms ↓ | FP16 img/s ↑ |
+|---|---:|---:|---:|---:|---:|
+| BEAR v2 S | **65.65** | **39.79** | **88.23** | 28.02 | 171.2 |
+| BEAR v2 T | 63.37 | 35.47 | 84.58 | 19.13 | 421.9 |
+| RT-DETRv4-L | 63.15 | 37.33 | 85.72 | 21.85 | 370.8 |
+| RT-DETRv4-X | 61.06 | 38.62 | 80.97 | 25.72 | 228.8 |
+| RT-DETRv4-M | 60.81 | 35.35 | 83.43 | 18.02 | 382.8 |
+| YOLO26l | 60.24 | 37.77 | 87.47 | 13.60 | 496.4 |
+| YOLO26m | 60.10 | 36.19 | 87.09 | 9.82 | 598.8 |
+| RT-DETRv4-S | 59.57 | 29.70 | 80.64 | 14.68 | 628.9 |
+| YOLO26x | 59.35 | 36.52 | 87.19 | 13.66 | 267.0 |
+| YOLO26s | 58.34 | 32.15 | 84.35 | **9.52** | **1328.0** |
+
+![Mean AP and FP16 throughput](tradeoff.svg)
+
+### Box AP by dataset
+
+| Model | NEU-DET | PCB | BCCD | Pills | Penn–Fudan | Mean AP ↑ |
+|---|---:|---:|---:|---:|---:|---:|
+| BEAR v2 S | 40.26 | 39.32 | **63.92** | **93.77** | 90.96 | **65.65** |
+| BEAR v2 T | **41.30** | 29.64 | 63.09 | 93.01 | 89.80 | 63.37 |
+| RT-DETRv4-L | 39.04 | 35.62 | 56.97 | 92.40 | **91.74** | 63.15 |
+| RT-DETRv4-X | 40.00 | 37.23 | 45.48 | 92.48 | 90.13 | 61.06 |
+| RT-DETRv4-M | 41.22 | 29.48 | 56.93 | 90.63 | 85.81 | 60.81 |
+| YOLO26l | 34.44 | **41.10** | 60.53 | 87.59 | 77.53 | 60.24 |
+| YOLO26m | 33.59 | 38.80 | 60.35 | 86.96 | 80.83 | 60.10 |
+| RT-DETRv4-S | 37.71 | 21.69 | 58.67 | 90.32 | 89.48 | 59.57 |
+| YOLO26x | 32.57 | 40.48 | 58.66 | 86.33 | 78.74 | 59.35 |
+| YOLO26s | 33.16 | 31.13 | 57.98 | 87.06 | 82.35 | 58.34 |
+
 ## RTX 4090 inference
 
 | Model | FP16 ms ↓ | FP16 img/s ↑ | FP32 ms ↓ | FP32 img/s ↑ |
@@ -42,10 +78,10 @@ The PCB and Penn–Fudan splits measure generalization across board designs and 
 ## Training and evaluation
 
 - **Initialization.** BEAR starts from the FP16 T epoch 131 and S epoch 90 releases. The other checkpoints come from [Ultralytics assets v8.4.0](https://github.com/ultralytics/assets/releases/tag/v8.4.0) and [RT-DETRv4](https://github.com/RT-DETRs/RT-DETRv4/tree/55fefaaed7efe2a5f72d0a18fd4e05965e35c292). [models.py](models.py) uses matching pretrained YOLO parameters and resets DETR class heads and denoising class embeddings. RT-DETRv4 uses its COCO student without a teacher during transfer. Each family keeps its native detection loss.
-- **Sampling.** Seed 42, identical image order and horizontal flips with probability 0.5, OpenCV bilinear resize to 640 × 640, RGB scaled to [0, 1] and BEAR's input normalization. No mosaic, test-time augmentation or multi-scale inference. Each model receives the same number of updates per epoch on a given dataset. Total updates depend on validation progress. Batch 8 with the final incomplete training batch dropped. All evaluation images are retained.
+- **Sampling.** Seed 42, identical image order and horizontal flips with probability 0.5, OpenCV bilinear resize to 640 × 640, RGB scaled to [0, 1] and BEAR's input normalization. No mosaic, test-time augmentation or multi-scale inference. All models receive the same number of updates per epoch on each dataset. Total updates depend on validation progress. Batch 8 with the final incomplete training batch dropped. All evaluation images are retained.
 - **Optimization.** [fit.py](fit.py) uses FP32 parameters, TF32 enabled, AdamW, a peak learning rate of 0.00005 for the backbone and 0.00025 elsewhere, weight decay 0.0001 and gradient norm clipping at 1. Linear warmup lasts two epochs or 250 updates, whichever is shorter. Cosine decay reaches 10% of the peak at epoch 100 and stays there if training continues. Each run uses one GPU. There is no EMA. Training uses BF16 autocast for YOLO and for the BEAR and RT-DETRv4 feature extractors, with FP32 transformer decoders.
-- **Early stopping.** After every epoch, faster-coco-eval 1.8.1 measures validation box AP50–95. A strictly higher unrounded score saves a new best checkpoint and resets patience. Ties count as misses. Training stops after ten consecutive misses with no fixed epoch limit. The best checkpoint alone supplies the final held-out score.
-- **Scoring.** [score.py](score.py) runs pycocotools COCOeval with original image sizes, 10 IoU thresholds from 0.50 through 0.95 and standard maxDets of 100. It keeps up to 300 candidates per image before COCO evaluation. BEAR and RT-DETRv4 use top-scoring query and class pairs. YOLO26 uses the default dense predictions in the pinned package and class-aware NMS at IoU 0.70. Every row uses the same evaluator. AP50 and AP75 are reported separately in [scores.csv](scores.csv).
+- **Early stopping.** After every epoch, faster-coco-eval 1.8.1 measures validation box AP50–95. A strictly higher unrounded score saves a new best checkpoint and resets patience. Ties count as misses. Training stops after ten consecutive misses with no fixed epoch limit. [epochs.csv](epochs.csv) records training loss, validation AP, the running best epoch and elapsed seconds. BEAR S on NEU-DET paused during epoch 4 for the isolated FP16 sweep, so its duration includes the pause. The best checkpoint alone supplies the final held-out score.
+- **Scoring.** [score.py](score.py) runs pycocotools COCOeval with original image sizes, 10 IoU thresholds from 0.50 through 0.95 and standard maxDets of 100. It keeps up to 300 candidates per image before COCO evaluation. BEAR and RT-DETRv4 use top-scoring query and class pairs. YOLO26 uses the default dense predictions in the pinned package and class-aware NMS at IoU 0.70. Every row uses the same evaluator. All held-out AP measurements use FP32 with TF32 enabled. The scoring script records AP50 and AP75 separately.
 - **Scope.** This is one run per model and dataset. Different pretrained backbones, class heads and convergence rates can affect a short comparison. Different patience or a model-specific recipe may change the ranking. Small differences have no uncertainty estimate. COCO release AP and older transfer benchmarks are separate experiments.
 
 ## Reproduction
@@ -72,6 +108,6 @@ bash run.sh 0 report.py --results results-p10
 bash run.sh 0 chart.py
 ```
 
-Each run writes per-epoch validation AP to `logs-p10` and replaces the local best checkpoint only on improvement. To run the fine-tunes in parallel, replace the inner training loop with [suite.sh](suite.sh) after preparing the data and recording all speed benchmarks. Start one worker per GPU, for example `bash suite.sh 0`. Workers claim jobs through directories in `claimed-p10`. An interrupted job can be retried from its COCO checkpoint by removing only that job's empty claim directory after the worker has exited.
+Each run writes per-epoch validation AP to `logs-p10` and replaces the local best checkpoint only on improvement. To run the fine-tunes in parallel, complete data preparation and the speed tests, then run [suite.sh](suite.sh) in place of the nested training loop. Start one worker per GPU, for example `bash suite.sh 0`. Workers claim jobs through directories in `claimed-p10`. An interrupted job can be retried from its COCO checkpoint by removing only that job's empty claim directory after the worker has exited.
 
-Run `python3 report.py --speed-only` for the recorded speed table.
+Run `python3 report.py --speed-only` for the recorded speed table. Use `python3 report.py` to verify the stopping rule and rebuild the complete results.

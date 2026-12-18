@@ -97,8 +97,22 @@ if __name__ == "__main__":
         table(speeds, dict(fp16_ms="FP16 ms ↓", fp16_ips="FP16 img/s ↑",
                            fp32_ms="FP32 ms ↓", fp32_ips="FP32 img/s ↑"))
         raise SystemExit
+    if not args.results and Path("epochs.csv").is_file():
+        with open("epochs.csv", newline="", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                key = row.pop("run")
+                data[key].setdefault("curve", []).append({
+                    k:(int(v) if k in ("epoch","best") else float(v)) for k,v in row.items()
+                })
     rows, records = summarize(data)
     if args.results:
+        with open("epochs.csv", "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f,fieldnames=["run","epoch","loss","ap","best","seconds"],
+                                    lineterminator="\n")
+            writer.writeheader()
+            for k, v in data.items():
+                for row in v.pop("curve",[]):
+                    writer.writerow({"run":k,**row})
         Path("measurements.json").write_text(json.dumps(data, indent=2, sort_keys=True)+"\n")
     for path, items in [("summary.csv", rows), ("scores.csv", records)]:
         with open(path, "w", newline="", encoding="utf-8") as f:

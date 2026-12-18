@@ -1,9 +1,8 @@
 """Rebuild the GitHub comparison plot from the unrounded records."""
-import json
 import math
 from pathlib import Path
 
-from report import summarize
+import csv
 
 COLORS = {"BEAR":"#065F54", "YOLO":"#2359BC", "RT-D":"#A24716"}
 
@@ -70,5 +69,7 @@ def render(rows):
 
 
 if __name__ == "__main__":
-    data = json.loads(Path("measurements.json").read_text())
-    Path("tradeoff.svg").write_text(render(summarize(data)[0]))
+    with open("summary.csv", newline="", encoding="utf-8") as f:
+        rows = [dict(model=r["model"], mean_ap=float(r["mean_ap"]), fp16_ips=float(r["fp16_ips"]))
+                for r in csv.DictReader(f)]
+    Path("tradeoff.svg").write_text(render(rows))
