@@ -14,6 +14,31 @@ from tools.tracking import Tracker
 
 
 class Commands(unittest.TestCase):
+    def test_yolo_options(self):
+        _, args = parse(["train", "data=data.yaml", "lr0=0.0002", "imgsz=640"])
+        self.assertEqual(args["lr"], .0002)
+        self.assertEqual(args["imgsz"], 640)
+        self.assertEqual(parse(["predict", "source=a=b.jpg"])[1]["source"], "a=b.jpg")
+        model = BEAR.__new__(BEAR)
+        for operation, args in [(model.train, ["data.yaml"]), (model.predict, ["image.jpg"]),
+                                (model.track, ["video.mp4"]), (model.export, [])]:
+            with self.assertRaisesRegex(ValueError, "imgsz=640"):
+                operation(*args, imgsz=320)
+        with self.assertRaisesRegex(ValueError, "only one"):
+            model.train("data.yaml", lr=.001, lr0=.001)
+        with self.assertRaisesRegex(ValueError, "positive"):
+            model.train("data.yaml", lr0=float("nan"))
+
+    @patch("bear.model._run")
+    @patch("torch.cuda.is_available", return_value=True)
+    def test_python_lr0(self, available, run):
+        with patch("bear.weights.download", return_value=Path(__file__)):
+            model = BEAR("s")
+        with tempfile.TemporaryDirectory() as tmp:
+            model.train(__file__, lr0=.0002, output=Path(tmp) / "run")
+        args = run.call_args_list[0].args
+        self.assertEqual(args[args.index("--lr") + 1], .0002)
+
     def test_model_filenames(self):
         for key in ("s", "t"):
             name = f"bear2{key}.pt"
@@ -56,6 +81,24 @@ class Commands(unittest.TestCase):
         command = run.call_args.args[0]
         self.assertLess(command.index("--"), command.index("--run"))
         self.assertEqual(run.call_args.kwargs["env"]["CUDA_VISIBLE_DEVICES"], "1,3")
+
+    def test_symlink_release_mapping(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "original"
+            target.mkdir()
+            (target / "config.yml").touch()
+            (target / "source.pt").touch()
+            link = root / "bear2t.pt"
+            try:
+                link.symlink_to(target / "source.pt")
+            except OSError as exc:
+                self.skipTest(str(exc))
+            self.assertEqual(BEAR(link).config.name, "V2-T-ViT.yml")
+            (target / "classes.json").write_text('{"classes":[{"name":"custom"}]}')
+            custom = root / "custom.pt"
+            custom.symlink_to(target / "source.pt")
+            self.assertEqual(BEAR(custom).names[0]["name"], "custom")
 
     def test_local_model_mapping(self):
         with tempfile.TemporaryDirectory() as tmp:

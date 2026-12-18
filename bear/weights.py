@@ -105,16 +105,26 @@ def resolve(model, config=None, classes=None):
     if not path.is_file():
         raise FileNotFoundError(f"Expected bear2t.pt, bear2s.pt or a checkpoint path. Cannot open {path}")
     name = path.name
+    # A symlink can point into the original training folder. Prefer metadata
+    # beside the supplied file over unrelated config.yml files at its target.
+    supplied = path.absolute()
     path = path.resolve()
-    run = path.parent.parent if path.parent.name == "training" else path.parent
+
+    def run_folder(file):
+        return file.parent.parent if file.parent.name == "training" else file.parent
+
+    run = run_folder(supplied)
     if config is None:
         if (run / "config.yml").is_file():
             config = run / "config.yml"
         else:
             key = release_key(name)
-            if key is None:
+            if key is not None:
+                config = ROOT / "configs" / MODELS[key][0]
+            elif (run_folder(path) / "config.yml").is_file():
+                config = run_folder(path) / "config.yml"
+            else:
                 raise ValueError("Pass config=... for a standalone custom checkpoint")
-            config = ROOT / "configs" / MODELS[key][0]
     config = Path(config).resolve(strict=True)
     if classes is None:
         classes = config.parent / "classes.json"

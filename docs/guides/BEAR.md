@@ -2,7 +2,7 @@
 
 [Models and installation](../../README.md) · [中文首页](../../README.zh-CN.md) · [T](../models/BEAR_V2_T.md) · [S](../models/BEAR_V2_S_CN33.md)
 
-Use `bear --help` or `bear track --help` to list options. The CLI accepts both `key=value` and `--key value`. You can also run `python -m bear`. Both release models use a fixed 640 × 640 input.
+Use `bear --help` or `bear track --help` to list options. The CLI accepts both `key=value` and `--key value`. You can also run `python -m bear`. Both release models use a fixed 640 × 640 input. Training, prediction, tracking and export accept `imgsz=640` in either interface and reject other sizes.
 
 ## Select a checkpoint
 
@@ -83,7 +83,7 @@ names: [person, helmet]
 ```
 
 ```bash
-bear train model=bear2s.pt data=data.yaml epochs=30 batch=8 lr=0.0001 device=0 output=runs/helmets
+bear train model=bear2s.pt data=data.yaml epochs=30 batch=8 lr0=0.0001 imgsz=640 device=0 output=runs/helmets
 bear predict model=runs/helmets/training/last.pth source=test.jpg
 bear export model=runs/helmets/training/last.pth format=onnx
 ```
@@ -99,7 +99,7 @@ model.predict("test.jpg", save=True)
 print(model.export(format="onnx"))
 ```
 
-Batch size is global and must divide evenly across selected GPUs. Use `device=0,1` for two GPUs or `device=0` for one. Use `amp=false` for FP32. The launcher prepares normalized annotations and a new class map, transfers compatible features, resets classifier and denoising class parameters, and starts fresh optimizer and EMA state. This is a fine-tuning recipe. The published AP comes from the original COCO training runs. The return value is the path to `training/last.pth`. Look for `training/best_stg1.pth` to use the best validation checkpoint when available.
+Set the base learning rate with `lr0` or `lr` (default `0.0001`). Pass only one of these options. Batch size is global and must divide evenly across selected GPUs. Use `device=0,1` for two GPUs or `device=0` for one. Use `amp=false` for FP32. The launcher prepares normalized annotations and a new class map, transfers compatible features, resets classifier and denoising class parameters, and starts fresh optimizer and EMA state. This is a fine-tuning recipe. The published AP comes from the original COCO training runs. The return value is the path to `training/last.pth`. Look for `training/best_stg1.pth` to use the best validation checkpoint when available.
 
 ## FP16 weights and inference
 

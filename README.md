@@ -31,7 +31,7 @@ Open `runs/predict/` for the annotated image and `results.jsonl`. For detection,
 ```bash
 bear predict model=bear2s.pt source=images/ conf=0.35
 bear track model=bear2t.pt source=video.mp4 tracker=ultralytics-tracker
-bear train model=bear2s.pt data=data.yaml epochs=30 batch=8 device=0
+bear train model=bear2s.pt data=data.yaml epochs=30 batch=8 imgsz=640 lr0=0.0001 device=0
 bear export model=bear2s.pt format=onnx
 ```
 
@@ -43,7 +43,7 @@ Use `tracker=ultralytics-tracker` for appearance matching with BEAR’s P3 featu
 from bear import BEAR
 
 model = BEAR("bear2s.pt")
-result = model("assets/bear-input.jpg", conf=0.35)[0]
+result = model.predict("assets/bear-input.jpg", conf=0.35)[0]
 print(result["detections"])
 
 for frame in model.track("video.mp4", tracker="ultralytics-tracker", stream=True, save=True):
@@ -53,7 +53,7 @@ for frame in model.track("video.mp4", tracker="ultralytics-tracker", stream=True
 ```python
 from bear import BEAR
 
-last = BEAR("bear2s.pt").train(data="data.yaml", epochs=30, batch=8, device=0)
+last = BEAR("bear2s.pt").train(data="data.yaml", epochs=30, batch=8, lr0=1e-4, device=0)
 detector = BEAR(last)
 detector.predict("test.jpg", save=True)
 detector.export(format="onnx")

@@ -34,6 +34,8 @@ def parse(argv):
             p.add_argument("--output")
             continue
         p.add_argument("--model", default="bear2t.pt", help="bear2t.pt, bear2s.pt or a trusted checkpoint path")
+        p.add_argument("--imgsz", type=int, choices=[640], default=640,
+                       help="Fixed input size for released T and S models")
         p.add_argument("--config")
         p.add_argument("--classes")
         p.add_argument("--output", help="New output directory")
@@ -63,7 +65,7 @@ def parse(argv):
     normalized = []
     for arg in argv:
         key, sep, value = arg.partition("=")
-        if sep and key.replace("_", "").replace("-", "").isalpha() and not key.startswith("-"):
+        if sep and key.replace("-", "_").isidentifier() and not key.startswith("-"):
             arg = "--" + key.replace("_", "-") + "=" + value
         normalized.append(arg)
     return parser, vars(parser.parse_args(normalized))

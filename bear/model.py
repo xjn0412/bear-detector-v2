@@ -1,4 +1,5 @@
 """User-facing operations. Training and export isolate process-wide engine settings."""
+import math
 import os
 from pathlib import Path
 import shutil
@@ -37,6 +38,11 @@ def _next(base):
     return path
 
 
+def _check_size(imgsz):
+    if imgsz != 640:
+        raise ValueError("BEAR v2 T and S require imgsz=640")
+
+
 class BEAR:
     """Load a release by size or a checkpoint from a prepared fine-tuning run."""
 
@@ -64,15 +70,17 @@ class BEAR:
             self._device = device
         return self._backend, device
 
-    def predict(self, source, *, conf=.3, device=None, half=False, save=False, output=None, stream=False):
+    def predict(self, source, *, conf=.3, device=None, half=False, save=False, output=None, stream=False, imgsz=640):
         """Return a list of frame records, or a lazy iterator with stream=True."""
+        _check_size(imgsz)
         return self._infer(source, conf, device, half, save, output, stream, None)
 
     __call__ = predict
 
     def track(self, source, *, tracker="bear", conf=None, device=None, half=False, save=False, output=None,
-              stream=False, iou=None, max_age=None):
+              stream=False, iou=None, max_age=None, imgsz=640):
         """Start an independent class-aware tracker for this source."""
+        _check_size(imgsz)
         sys.path.insert(0, str(ROOT))
         from .trackers import canonical_name, make_tracker
         name = canonical_name(tracker)
@@ -91,9 +99,15 @@ class BEAR:
         records = frames(self, source, conf, device, folder, tracker, half)
         return records if stream else list(records)
 
-    def train(self, data, *, epochs=30, batch=8, lr=1e-4, device=None, output=None,
-              amp=True, strict_labels=False):
+    def train(self, data, *, epochs=30, batch=8, lr=None, lr0=None, device=None, output=None,
+              amp=True, strict_labels=False, imgsz=640):
         """Fine-tune from this detector. Batch is global across visible GPUs."""
+        _check_size(imgsz)
+        if lr is not None and lr0 is not None:
+            raise ValueError("Set only one of lr and lr0")
+        lr = lr if lr is not None else (lr0 if lr0 is not None else 1e-4)
+        if not math.isfinite(lr) or lr <= 0:
+            raise ValueError("Learning rate must be finite and positive")
         import torch
         gpu = str(device if device is not None else "cuda").removeprefix("cuda:")
         devices = None if gpu == "cuda" else gpu.split(",")
@@ -118,8 +132,9 @@ class BEAR:
              devices=devices)
         return out / "training/last.pth"
 
-    def export(self, format="onnx", *, output=None, half=False):
+    def export(self, format="onnx", *, output=None, half=False, imgsz=640):
         """Export a graph or a portable weight bundle with its class map."""
+        _check_size(imgsz)
         if format == "pt":
             return self._export_weights(output, half)
         if half:
