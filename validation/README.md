@@ -4,9 +4,14 @@
 
 These are recorded measurements and execution checks, not live training status. Raw evidence files were moved without changing their bytes; paths inside historical JSON are provenance, not guaranteed local paths. / 这些是历史测量和执行记录，并非实时训练状态。原始文件移动时字节保持不变，JSON中的历史路径仅用于溯源。
 
-## Bear v2
+## BEAR v2 T and S
 
-- [Selected Bear v2 L](../docs/models/BEAR_V2_L.md)
+- [COCO T](../docs/models/BEAR_V2_T.md) · [COCO S](../docs/models/BEAR_V2_S_CN33.md)
+- [Transfer AP and FP16 throughput](benchmarks/transfer-20261218/README.md) · [Measurements](benchmarks/transfer-20261218/measurements.json) · [Training curves](benchmarks/transfer-20261218/epochs.csv)
+
+## Archived v2 experiments / 历史实验
+
+- [Earlier Bear v2 L](../docs/models/BEAR_V2_L.md)
 - [Archived L training lineage and checkpoint manifest](training/legacy-l-mix-20261125/README.md)
 - [S CNN–ViT exchange ablation, per-epoch COCO AP and RTX 5090 latency](training/s-exchange-20261130/README.md)
 - [Historical spatial S and all 87 epochs](training/legacy-s-spatial-20261125/README.md)

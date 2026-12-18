@@ -1,5 +1,7 @@
 """CPU regression tests for the shared CLI, downloads and tracker."""
 import hashlib
+from io import BytesIO
+from urllib.error import URLError
 import os
 from pathlib import Path
 import subprocess
@@ -119,6 +121,28 @@ class Commands(unittest.TestCase):
         tracker.update([], [], [])
         tracker.update([], [], [])
         self.assertEqual(tracker.update(box, [.7], [2]), [(0, 3)])
+
+    def test_release_asset_and_cache(self):
+        spec = ("test.yml", "weights/mock", 1, hashlib.sha256(b"good").hexdigest())
+        with tempfile.TemporaryDirectory() as tmp, patch.dict(MODELS, mock=spec), \
+                patch.dict(os.environ, BEAR_REMOTE=""), patch("bear.weights.urlopen") as fetch, \
+                patch("bear.weights.subprocess.run") as git:
+            fetch.return_value = BytesIO(b"bad")
+            with self.assertRaises(ValueError):
+                download("mock", tmp)
+            self.assertFalse((Path(tmp) / "bear2mock.pt").exists())
+            fetch.return_value = BytesIO(b"good")
+            path = download("mock", tmp)
+            self.assertTrue(fetch.call_args.args[0].endswith("/v2.1.0/bear2mock.pt"))
+            self.assertEqual(path.read_bytes(), b"good")
+            self.assertEqual(download("mock", tmp), path)
+            self.assertEqual(fetch.call_count, 2)
+            git.assert_not_called()
+
+    def test_release_unavailable(self):
+        from bear.weights import _release_file
+        with patch("bear.weights.urlopen", side_effect=URLError("offline")):
+            self.assertFalse(_release_file(Path("bear2s.pt")))
 
     def test_fetch_reassembly_and_corruption_guard(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -5,6 +5,12 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+from http.client import IncompleteRead
+from urllib.error import URLError
+from urllib.request import urlopen
+
+RELEASE_URL = "https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0"
+
 
 ROOT = Path(__file__).resolve().parent / "_project"
 if not (ROOT / "tools").is_dir():
@@ -46,6 +52,17 @@ def verify(path, expected):
         raise ValueError(f"SHA-256 mismatch for {path}. Move the file aside and retry.")
 
 
+def _release_file(staged):
+    """Stream a single release asset. Git is a fallback for unavailable assets."""
+    try:
+        with urlopen(f"{RELEASE_URL}/{staged.name}", timeout=60) as response, staged.open("wb") as out:
+            while block := response.read(1 << 20):
+                out.write(block)
+    except (URLError, TimeoutError, ConnectionError, IncompleteRead):
+        return False
+    return True
+
+
 def download(variant, destination=None):
     """Fetch immutable model data without changing branches or overwriting files."""
     key = release_key(variant)
@@ -73,17 +90,18 @@ def download(variant, destination=None):
     remote = os.getenv("BEAR_REMOTE") or (
         "origin" if clone else "https://github.com/xjn0412/bear-detector-v2.git")
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
-        repo = ROOT if clone else Path(tmp)
-        if not clone:
-            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
-        ref = f"refs/bear/{branch}"
-        subprocess.run(["git", "fetch", "--no-tags", "--no-write-fetch-head",
-                        remote, f"refs/heads/{branch}:{ref}"], check=True, cwd=repo)
         staged = Path(tmp) / path.name
-        with staged.open("wb") as stream:
-            for i in range(count):
-                subprocess.run(["git", "cat-file", "blob", f"{ref}:checkpoint/part-{i:03d}"],
-                               cwd=repo, stdout=stream, check=True)
+        if os.getenv("BEAR_REMOTE") or not _release_file(staged):
+            repo = ROOT if clone else Path(tmp)
+            if not clone:
+                subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            ref = f"refs/bear/{branch}"
+            subprocess.run(["git", "fetch", "--no-tags", "--no-write-fetch-head",
+                            remote, f"refs/heads/{branch}:{ref}"], check=True, cwd=repo)
+            with staged.open("wb") as stream:
+                for i in range(count):
+                    subprocess.run(["git", "cat-file", "blob", f"{ref}:checkpoint/part-{i:03d}"],
+                                   cwd=repo, stdout=stream, check=True)
         verify(staged, checksum)
         try:
             os.link(staged, path)

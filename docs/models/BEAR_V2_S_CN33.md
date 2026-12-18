@@ -16,6 +16,8 @@ The release row uses downloaded FP16 weights with default inference arithmetic. 
 
 The release combines the eight EMA shards from epoch 90. It contains the full detector state without optimizer state. Use `bear2s.pt` to select the corresponding configuration automatically.
 
+[Download bear2s.pt](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2s.pt) · [Checksums and licenses](https://github.com/xjn0412/bear-detector-v2/releases/tag/v2.1.0)
+
 ```bash
 bear download model=bear2s.pt
 bear predict model=bear2s.pt source=assets/bear-input.jpg

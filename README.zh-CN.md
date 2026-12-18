@@ -1,6 +1,6 @@
 # BEAR Detector v2
 
-**基于 PyTorch 的目标检测与视频跟踪** · [English](README.md) · [实测对比](#实测对比) · [命令行与 Python](docs/guides/BEAR.md) · [Docker](docs/getting-started/DOCKER_V2.md) · [历史模型](HISTORY.zh-CN.md)
+**基于 PyTorch 的目标检测与视频跟踪** · [English](README.md) · [安装](#安装) · [实测对比](#实测对比) · [命令行与 Python](docs/guides/BEAR.md) · [Docker](#docker) · [历史模型](HISTORY.zh-CN.md)
 
 ## 模型
 
@@ -8,10 +8,37 @@
 
 | 模型 | 主干网络 | 参数量 | 轮次 | 训练 mAP50–95 | 发布版 mAP50–95 | FP16 权重 |
 |---|---|---:|---:|---:|---:|---|
-| [bear2t.pt](docs/models/BEAR_V2_T.md) | ViT-T+ 与局部 CNN | 18.53M | 131 | 53.36 | **53.37** | [37.4 MB](https://github.com/xjn0412/bear-detector-v2/tree/weights/bear2t-fp16/checkpoint) |
-| [bear2s.pt](docs/models/BEAR_V2_S_CN33.md) | ConvNeXt-S + ViT-S+ | 51.37M | 90 | 58.59 | **58.53** | [103.3 MB](https://github.com/xjn0412/bear-detector-v2/tree/weights/bear2s-fp16/checkpoint) |
+| [bear2t.pt](docs/models/BEAR_V2_T.md) | ViT-T+ 与局部 CNN | 18.53M | 131 | 53.36 | **53.37** | [下载 · 37.4 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2t.pt) |
+| [bear2s.pt](docs/models/BEAR_V2_S_CN33.md) | ConvNeXt-S + ViT-S+ | 51.37M | 90 | 58.59 | **58.53** | [下载 · 103.3 MB](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2s.pt) |
 
 两款模型均以 FP16 格式发布，可直接用于推理、跟踪、微调和导出。表中列出所选轮次的 EMA 验证成绩及发布权重在全部 5,000 张 COCO val2017 图片上的独立复测成绩。检测训练使用 COCO train2017 标注及预训练或蒸馏主干。点击模型名称可查看逐轮记录。
+
+[SHA-256](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/SHA256SUMS) · [许可和第三方声明](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/BEAR-notices.zip)
+
+## Docker
+
+镜像内含两款 FP16 模型、内置跟踪器和 ONNX 导出工具，可离线推理。使用 NVIDIA GPU 运行示例，结果保存在当前目录下的 `runs/predict/`。
+
+```bash
+docker pull ghcr.io/xjn0412/bear-detector-v2:cu130
+docker run --rm --network none --gpus all -v "$PWD:/workspace" ghcr.io/xjn0412/bear-detector-v2:cu130 \
+  bear predict model=bear2s.pt source=/opt/bear/assets/bear-input.jpg half=true
+```
+
+[CPU 推理、挂载数据集与可选的 TensorRT 和 Ultralytics 跟踪器](docs/getting-started/DOCKER_V2.md)
+
+## 安装
+
+请使用 Python 3.10 及以上版本，并提前安装相互兼容的 PyTorch 和 torchvision。首次运行会自动下载所选权重并校验 SHA-256。
+
+```bash
+git clone --single-branch https://github.com/xjn0412/bear-detector-v2.git
+cd bear-detector-v2
+python -m pip install -e ".[export]"
+bear predict model=bear2t.pt source=assets/bear-input.jpg
+```
+
+标注图和 `results.jsonl` 保存在 `runs/predict/`。仅使用检测、训练和内置跟踪器时，可使用 `python -m pip install -e .` 安装。
 
 ## 实测对比
 
@@ -70,29 +97,16 @@
 
 [评测方法与代码](validation/benchmarks/transfer-20261218/README.md) · [吞吐量 CSV](validation/benchmarks/transfer-20261218/throughput.csv) · [全部 50 项结果](validation/benchmarks/transfer-20261218/scores.csv) · [汇总 CSV](validation/benchmarks/transfer-20261218/summary.csv)
 
-## 安装
-
-请使用 Python 3.10 及以上版本，并提前安装相互兼容的 PyTorch 和 torchvision。首次运行会通过 Git 自动下载权重并校验 SHA-256，需要仓库读取权限。
-
-```bash
-git clone --single-branch https://github.com/xjn0412/bear-detector-v2.git
-cd bear-detector-v2
-python -m pip install -e ".[export,tracking]"
-bear predict model=bear2t.pt source=assets/bear-input.jpg
-```
-
-标注图和 `results.jsonl` 保存在 `runs/predict/`。仅使用检测、训练和内置跟踪器时，可使用 `python -m pip install -e .` 安装。
-
 ## 命令行
 
 ```bash
 bear predict model=bear2s.pt source=images/ conf=0.35
-bear track model=bear2t.pt source=video.mp4 tracker=ultralytics-tracker
+bear track model=bear2t.pt source=video.mp4 tracker=bear
 bear train model=bear2s.pt data=data.yaml epochs=30 batch=8 imgsz=640 lr0=0.0001 device=0
 bear export model=bear2s.pt format=onnx
 ```
 
-使用 `tracker=ultralytics-tracker` 可结合 BEAR 的 P3 特征保持目标 ID。还可选择 `bytetrack`、`botsort` 或默认的 `bear`。[跟踪器选择](docs/guides/BEAR.md#choosing-a-tracker) · [FP16 精度和速度](docs/guides/BEAR.md#fp16-weights-and-inference)
+使用 `python -m pip install -e ".[tracking]"` 安装扩展跟踪器。选择 `tracker=ultralytics-tracker` 可结合 BEAR 的 P3 特征保持目标 ID。还可选择 `bytetrack`、`botsort` 或默认的 `bear`。[跟踪器选择](docs/guides/BEAR.md#choosing-a-tracker) · [FP16 精度和速度](docs/guides/BEAR.md#fp16-weights-and-inference)
 
 ## Python
 
@@ -103,7 +117,7 @@ model = BEAR("bear2s.pt")
 result = model.predict("assets/bear-input.jpg", conf=0.35)[0]
 print(result["detections"])
 
-for frame in model.track("video.mp4", tracker="ultralytics-tracker", stream=True, save=True):
+for frame in model.track("video.mp4", tracker="bear", stream=True, save=True):
     print(frame["frame"], [d["track_id"] for d in frame["detections"]])
 ```
 

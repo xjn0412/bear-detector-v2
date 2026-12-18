@@ -1,40 +1,51 @@
-# BEAR v2 Docker image
+# Run BEAR v2 in Docker
 
-The CUDA image includes the two FP16 checkpoints, all four tracking backends, PyTorch, torchvision, OpenCV, ONNX Runtime and TensorRT 10.13.3.9.post1. The weights are verified at build time. Runtime requires no network access or GitHub credentials. Keep the image private and observe the [license](../../LICENSE.md) and [third-party terms](../../THIRD_PARTY.md).
+[Quick start](../../README.md) · [CLI and Python](../guides/BEAR.md) · [Model files](https://github.com/xjn0412/bear-detector-v2/releases/tag/v2.1.0)
 
-## Build from the repository root
+The Linux x86-64 image includes both FP16 checkpoints, PyTorch with CUDA 13, the built-in BEAR tracker and ONNX export. The publisher verifies both SHA-256 hashes and runs detection on a sample image with networking disabled before pushing the image. The model licenses and notices are in `/opt/bear`. See [non-commercial terms](../../LICENSE.md) and [third-party licenses](../../THIRD_PARTY.md).
 
-Use Linux x86-64 with Docker BuildKit. The download step needs Python 3.10+, Git and read access to the weight branches. It uses only the Python standard library. The repository's existing Dockerfile and publishing workflow are separate from this local build.
+## Pull and predict
+
+```bash
+IMAGE=ghcr.io/xjn0412/bear-detector-v2:cu130
+docker pull "$IMAGE"
+docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
+  bear predict model=bear2s.pt source=/opt/bear/assets/bear-input.jpg half=true
+```
+
+Mount your working directory at `/workspace` to keep predictions, training checkpoints and exports on the host. The first command below runs on the CPU. GPU use requires NVIDIA Container Toolkit and a CUDA 13 compatible driver.
+
+```bash
+docker run --rm --network none -v "$PWD:/workspace" "$IMAGE" \
+  bear predict model=bear2t.pt source=/opt/bear/assets/bear-input.jpg device=cpu
+
+docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
+  bear track model=bear2t.pt source=video.mp4 tracker=bear
+
+docker run --rm --gpus all --shm-size=8g -v "$PWD:/workspace" "$IMAGE" \
+  bear train model=bear2s.pt data=data.yaml device=0 epochs=30 batch=8
+
+docker run --rm --gpus all -v "$PWD:/workspace" "$IMAGE" \
+  bear export model=bear2s.pt format=onnx
+```
+
+Keep the dataset YAML and its referenced paths accessible inside the mount. The image resolves the bundled models from `/opt/bear/weights`. A file in the working directory named `bear2t.pt` or `bear2s.pt` takes precedence and must pass the official checksum check.
+
+## Build from source
+
+From the project root, use Python 3.10+ and Docker BuildKit. This matches the published feature set.
 
 ```bash
 python3 -m bear download model=bear2t.pt output=weights/release
 python3 -m bear download model=bear2s.pt output=weights/release
-docker build -f Dockerfile.v2 -t bear-detector-v2:cu130 .
+docker build -f Dockerfile.v2 --build-arg WITH_TRACKING=0 --build-arg WITH_TENSORRT=0 \
+  -t bear-detector-v2:cu130 .
 ```
 
-Use `--build-arg WITH_TRACKING=0` to build with only the built-in BEAR tracker. Use `--build-arg WITH_TENSORRT=0` to omit the optional engine builder. CUDA inference and training require an NVIDIA driver compatible with CUDA 13 and NVIDIA Container Toolkit. To test on CPU, omit `--gpus all` and use `device=cpu`.
-
-## Run
-
-The image starts in `/workspace`. Mount a working directory there so predictions, training checkpoints and exports persist on the host.
+The default local build below includes Ultralytics Tracker, ByteTrack, BoT-SORT and TensorRT. Review their respective terms before using or redistributing them. The [benchmark](../../validation/benchmarks/transfer-20261218/README.md) uses a local build with the tracking extra to run YOLO26.
 
 ```bash
-docker run --rm --network none --gpus all -v "$PWD:/workspace" bear-detector-v2:cu130 \
-  bear predict model=bear2s.pt source=/opt/bear/assets/bear-input.jpg half=true
-
-docker run --rm --network none --gpus all -v "$PWD:/workspace" bear-detector-v2:cu130 \
-  bear track model=bear2t.pt source=video.mp4 tracker=ultralytics-tracker
-
-docker run --rm --gpus all --shm-size=8g -v "$PWD:/workspace" bear-detector-v2:cu130 \
-  bear train model=bear2s.pt data=data.yaml device=0 epochs=30 batch=8
-
-docker run --rm --gpus all -v "$PWD:/workspace" bear-detector-v2:cu130 \
+docker build -f Dockerfile.v2 -t bear-detector-v2:full .
+docker run --rm --gpus all -v "$PWD:/workspace" bear-detector-v2:full \
   bear export model=bear2s.pt format=engine
-```
-
-Use a dataset YAML with paths visible inside the container. When moving the image to another Linux x86-64 host, save and load it with Docker.
-
-```bash
-docker save bear-detector-v2:cu130 | gzip -1 > bear-v2-cu130.tar.gz
-docker load -i bear-v2-cu130.tar.gz
 ```

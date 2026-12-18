@@ -19,6 +19,8 @@ Use `configs/V2-T-ViT.yml` for these weights. The existing `configs/V2-T.yml` de
 
 Follow the [installation instructions](../../README.md#install), then run these commands from the repository root.
 
+[Download bear2t.pt](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/bear2t.pt) · [Checksums and licenses](https://github.com/xjn0412/bear-detector-v2/releases/tag/v2.1.0)
+
 ```bash
 bear download model=bear2t.pt
 bear predict model=bear2t.pt source=assets/bear-input.jpg
