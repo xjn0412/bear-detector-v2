@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/container.yml']
+    paths: ['.github/workflows/container.yml', 'Dockerfile.v2', 'runtime.py', 'tools/export_engine.py', 'large_backbone.py']
 concurrency:
   group: bear-v2-release
   cancel-in-progress: false

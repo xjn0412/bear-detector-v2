@@ -9,7 +9,7 @@ torch.backends.mha.set_fastpath_enabled(False)
 if not a.build_only:
  cfg,core=load_model(a.config,a.checkpoint,deploy=True)
  backbone_name=type(core.backbone).__name__
- v2=backbone_name in ('FourScaleHybrid','BearTinyBackbone','BearSmallBackbone')
+ v2=backbone_name in ('FourScaleHybrid','BearTinyBackbone','BearSmallBackbone','BearLargeBackbone')
  m=Inference.create(core,cfg.postprocessor,amp=False,checked=False)
  x=torch.zeros(1,3,640,640);sz=torch.tensor([[640,640]],dtype=torch.int64)
  from portable_sampling import grid_sample as portable_grid_sample
@@ -21,7 +21,7 @@ if not a.build_only:
  onnx.checker.check_model(str(out/'model.onnx'))
  report={'checkpoint_sha256':digest(a.checkpoint),'onnx_sha256':digest(out/'model.onnx'),'architecture':'v2' if v2 else 'v1','classes':int(cfg.yaml_cfg['num_classes']),'shape':[1,3,640,640],'size_order':'width,height','precision':'FP32 ONNX graph; v2 context/projections/decoder protected in mixed TensorRT' if v2 else 'FP16 bulk; P5 projection, decoder and sensitive reductions FP32','accuracy_validated':False,'runtime_fallback_exported':False,'rebuild_required_for_p5_fp32':True,'sampling':'explicit bilinear GatherElements; no ONNX GridSample'}
  report['backbone']=backbone_name
- if backbone_name in ('BearTinyBackbone','BearSmallBackbone'):
+ if backbone_name in ('BearTinyBackbone','BearSmallBackbone','BearLargeBackbone'):
   report.update(precision='FP32 ONNX graph',rebuild_required_for_p5_fp32=False)
 else:
  report=json.loads((out/'export.json').read_text())
@@ -42,7 +42,7 @@ if a.build:
  config=builder.create_builder_config();config.set_memory_pool_limit(trt.MemoryPoolType.WORKSPACE,2<<30)
  if a.precision!='fp32':config.set_flag(trt.BuilderFlag.FP16)
  config.set_flag(trt.BuilderFlag.OBEY_PRECISION_CONSTRAINTS);config.clear_flag(trt.BuilderFlag.TF32);config.builder_optimization_level=3
- current=report.get('backbone') in ('BearTinyBackbone','BearSmallBackbone')
+ current=report.get('backbone') in ('BearTinyBackbone','BearSmallBackbone','BearLargeBackbone')
  protected=[];decoder=[];p5_convolutions=[];context_layers=[];projection_convolutions=[]
  sensitive=[trt.LayerType.SOFTMAX,trt.LayerType.REDUCE]
  if hasattr(trt.LayerType,'NORMALIZATION'):sensitive.append(trt.LayerType.NORMALIZATION)
@@ -53,7 +53,8 @@ if a.build:
   v2=report.get('architecture')=='v2' and not current
   p5='backbone' in scope and ('projections.3' if v2 else 'projections.2') in scope
   if current:
-   p5='backbone' in scope and ('proj_c4' if report['backbone']=='BearTinyBackbone' else 'p5') in scope
+   projection={'BearTinyBackbone':'proj_c4','BearSmallBackbone':'p5','BearLargeBackbone':'taps.2'}[report['backbone']]
+   p5='backbone' in scope and projection in scope
   v2_context=v2 and 'backbone.context' in scope
   v2_projection=v2 and 'backbone.projections' in scope
   v2_fusion=v2 and 'backbone' in scope and 'backbone.body' not in scope

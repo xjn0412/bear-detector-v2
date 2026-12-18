@@ -97,7 +97,7 @@ def wrap_model(model,sync_bn=False,dist_mode='ddp',find_unused_parameters=True,*
     model=install_precision_policy(model, os.getenv("BEAR_PRECISION", "auto"))
     if os.getenv('CHANNELS_LAST','1')=='1':model=model.to(memory_format=torch.channels_last)
     if sync_bn:
-        if type(model.backbone).__name__ not in ('BearTinyBackbone', 'BearSmallBackbone'):
+        if type(model.backbone).__name__ not in ('BearTinyBackbone', 'BearSmallBackbone', 'BearLargeBackbone'):
             raise ValueError('The optimized configuration uses local normalization')
         if dist_utils.is_dist_available_and_initialized():
             model = nn.SyncBatchNorm.convert_sync_batchnorm(model)
