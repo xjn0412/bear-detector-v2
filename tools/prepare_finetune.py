@@ -11,7 +11,7 @@ def main():
  p.add_argument('--strict-labels',action='store_true',help='YOLO: reject missing label files rather than treating as background')
  p.add_argument('--epochs',type=int,default=30);p.add_argument('--batch',type=int,default=8);p.add_argument('--lr',type=float,default=1e-4)
  a=p.parse_args()
- if a.epochs<2 or a.batch<1 or a.lr<=0:raise ValueError('Invalid training settings')
+ if a.epochs<1 or a.batch<1 or a.lr<=0:raise ValueError('Invalid training settings')
  coco_args=[a.train_json,a.val_json,a.train_images,a.val_images]
  if a.data and any(coco_args):p.error('Use --data OR the four COCO arguments')
  if not a.data and not all(coco_args):p.error('Provide --data or all four COCO arguments')

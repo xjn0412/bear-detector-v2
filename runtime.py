@@ -96,7 +96,11 @@ def wrap_model(model,sync_bn=False,dist_mode='ddp',find_unused_parameters=True,*
     model=optimize_query_attention(model)
     model=install_precision_policy(model, os.getenv("BEAR_PRECISION", "auto"))
     if os.getenv('CHANNELS_LAST','1')=='1':model=model.to(memory_format=torch.channels_last)
-    if sync_bn:raise ValueError('The optimized configuration uses local normalization')
+    if sync_bn:
+        if type(model.backbone).__name__ not in ('BearTinyBackbone', 'BearSmallBackbone'):
+            raise ValueError('The optimized configuration uses local normalization')
+        if dist_utils.is_dist_available_and_initialized():
+            model = nn.SyncBatchNorm.convert_sync_batchnorm(model)
     if dist_utils.is_dist_available_and_initialized():
         rank=dist_utils.get_rank()
         model=nn.parallel.DistributedDataParallel(model,device_ids=[rank],output_device=rank,
@@ -130,6 +134,8 @@ def optimizer_groups(cfg,model):
         if not p.requires_grad:continue
         assert id(p) not in seen;seen.add(id(p))
         lr=cfg['lr']
+        if name.startswith(('backbone.dinov3.', 'backbone.vit.', 'backbone.cnn.')):
+            lr *= 0.1
         if name.startswith('backbone.body.'):
             # Stage-wise decay protects the pretrained early convolutional stages.
             depth=4

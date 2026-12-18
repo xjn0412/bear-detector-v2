@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bear-detector-v2"
+version = "2.0.0"
+description = "BEAR v2 detection and tracking"
+requires-python = ">=3.10"
+dynamic = ["dependencies"]
+
+[project.optional-dependencies]
+export = ["onnx==1.19.1", "onnxruntime==1.23.2"]
+
+[project.scripts]
+bear = "bear.cli:main"
+
+[tool.setuptools]
+packages = ["bear", "bear._project"]
+package-dir = {"bear._project" = "."}
+include-package-data = false
+
+[tool.setuptools.package-data]
+"bear._project" = ["source/**/*.py", "configs/*.yml", "configs/*.json", "tools/*.py", "licenses/*", "source/LICENSE.md", "THIRD_PARTY.md"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}

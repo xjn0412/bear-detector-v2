@@ -10,3 +10,5 @@ tensorboard>=2.16,<3
 calflops>=0.3.2,<1
 transformers>=4.51,<5
 safetensors>=0.4,<1
+
+opencv-python-headless>=4.9,<5
