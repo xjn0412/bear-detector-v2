@@ -24,7 +24,7 @@ def pixels(folder, row):
 
 def normalize(x, name):
     x = x.float().div_(255)
-    if name.startswith("bear"):
+    if name.startswith(("bear", "h2detr")):
         x = (x - x.new_tensor([.485, .456, .406]).view(1,3,1,1)) / x.new_tensor(
             [.229, .224, .225]).view(1,3,1,1)
     return x

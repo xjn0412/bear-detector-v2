@@ -1,0 +1,210 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="984" viewBox="0 0 1600 984" role="img" aria-labelledby="title desc">
+<title id="title">BEAR v2 detection architecture at 640 pixels</title>
+<desc id="desc">A local convolutional branch and early ViT features feed P3. Middle and late ViT features feed P4 and P5. Top-down and bottom-up fusion supply a 300-query decoder. The table compares the T, S and L releases.</desc>
+<defs>
+<marker id="t" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#006D63"/></marker>
+<marker id="b" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#244DB0"/></marker>
+<marker id="p" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#6841A4"/></marker>
+<marker id="n" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#435F73"/></marker>
+</defs><g font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="1" y="1" width="1598" height="982" rx="20" fill="#FBFDFE" stroke="#CADAE4" stroke-width="1.6"/>
+<text x="40" y="62" font-size="42" text-anchor="start" fill="#112E45" font-weight="700" letter-spacing="0">BEAR v2</text>
+<text x="264" y="61" font-size="34" text-anchor="start" fill="#435F73" font-weight="400" letter-spacing="0">Detection architecture</text>
+<text x="1559" y="57" font-size="23" text-anchor="end" fill="#006D63" font-weight="700" letter-spacing="0">640 × 640   /   COCO</text>
+<path d="M40 92H1560" fill="none" stroke="#CADAE4" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="40" y="139" font-size="19" text-anchor="start" fill="#435F73" font-weight="700" letter-spacing="1.5">01   INPUT</text>
+<text x="223" y="139" font-size="19" text-anchor="start" fill="#435F73" font-weight="700" letter-spacing="1.5">02   BACKBONE</text>
+<text x="540" y="139" font-size="19" text-anchor="start" fill="#435F73" font-weight="700" letter-spacing="1.5">03   PYRAMID</text>
+<text x="898" y="139" font-size="19" text-anchor="start" fill="#435F73" font-weight="700" letter-spacing="1.5">04   FUSION</text>
+<text x="1252" y="139" font-size="19" text-anchor="start" fill="#435F73" font-weight="700" letter-spacing="1.5">05   DETECTION</text>
+<rect x="40" y="320" width="120" height="154" rx="13" fill="white" stroke="#CADAE4" stroke-width="1.6"/>
+<rect x="75" y="343" width="65" height="62" rx="5" fill="#C6D6FE" stroke="#14394D" stroke-width="2"/>
+<rect x="68" y="350" width="65" height="62" rx="5" fill="#98DED3" stroke="#14394D" stroke-width="2"/>
+<rect x="61" y="357" width="65" height="62" rx="5" fill="#FFFFFF" stroke="#14394D" stroke-width="2"/>
+<rect x="68" y="364" width="8" height="8" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="68" y="374" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="68" y="384" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="68" y="394" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="68" y="404" width="8" height="8" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="78" y="364" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="78" y="374" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="78" y="384" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="78" y="394" width="8" height="8" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="78" y="404" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="88" y="364" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="88" y="374" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="88" y="384" width="8" height="8" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="88" y="394" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="88" y="404" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="98" y="364" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="98" y="374" width="8" height="8" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="98" y="384" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="98" y="394" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="98" y="404" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="108" y="364" width="8" height="8" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="108" y="374" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="108" y="384" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="108" y="394" width="8" height="8" rx="1" fill="#006D63" stroke="none" stroke-width="1.6"/>
+<rect x="108" y="404" width="8" height="8" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<text x="100" y="452" font-size="23" text-anchor="middle" fill="#14394D" font-weight="700" letter-spacing="0">RGB</text>
+<path d="M160 397H191V229H221" fill="none" stroke="#435F73" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#n)"/>
+<path d="M191 397H221" fill="none" stroke="#435F73" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#n)"/>
+<circle cx="191" cy="397" r="4.5" fill="#435F73"/>
+<rect x="223" y="170" width="262" height="118" rx="13" fill="#E3F5F1" stroke="#95CCC4" stroke-width="1.6"/>
+<text x="244" y="209" font-size="26" text-anchor="start" fill="#006D63" font-weight="700" letter-spacing="0">Local CNN</text>
+<text x="244" y="244" font-size="22" text-anchor="start" fill="#14394D" font-weight="400" letter-spacing="0">80 × 80 features</text>
+<text x="244" y="271" font-size="19" text-anchor="start" fill="#435F73" font-weight="400" letter-spacing="0">Stride 8</text>
+<rect x="223" y="312" width="262" height="309" rx="13" fill="#ECF1FF" stroke="#B7C7F2" stroke-width="1.6"/>
+<text x="244" y="351" font-size="21" text-anchor="start" fill="#244DB0" font-weight="700" letter-spacing="0">Vision transformer</text>
+<text x="244" y="381" font-size="20" text-anchor="start" fill="#14394D" font-weight="400" letter-spacing="0">16 × 16 patches</text>
+<path d="M244 400H464" fill="none" stroke="#BBCBEC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="245" y="426" width="7" height="7" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="245" y="435" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="245" y="444" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="245" y="453" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="254" y="426" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="254" y="435" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="254" y="444" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="254" y="453" width="7" height="7" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="263" y="426" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="263" y="435" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="263" y="444" width="7" height="7" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="263" y="453" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="272" y="426" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="272" y="435" width="7" height="7" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="272" y="444" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="272" y="453" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<text x="294" y="448" font-size="20" text-anchor="start" fill="#244DB0" font-weight="700" letter-spacing="0">Early</text>
+<text x="464" y="448" font-size="19" text-anchor="end" fill="#14394D" font-weight="400" letter-spacing="0">40 × 40</text>
+<rect x="245" y="497" width="7" height="7" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="245" y="506" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="245" y="515" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="245" y="524" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="254" y="497" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="254" y="506" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="254" y="515" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="254" y="524" width="7" height="7" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="263" y="497" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="263" y="506" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="263" y="515" width="7" height="7" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="263" y="524" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="272" y="497" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="272" y="506" width="7" height="7" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="272" y="515" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="272" y="524" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<text x="294" y="519" font-size="20" text-anchor="start" fill="#244DB0" font-weight="700" letter-spacing="0">Middle</text>
+<text x="464" y="519" font-size="19" text-anchor="end" fill="#14394D" font-weight="400" letter-spacing="0">40 × 40</text>
+<rect x="245" y="568" width="7" height="7" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="245" y="577" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="245" y="586" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="245" y="595" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="254" y="568" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="254" y="577" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="254" y="586" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="254" y="595" width="7" height="7" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="263" y="568" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="263" y="577" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="263" y="586" width="7" height="7" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="263" y="595" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="272" y="568" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="272" y="577" width="7" height="7" rx="1" fill="#95CBD5" stroke="none" stroke-width="1.6"/>
+<rect x="272" y="586" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<rect x="272" y="595" width="7" height="7" rx="1" fill="#244DB0" stroke="none" stroke-width="1.6"/>
+<text x="294" y="590" font-size="20" text-anchor="start" fill="#244DB0" font-weight="700" letter-spacing="0">Late</text>
+<text x="464" y="590" font-size="19" text-anchor="end" fill="#14394D" font-weight="400" letter-spacing="0">40 × 40</text>
+<path d="M485 207H538" fill="none" stroke="#006D63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#t)"/>
+<path d="M485 442H508V256H538" fill="none" stroke="#244DB0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#b)"/>
+<path d="M485 513H519V400H538" fill="none" stroke="#244DB0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#b)"/>
+<path d="M485 584H513V561H538" fill="none" stroke="#244DB0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#b)"/>
+<rect x="540" y="170" width="282" height="118" rx="13" fill="white" stroke="#CADAE4" stroke-width="1.6"/>
+<text x="558" y="207" font-size="25" text-anchor="start" fill="#006D63" font-weight="700" letter-spacing="0">P3</text>
+<text x="803" y="207" font-size="21" text-anchor="end" fill="#112E45" font-weight="700" letter-spacing="0">80 × 80 × C</text>
+<text x="558" y="240" font-size="21" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">Early ↑2× and local</text>
+<text x="558" y="269" font-size="20" text-anchor="start" fill="#435F73" font-weight="400" letter-spacing="0">Concat → 1×1 conv</text>
+<rect x="540" y="341" width="282" height="118" rx="13" fill="white" stroke="#CADAE4" stroke-width="1.6"/>
+<text x="558" y="378" font-size="25" text-anchor="start" fill="#006D63" font-weight="700" letter-spacing="0">P4</text>
+<text x="803" y="378" font-size="21" text-anchor="end" fill="#112E45" font-weight="700" letter-spacing="0">40 × 40 × C</text>
+<text x="558" y="411" font-size="21" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">Middle projection</text>
+<text x="558" y="440" font-size="20" text-anchor="start" fill="#435F73" font-weight="400" letter-spacing="0">Attention on L</text>
+<rect x="540" y="502" width="282" height="118" rx="13" fill="white" stroke="#CADAE4" stroke-width="1.6"/>
+<text x="558" y="539" font-size="25" text-anchor="start" fill="#006D63" font-weight="700" letter-spacing="0">P5</text>
+<text x="803" y="539" font-size="21" text-anchor="end" fill="#112E45" font-weight="700" letter-spacing="0">20 × 20 × C</text>
+<text x="558" y="572" font-size="21" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">Late downsample</text>
+<text x="558" y="601" font-size="20" text-anchor="start" fill="#435F73" font-weight="400" letter-spacing="0">Attention on T, S, L</text>
+<rect x="868" y="170" width="337" height="451" rx="13" fill="#F2EEF9" stroke="#D7CAEB" stroke-width="1.6"/>
+<path d="M822 229H884" fill="none" stroke="#006D63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#t)"/>
+<path d="M1004 229H1070" fill="none" stroke="#6841A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#p)"/>
+<path d="M1187 229H1250" fill="none" stroke="#6841A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#p)"/>
+<path d="M822 400H884" fill="none" stroke="#006D63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#t)"/>
+<path d="M1004 400H1070" fill="none" stroke="#6841A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#p)"/>
+<path d="M1187 400H1250" fill="none" stroke="#6841A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#p)"/>
+<path d="M822 561H884" fill="none" stroke="#006D63" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#t)"/>
+<path d="M1004 561H1070" fill="none" stroke="#6841A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#p)"/>
+<path d="M1187 561H1250" fill="none" stroke="#6841A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#p)"/>
+<path d="M945 369V262" fill="none" stroke="#6841A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#p)"/>
+<path d="M1129 229V367" fill="none" stroke="#6841A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#p)"/>
+<text x="1037" y="309" font-size="19" text-anchor="middle" fill="#6841A4" font-weight="700" letter-spacing="0">↑ 2× up</text>
+<text x="1037" y="335" font-size="18" text-anchor="middle" fill="#6841A4" font-weight="700" letter-spacing="0">↓ 2× down</text>
+<path d="M945 561V433" fill="none" stroke="#6841A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#p)"/>
+<path d="M1129 431V528" fill="none" stroke="#6841A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#p)"/>
+<text x="1037" y="475" font-size="19" text-anchor="middle" fill="#6841A4" font-weight="700" letter-spacing="0">↑ 2× up</text>
+<text x="1037" y="501" font-size="18" text-anchor="middle" fill="#6841A4" font-weight="700" letter-spacing="0">↓ 2× down</text>
+<rect x="887" y="199" width="116" height="60" rx="10" fill="white" stroke="#BCACDA" stroke-width="1.6"/>
+<text x="945" y="236" font-size="22" text-anchor="middle" fill="#6841A4" font-weight="700" letter-spacing="0">Fuse</text>
+<rect x="887" y="370" width="116" height="60" rx="10" fill="white" stroke="#BCACDA" stroke-width="1.6"/>
+<text x="945" y="407" font-size="22" text-anchor="middle" fill="#6841A4" font-weight="700" letter-spacing="0">Fuse</text>
+<rect x="1071" y="370" width="116" height="60" rx="10" fill="white" stroke="#BCACDA" stroke-width="1.6"/>
+<text x="1129" y="407" font-size="22" text-anchor="middle" fill="#6841A4" font-weight="700" letter-spacing="0">Fuse</text>
+<rect x="1071" y="531" width="116" height="60" rx="10" fill="white" stroke="#BCACDA" stroke-width="1.6"/>
+<text x="1129" y="568" font-size="22" text-anchor="middle" fill="#6841A4" font-weight="700" letter-spacing="0">Fuse</text>
+<path d="M887 561H1004 M1071 229H1187" fill="none" stroke="#6841A4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="945" cy="561" r="7" fill="#6841A4"/>
+<circle cx="1129" cy="229" r="7" fill="#6841A4"/>
+<rect x="1252" y="170" width="308" height="451" rx="13" fill="#14394D" stroke="none" stroke-width="1.6"/>
+<text x="1406" y="213" font-size="28" text-anchor="middle" fill="white" font-weight="700" letter-spacing="0">DEIM decoder</text>
+<text x="1406" y="249" font-size="22" text-anchor="middle" fill="#D0E8F1" font-weight="400" letter-spacing="0">300 object queries</text>
+<path d="M1278 272H1534" fill="none" stroke="#527887" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1406" y="314" font-size="22" text-anchor="middle" fill="white" font-weight="700" letter-spacing="0">Self-attention</text>
+<text x="1406" y="348" font-size="21" text-anchor="middle" fill="white" font-weight="700" letter-spacing="0">Deformable attention</text>
+<text x="1406" y="379" font-size="20" text-anchor="middle" fill="#9BE1D3" font-weight="700" letter-spacing="0">P3 / P4 / P5</text>
+<text x="1406" y="407" font-size="20" text-anchor="middle" fill="#9BE1D3" font-weight="400" letter-spacing="0">3 / 6 / 3 points</text>
+<text x="1406" y="446" font-size="21" text-anchor="middle" fill="white" font-weight="700" letter-spacing="0">Feed-forward layer</text>
+<path d="M1278 473H1534" fill="none" stroke="#527887" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1406" y="512" font-size="21" text-anchor="middle" fill="#9BE1D3" font-weight="700" letter-spacing="0">COCO outputs</text>
+<text x="1406" y="552" font-size="21" text-anchor="middle" fill="white" font-weight="400" letter-spacing="0">300 × 80 class logits</text>
+<text x="1406" y="587" font-size="21" text-anchor="middle" fill="white" font-weight="400" letter-spacing="0">300 × 4 box values</text>
+<text x="40" y="682" font-size="27" text-anchor="start" fill="#112E45" font-weight="700" letter-spacing="0">Model variants</text>
+<text x="1558" y="681" font-size="20" text-anchor="end" fill="#435F73" font-weight="400" letter-spacing="0">C = pyramid channels   ·   ViT blocks are numbered from 1</text>
+<rect x="40" y="704" width="1520" height="234" rx="12" fill="white" stroke="#CADAE4" stroke-width="1.6"/>
+<rect x="41" y="705" width="1518" height="52" rx="10" fill="#E7EFF4" stroke="none" stroke-width="1.6"/>
+<rect x="41" y="746" width="1518" height="11" rx="0" fill="#E7EFF4" stroke="none" stroke-width="1.6"/>
+<rect x="41" y="817" width="1518" height="60" rx="0" fill="#F5F9FC" stroke="none" stroke-width="1.6"/>
+<text x="62" y="739" font-size="20" text-anchor="start" fill="#435F73" font-weight="700" letter-spacing="0">Model</text>
+<text x="184" y="739" font-size="20" text-anchor="start" fill="#435F73" font-weight="700" letter-spacing="0">ViT / width</text>
+<text x="402" y="739" font-size="20" text-anchor="start" fill="#435F73" font-weight="700" letter-spacing="0">ViT blocks</text>
+<text x="642" y="739" font-size="20" text-anchor="start" fill="#435F73" font-weight="700" letter-spacing="0">Local branch</text>
+<text x="876" y="739" font-size="20" text-anchor="start" fill="#435F73" font-weight="700" letter-spacing="0">C</text>
+<text x="976" y="739" font-size="20" text-anchor="start" fill="#435F73" font-weight="700" letter-spacing="0">Neck fusion</text>
+<text x="1310" y="739" font-size="20" text-anchor="start" fill="#435F73" font-weight="700" letter-spacing="0">Decoder depth</text>
+<text x="62" y="795" font-size="22" text-anchor="start" fill="#006D63" font-weight="700" letter-spacing="0">T</text>
+<text x="184" y="795" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">T+ / 256</text>
+<text x="402" y="795" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">4, 8, 12</text>
+<text x="642" y="795" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">3 convolutions</text>
+<text x="876" y="795" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">256</text>
+<text x="976" y="795" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">Sum + CSP</text>
+<text x="1310" y="795" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">4 layers</text>
+<text x="62" y="855" font-size="22" text-anchor="start" fill="#006D63" font-weight="700" letter-spacing="0">S</text>
+<text x="184" y="855" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">S+ / 384</text>
+<text x="402" y="855" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">6, 9, 12</text>
+<text x="642" y="855" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">ConvNeXt-S</text>
+<text x="876" y="855" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">256</text>
+<text x="976" y="855" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">Sum + CSP</text>
+<text x="1310" y="855" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">6 layers</text>
+<text x="62" y="915" font-size="22" text-anchor="start" fill="#006D63" font-weight="700" letter-spacing="0">L</text>
+<text x="184" y="915" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">L / 1,024</text>
+<text x="402" y="915" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">12, 18, 24</text>
+<text x="642" y="915" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">ConvNeXt</text>
+<text x="876" y="915" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">384</text>
+<text x="976" y="915" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">Concat + CSP</text>
+<text x="1310" y="915" font-size="22" text-anchor="start" fill="#112E45" font-weight="400" letter-spacing="0">6 layers</text>
+</g></svg>

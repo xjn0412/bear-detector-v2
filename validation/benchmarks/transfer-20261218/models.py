@@ -1,4 +1,4 @@
-"""Load the three families in separate Python processes (both DETRs use engine)."""
+"""Load each family in a separate Python process (DETRs share the engine namespace)."""
 import hashlib
 import sys
 from pathlib import Path
@@ -28,6 +28,14 @@ def build(name, nc=80):
             from tools.common import config
             path, yaml, _, _ = resolve(name + ".pt")
             cfg = config(yaml)
+        elif name in ("h2detrs", "h2detrm", "h2detrl", "h2detrx"):
+            root = Path("H2-DETR").resolve()
+            sys.path.insert(0, str(root))
+            from engine.core import YAMLConfig
+            cfg = YAMLConfig(str(root / f"configs/h2detr/h2detr_{name[-1]}.yml"))
+            cfg.yaml_cfg["HierarchicalHybridViTAdapter"]["skip_load_backbone"] = True
+            cfg.yaml_cfg["H2DETRCriterion"]["matcher"]["lap_backend"] = "scipy"
+            path = Path("h2") / f"h2detr_{name[-1]}.pth"
         else:
             root = Path("RT-DETRv4-main").resolve()
             sys.path.insert(0, str(root))

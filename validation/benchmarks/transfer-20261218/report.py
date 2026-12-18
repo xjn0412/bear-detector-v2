@@ -8,11 +8,11 @@ from statistics import fmean, median
 
 MODELS = {"bear2t":"BEAR v2 T", "bear2s":"BEAR v2 S", "bear2l":"BEAR v2 L",
           **{"yolo26"+s:"YOLO26"+s for s in "smlx"},
-          **{"rtdetrv4"+s:"RT-DETRv4-"+s.upper() for s in "smlx"}}
-ORIGINAL = dict(neu="NEU-DET", pcb="PCB", gc10="GC10-DET",
-                aquarium="Aquarium", wildlife="Wildlife", bccd="BCCD", pills="Pills", penn="Penn–Fudan")
-ADDED = dict(pothole="Pothole", maritime="Aerial Maritime Drone", raccoon="Raccoon", smoke="Wildfire Smoke")
-DATASETS = {**ORIGINAL, **ADDED}
+          **{"rtdetrv4"+s:"RT-DETRv4-"+s.upper() for s in "smlx"},
+          **{"h2detr"+s:"H2-DETR-"+s.upper() for s in "smlx"}}
+DATASETS = dict(neu="NEU-DET", pcb="PCB", gc10="GC10-DET", cr7="CR7-DET", ksdd2="KSDD2",
+                aquarium="Aquarium", wildlife="Wildlife", bccd="BCCD", pills="Pills", penn="Penn–Fudan",
+                pothole="Pothole", maritime="Aerial Maritime Drone", raccoon="Raccoon", smoke="Wildfire Smoke")
 
 
 def require(test, key):
@@ -61,14 +61,9 @@ def summarize(data):
             measurements.append(dict(model=display, dataset=DATASETS[d], train=split["train"], validation=split["val"],
                                      **{k:r[k] for k in ("held_out","boxes","epochs","best_epoch","val_ap","steps","ap","ap50",
                                                          "ap75","source","sha256")}))
-        rows.append(dict(**t,
+        rows.append(dict(model=display,
                          mean_ap=fmean(r["ap"] for r in cells.values()),
-                         original_mean_ap=fmean(cells[d]["ap"] for d in ORIGINAL),
-                         added_mean_ap=fmean(cells[d]["ap"] for d in ADDED),
-                         industrial_ap=fmean(cells[d]["ap"] for d in ("neu","pcb","gc10")),
-                         mean_ap50=fmean(r["ap50"] for r in cells.values()),
-                         mean_ap75=fmean(r["ap75"] for r in cells.values()),
-                         **{d:r["ap"] for d,r in cells.items()}))
+                         mean_ap50=fmean(r["ap50"] for r in cells.values())))
     for d in DATASETS.values():
         require(len({r["boxes"] for r in measurements if r["dataset"] == d}) == 1, d)
     return sorted(rows, key=lambda r:-r["mean_ap"]), measurements
@@ -124,9 +119,4 @@ if __name__ == "__main__":
             writer = csv.DictWriter(f, fieldnames=list(items[0]), lineterminator="\n")
             writer.writeheader()
             writer.writerows(items)
-    table(rows, dict(mean_ap="12-set AP ↑", added_mean_ap="4-set AP ↑", industrial_ap="Industrial AP ↑", mean_ap50="AP50 ↑",
-                     fp16_ms="FP16 ms ↓", fp16_ips="FP16 img/s ↑"))
-    print()
-    table(rows, dict(**ADDED, added_mean_ap="4-set AP ↑"))
-    print()
-    table(rows, dict(**ORIGINAL, original_mean_ap="8-set AP ↑"))
+    table(rows, dict(mean_ap="mAP50–95 ↑", mean_ap50="mAP50 ↑"))
