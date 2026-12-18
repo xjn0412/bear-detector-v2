@@ -1,0 +1,11 @@
+{
+  "filename": "bear2t.pt",
+  "sha256": "ad854dce042d5f9145bf783534b517d1d3ab7f770375e1e78d89aafdc87915ce",
+  "size_bytes": 37417035,
+  "storage": "fp16",
+  "epoch": 131,
+  "source_sha256": "aa8fbd3fa9fb5767069c6881c531b65b8441ef88cb4dc077aefd33b10e4d5be5",
+  "parts": 12,
+  "box_ap": 53.36594,
+  "config": "configs/V2-T-ViT.yml"
+}
