@@ -105,7 +105,31 @@ Box AP at 640 × 640 on 5,000 images, batch 16, 300 predictions per image, RTX 4
 | bear2t.pt | 74.61 MB | 37.43 MB | 53.36855 | 53.36594 | 53.36129 |
 | bear2s.pt | 206.22 MB | 103.25 MB | 58.53909 | 58.53359 | 58.52714 |
 
-Both mixed-precision runs completed with zero fallbacks. To repeat the S comparison after the export above, run the following from the repository root.
+Both mixed-precision runs completed with zero fallbacks.
+
+### Batch-one latency on RTX 4090
+
+The following medians cover the PyTorch model, numerical checks and postprocessing. Measurements use the repository sample image at 640 × 640, 15 warmup forwards, 80 timed forwards and CUDA events. Input preprocessing, transfers and drawing are excluded.
+
+| Model | FP32 weights and compute | FP16 weights, FP32 compute | FP16 weights, mixed compute |
+|---|---:|---:|---:|
+| bear2t.pt | 17.88 ms | 17.95 ms | 19.85 ms |
+| bear2s.pt | 27.43 ms | 27.30 ms | 27.43 ms |
+
+The main benefit of FP16 storage in this test was smaller files. Mixed precision did not improve batch-one latency.
+
+### Batched model throughput on RTX 4090
+
+Throughput below uses 16 copies of the same input tensor per forward, 10 warmups and 50 measured forwards. Values are 16 divided by the median forward time in seconds. These are direct PyTorch backend measurements. The prediction and tracking CLI processes one image or frame at a time.
+
+| Model | FP32 weights and compute | FP16 weights, FP32 compute | FP16 weights, mixed compute |
+|---|---:|---:|---:|
+| bear2t.pt | 192.3 img/s | 192.5 img/s | 377.1 img/s |
+| bear2s.pt | 85.6 img/s | 85.5 img/s | 161.5 img/s |
+
+On this GPU, mixed precision improved batched throughput by 1.96× for T and 1.89× for S. Benchmark your own batch size and hardware before changing compute precision.
+
+To repeat the S comparison after the export above, run the following from the repository root.
 
 ```bash
 python tools/eval_v2_coco.py --model bear2s.pt --coco /data/coco

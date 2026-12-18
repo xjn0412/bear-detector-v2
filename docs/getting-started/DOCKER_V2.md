@@ -1,6 +1,6 @@
 # BEAR v2 Docker image
 
-The CUDA image includes `bear2t.pt`, `bear2s.pt`, PyTorch, torchvision, OpenCV, ONNX Runtime and TensorRT 10.13.3.9. The weights are verified at build time. Runtime requires no network access or GitHub credentials. Keep the image private and observe the [license](../../LICENSE.md) and [third-party terms](../../THIRD_PARTY.md).
+The CUDA image includes `bear2t.pt`, `bear2s.pt`, PyTorch, torchvision, OpenCV, ONNX Runtime and TensorRT 10.13.3.9.post1. The weights are verified at build time. Runtime requires no network access or GitHub credentials. Keep the image private and observe the [license](../../LICENSE.md) and [third-party terms](../../THIRD_PARTY.md).
 
 ## Build from the repository root
 
