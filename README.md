@@ -211,7 +211,7 @@ Open `runs/predict/` for the annotated image and `results.jsonl`. For detection,
 ```bash
 bear predict model=bear2l.pt source=images/ conf=0.35
 bear track model=bear2t.pt source=video.mp4 tracker=bear
-bear train model=bear2s.pt data=data.yaml epochs=30 batch=8 imgsz=640 lr0=0.0001 device=0
+bear train model=bear2s.pt data=data.yaml recipe=auto batch=16 device=0
 bear export model=bear2s.pt format=onnx
 ```
 
@@ -236,13 +236,13 @@ for frame in model.track("video.mp4", tracker="bear", stream=True, save=True):
 ```python
 from bear import BEAR
 
-last = BEAR("bear2s.pt").train(data="data.yaml", epochs=30, batch=8, lr0=1e-4, device=0)
-detector = BEAR(last)
+best = BEAR("bear2s.pt").train(data="data.yaml", recipe="auto", batch=16, device=0)
+detector = BEAR(best)
 detector.predict("test.jpg", save=True)
 detector.export(format="onnx")
 ```
 
-Training supports YOLO detection YAML and COCO 2017 directories on CUDA. Prediction and tracking also run on CPU. [Dataset layout, output formats and deployment](docs/guides/BEAR.md) · [Documentation](docs/README.md)
+[Adaptive fine-tuning](docs/getting-started/ADAPTIVE.md) selects rates and augmentation from the training split and returns the best validation checkpoint. Training supports YOLO detection YAML and COCO 2017 directories on CUDA. Prediction and tracking also run on CPU. [Dataset layout, output formats and deployment](docs/guides/BEAR.md) · [Documentation](docs/README.md)
 
 ## License and acknowledgments
 

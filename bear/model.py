@@ -40,7 +40,7 @@ def _next(base):
 
 def _check_size(imgsz):
     if imgsz != 640:
-        raise ValueError("BEAR v2 T and S require imgsz=640")
+        raise ValueError("BEAR v2 T, S and L require imgsz=640")
 
 
 class BEAR:
@@ -99,14 +99,15 @@ class BEAR:
         records = frames(self, source, conf, device, folder, tracker, half)
         return records if stream else list(records)
 
-    def train(self, data, *, epochs=30, batch=8, lr=None, lr0=None, device=None, output=None,
-              amp=True, strict_labels=False, imgsz=640):
+    def train(self, data, *, epochs=None, batch=8, lr=None, lr0=None, device=None, output=None,
+              amp=True, strict_labels=False, imgsz=640, recipe="auto", patience=20,
+              domain="general", flipud=False):
         """Fine-tune from this detector. Batch is global across visible GPUs."""
         _check_size(imgsz)
         if lr is not None and lr0 is not None:
             raise ValueError("Set only one of lr and lr0")
-        lr = lr if lr is not None else (lr0 if lr0 is not None else 1e-4)
-        if not math.isfinite(lr) or lr <= 0:
+        lr = lr if lr is not None else lr0
+        if lr is not None and (not math.isfinite(lr) or lr <= 0):
             raise ValueError("Learning rate must be finite and positive")
         import torch
         gpu = str(device if device is not None else "cuda").removeprefix("cuda:")
@@ -126,11 +127,18 @@ class BEAR:
                          f"--{split}-json", data / f"annotations/instances_{split}2017.json"]
         else:
             args = ["--data", data] + (["--strict-labels"] if strict_labels else [])
+        args += ["--recipe", recipe, "--patience", patience, "--domain", domain]
+        if flipud:
+            args += ["--flipud"]
+        if epochs is not None:
+            args += ["--epochs", epochs]
+        if lr is not None:
+            args += ["--lr", lr]
         _run("prepare_finetune.py", "--config", self.config, "--checkpoint", self.checkpoint,
-             "--output", out, "--epochs", epochs, "--batch", batch, "--lr", lr, *args)
+             "--output", out, "--batch", batch, *args)
         _run("train_custom.py", "--run", out, "--amp", "auto" if amp else "fp32",
              devices=devices)
-        return out / "training/last.pth"
+        return out / "training" / ("last.pth" if recipe == "legacy" else "best.pth")
 
     def export(self, format="onnx", *, output=None, half=False, imgsz=640):
         """Export a graph or a portable weight bundle with its class map."""

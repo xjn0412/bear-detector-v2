@@ -35,7 +35,7 @@ def parse(argv):
             continue
         p.add_argument("--model", default="bear2t.pt", help="bear2t.pt, bear2s.pt, bear2l.pt or a trusted checkpoint path")
         p.add_argument("--imgsz", type=int, choices=[640], default=640,
-                       help="Fixed input size for released T and S models")
+                       help="Fixed input size for released T, S and L models")
         p.add_argument("--config")
         p.add_argument("--classes")
         p.add_argument("--output", help="New output directory")
@@ -48,9 +48,13 @@ def parse(argv):
         p.add_argument("--device", help="cpu (inference), cuda, GPU index or training GPU list")
         if name == "train":
             p.add_argument("--data", required=True)
-            p.add_argument("--epochs", type=int, default=30)
+            p.add_argument("--epochs", type=int, help="Epoch cap (default derived from training data)")
+            p.add_argument("--recipe", choices=("auto", "balanced", "augment", "legacy"), default="auto")
+            p.add_argument("--patience", type=int, default=20, help="Stale validation epochs for adaptive recipes")
+            p.add_argument("--domain", choices=("general", "defect"), default="general")
+            p.add_argument("--flipud", type=boolean, default=False, help="Allow vertical flips for orientation-invariant data")
             p.add_argument("--batch", type=int, default=8)
-            p.add_argument("--lr", "--lr0", type=float, default=1e-4)
+            p.add_argument("--lr", "--lr0", type=float, help="Peak head LR, scales other groups proportionally")
             p.add_argument("--amp", type=boolean, default=True)
             p.add_argument("--strict-labels", type=boolean, default=False)
             continue

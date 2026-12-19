@@ -6,6 +6,10 @@ p=argparse.ArgumentParser();p.add_argument('--run',required=True);p.add_argument
 os.environ['BEAR_PRECISION']=a.amp
 r=Path(a.run).resolve()
 os.environ["BEAR_PRECISION_LOG"]=str(r/"training/precision-policy.json")
+if (r/"recipe.json").is_file():
+ from train_transfer import train
+ train(r,a.amp,a.resume)
+ sys.exit(0)
 import backbone,compat
 import runtime
 runtime.install_training_loop()

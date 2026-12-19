@@ -26,7 +26,8 @@ COPY configs/ configs/
 COPY tools/ tools/
 COPY licenses/ licenses/
 COPY assets/bear-input.jpg assets/bear-input.jpg
-RUN python -m pip install --no-deps . && python -m pip check && bear --help
+RUN python -m pip install --no-deps . && python -m pip check && bear --help \
+    && bear train --help | grep -q -- "--recipe"
 WORKDIR /workspace
 CMD ["bear", "--help"]
 

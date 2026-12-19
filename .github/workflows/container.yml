@@ -10,11 +10,11 @@ concurrency:
 permissions:
   contents: read
 env:
-  TAG: v2.2.0
+  TAG: v2.3.0
   IMAGE: ghcr.io/xjn0412/bear-detector-v2
 jobs:
   release:
-    if: github.repository == 'xjn0412/bear-detector-v2' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release-v2.2.0]'))
+    if: github.repository == 'xjn0412/bear-detector-v2' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release-v2.3.0]'))
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -35,6 +35,11 @@ jobs:
           sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
           docker build -f Dockerfile.v2 --build-arg SOURCE_REVISION="$GITHUB_SHA" \
             --build-arg WITH_TRACKING=0 --build-arg WITH_TENSORRT=0 -t "$IMAGE:sha-$GITHUB_SHA" .
+      - name: Verify custom training defaults
+        run: |
+          python3 -m unittest discover -s tests -p test_transfer.py
+          docker run --rm --network none "$IMAGE:sha-$GITHUB_SHA" bear train --help | grep -q -- "--recipe"
+          docker run --rm --network none "$IMAGE:sha-$GITHUB_SHA" python -c 'from bear.weights import ROOT; import sys; sys.path.insert(0, str(ROOT/"tools")); import train_transfer'
       - name: Verify offline detection
         run: |
           for variant in t s l; do

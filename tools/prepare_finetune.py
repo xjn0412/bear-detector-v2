@@ -9,9 +9,13 @@ def main():
  p.add_argument('--output',required=True)
  p.add_argument('--data',help='YOLO detection dataset YAML; alternative to the four COCO arguments')
  p.add_argument('--strict-labels',action='store_true',help='YOLO: reject missing label files rather than treating as background')
- p.add_argument('--epochs',type=int,default=30);p.add_argument('--batch',type=int,default=8);p.add_argument('--lr',type=float,default=1e-4)
+ p.add_argument('--epochs',type=int);p.add_argument('--batch',type=int,default=8);p.add_argument('--lr',type=float)
+ p.add_argument('--recipe',choices=['auto','balanced','augment','legacy'],default='legacy')
+ p.add_argument('--patience',type=int,default=20)
+ p.add_argument('--domain',choices=['general','defect'],default='general')
+ p.add_argument('--flipud',action='store_true')
  a=p.parse_args()
- if a.epochs<1 or a.batch<1 or a.lr<=0:raise ValueError('Invalid training settings')
+ if (a.epochs is not None and a.epochs<1) or a.batch<1 or (a.lr is not None and a.lr<=0):raise ValueError('Invalid training settings')
  coco_args=[a.train_json,a.val_json,a.train_images,a.val_images]
  if a.data and any(coco_args):p.error('Use --data OR the four COCO arguments')
  if not a.data and not all(coco_args):p.error('Provide --data or all four COCO arguments')
@@ -31,11 +35,23 @@ def main():
   raise ValueError('Train/validation images overlap')
  import yaml,torch
  d=config(a.config).yaml_cfg;d=copy.deepcopy(d)
+ if a.recipe!='legacy':
+  from transfer_recipe import choose
+  plan=choose(tr,d['DEIM']['backbone'],a.batch,a.epochs,a.lr,a.patience,a.recipe,a.domain,a.flipud)
+  a.epochs=plan['epochs']
+  a.lr=plan['rates']['head']
+  (out/'recipe.json').write_text(json.dumps(plan,indent=2))
+  print('Training recipe',plan,flush=True)
+ else:
+  if a.flipud or a.domain!='general' or a.patience!=20:
+   p.error('domain, flipud and patience overrides need an adaptive recipe')
+  a.epochs=a.epochs or 30
+  a.lr=a.lr or 1e-4
  d.update(num_classes=len(schema),remap_mscoco_category=False,output_dir=str(out/'training'),epoches=a.epochs,device='cuda')
  for n,images in [('train',a.train_images),('val',a.val_images)]:
   loader=d[n+'_dataloader'];loader['total_batch_size']=a.batch
   loader['dataset'].update(ann_file=str(out/(n+'.json')),img_folder=str(Path(images).resolve()))
- # Simpler custom-data recipe: no cached mosaic/mixup schedule inherited from COCO.
+ # Legacy loader settings. Adaptive runs use the streaming loader and recipe.json.
  ds=d['train_dataloader']['dataset'];ops=ds['transforms']['ops']
  ds['transforms']={'type':'Compose','ops':[x for x in ops if x['type'] not in ['Mosaic','RandomIoUCrop','RandomZoomOut']]}
  coll=d['train_dataloader']['collate_fn']

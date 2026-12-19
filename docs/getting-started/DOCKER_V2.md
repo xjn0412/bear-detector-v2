@@ -4,6 +4,10 @@
 
 The Linux x86-64 image includes the T, S and L FP16 checkpoints in `/opt/bear/weights`, PyTorch with CUDA 13, the built-in BEAR tracker and ONNX export. The publisher verifies all three SHA-256 hashes and runs detection on a sample image with networking disabled before pushing the image. The model licenses and notices are in `/opt/bear`. The published v2.2.0 image retains its [original terms](../../licenses/PROVENANCE.md). New source builds include the [BEAR license](../../LICENSE.md), [commercial licensing information](../../COMMERCIAL.md) and [third-party notices](../../THIRD_PARTY.md).
 
+## Custom fine-tuning
+
+See [adaptive training](ADAPTIVE.md) for the v2.3.0 recipe, dataset mounts, overrides and checkpoint selection. The pinned v2.2.0 examples below use the original training defaults.
+
 ## Pull and predict
 
 Use `v2.2.0` for all three models. The earlier `cu130` and `latest` images bundle T and S only. No weight download or mount is required after pulling the image.
