@@ -186,12 +186,12 @@ CNN 提取局部细节，视觉 Transformer（ViT）提供三个深度的特征�
 CUDA 13 镜像在 `/opt/bear/weights` 中内置 T、S、L 三款 FP16 权重，无需另行下载或挂载权重。镜像支持离线推理、内置跟踪器和 ONNX 导出。使用 NVIDIA GPU 运行示例，结果保存在当前目录下的 `runs/predict/`。
 
 ```bash
-docker pull ghcr.io/xjn0412/bear-detector-v2:v2.2.0
-docker run --rm --network none --gpus all -v "$PWD:/workspace" ghcr.io/xjn0412/bear-detector-v2:v2.2.0 \
+docker pull ghcr.io/xjn0412/bear-detector-v2:v2.3.0
+docker run --rm --network none --gpus all -v "$PWD:/workspace" ghcr.io/xjn0412/bear-detector-v2:v2.3.0 \
   bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
 ```
 
-[CPU 推理、挂载数据集与可选的 TensorRT 和 Ultralytics 跟踪器](docs/getting-started/DOCKER_V2.md)
+[自定义数据集自动微调](docs/getting-started/ADAPTIVE.md) · [CPU 推理、挂载数据集与可选的 TensorRT 和 Ultralytics 跟踪器](docs/getting-started/DOCKER_V2.md)
 
 ## 安装
 
@@ -211,7 +211,7 @@ bear predict model=bear2s.pt source=assets/white.jpg conf=0.50 device=cpu
 ```bash
 bear predict model=bear2l.pt source=images/ conf=0.35
 bear track model=bear2t.pt source=video.mp4 tracker=bear
-bear train model=bear2s.pt data=data.yaml epochs=30 batch=8 imgsz=640 lr0=0.0001 device=0
+bear train model=bear2s.pt data=data.yaml recipe=auto batch=16 device=0
 bear export model=bear2s.pt format=onnx
 ```
 
@@ -236,8 +236,8 @@ for frame in model.track("video.mp4", tracker="bear", stream=True, save=True):
 ```python
 from bear import BEAR
 
-last = BEAR("bear2s.pt").train(data="data.yaml", epochs=30, batch=8, lr0=1e-4, device=0)
-detector = BEAR(last)
+best = BEAR("bear2s.pt").train(data="data.yaml", recipe="auto", batch=16, device=0)
+detector = BEAR(best)
 detector.predict("test.jpg", save=True)
 detector.export(format="onnx")
 ```

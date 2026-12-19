@@ -84,9 +84,9 @@ names: [person, helmet]
 ```
 
 ```bash
-bear train model=bear2s.pt data=data.yaml epochs=30 batch=8 lr0=0.0001 imgsz=640 device=0 output=runs/helmets
-bear predict model=runs/helmets/training/last.pth source=test.jpg
-bear export model=runs/helmets/training/last.pth format=onnx
+bear train model=bear2s.pt data=data.yaml recipe=auto batch=16 imgsz=640 device=0 output=runs/helmets
+bear predict model=runs/helmets/training/best.pth source=test.jpg
+bear export model=runs/helmets/training/best.pth format=onnx
 ```
 
 For COCO, set `data=/data/coco` with `train2017/`, `val2017/` and both `annotations/instances_{train,val}2017.json` files. Missing YOLO label files count as background unless you set `strict_labels=true`. Keep validation images separate from training images.
@@ -94,13 +94,13 @@ For COCO, set `data=/data/coco` with `train2017/`, `val2017/` and both `annotati
 ```python
 from bear import BEAR
 
-last = BEAR("bear2t.pt").train(data="data.yaml", epochs=30, batch=16, device="0,1")
-model = BEAR(last)
+best = BEAR("bear2t.pt").train(data="data.yaml", recipe="auto", batch=16, device="0,1")
+model = BEAR(best)
 model.predict("test.jpg", save=True)
 print(model.export(format="onnx"))
 ```
 
-Set the base learning rate with `lr0` or `lr` (default `0.0001`). Pass only one of these options. Batch size is global and must divide evenly across selected GPUs. Use `device=0,1` for two GPUs or `device=0` for one. Use `amp=false` for FP32. The launcher prepares normalized annotations and a new class map, transfers compatible features, resets classifier and denoising class parameters, and starts fresh optimizer and EMA state. This is a fine-tuning recipe. The published AP comes from the original COCO training runs. The return value is the path to `training/last.pth`. Look for `training/best_stg1.pth` to use the best validation checkpoint when available.
+By default, [adaptive training](../getting-started/ADAPTIVE.md) selects learning rates from the model and training split. Override the peak head rate with either `lr0` or `lr`. Batch size is global and must divide evenly across selected GPUs. Use `device=0,1` for two GPUs or `device=0` for one. Use `amp=false` for FP32. The launcher prepares normalized annotations and a new class map, transfers compatible features, resets classifier and denoising class parameters, and starts fresh optimizer and EMA state. This is a fine-tuning recipe. The published AP comes from the original COCO training runs. Adaptive training returns `training/best.pth` by validation AP. Resume from `training/last.pth`. Use `recipe=legacy` for the previous trainer.
 
 ## FP16 weights and inference
 
@@ -109,14 +109,14 @@ The release files already store floating tensors in FP16. No separate FP32 downl
 To compact a custom training checkpoint and run mixed-precision inference, use the following commands.
 
 ```bash
-bear export model=runs/helmets/training/last.pth format=pt half=true output=exports/s16
+bear export model=runs/helmets/training/best.pth format=pt half=true output=exports/s16
 bear predict model=exports/s16/last-fp16.pt source=test.jpg half=true
 ```
 
 ```python
 from bear import BEAR
 
-path = BEAR("runs/helmets/training/last.pth").export(format="pt", half=True)
+path = BEAR("runs/helmets/training/best.pth").export(format="pt", half=True)
 model = BEAR(path)
 results = model.predict("photo.jpg", device=0, half=True)
 ```

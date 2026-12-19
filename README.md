@@ -186,12 +186,12 @@ The local CNN preserves fine detail. BEAR upsamples early vision transformer (Vi
 The CUDA 13 image bundles all three FP16 models in `/opt/bear/weights`, plus the built-in tracker and ONNX export. No separate weight download or mount is needed. Run this offline example on an NVIDIA GPU to save predictions under `runs/predict/`.
 
 ```bash
-docker pull ghcr.io/xjn0412/bear-detector-v2:v2.2.0
-docker run --rm --network none --gpus all -v "$PWD:/workspace" ghcr.io/xjn0412/bear-detector-v2:v2.2.0 \
+docker pull ghcr.io/xjn0412/bear-detector-v2:v2.3.0
+docker run --rm --network none --gpus all -v "$PWD:/workspace" ghcr.io/xjn0412/bear-detector-v2:v2.3.0 \
   bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
 ```
 
-[CPU example, dataset mounts, optional TensorRT and Ultralytics trackers](docs/getting-started/DOCKER_V2.md)
+[Fine-tune a custom dataset](docs/getting-started/ADAPTIVE.md) · [CPU example, dataset mounts, optional TensorRT and Ultralytics trackers](docs/getting-started/DOCKER_V2.md)
 
 ## Install
 

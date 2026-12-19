@@ -13,10 +13,11 @@ val: images/val
 names: [scratch, dent]
 ```
 
-Use a fresh output name. The source build and the new image bundle the same COCO model weights. Set IMAGE to your locally built image to test before publication.
+Use a fresh output name. The source build and the new image bundle the same COCO model weights. Pull the image once before training offline.
 
 ```bash
 IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.3.0
+docker pull "$IMAGE"
 docker run --rm --network none --gpus all --shm-size=8g -v "$PWD:/workspace" "$IMAGE" \
   bear train model=bear2s.pt data=data.yaml device=0 batch=16 recipe=auto output=runs/parts
 docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
@@ -55,6 +56,28 @@ Tiny boxes use crops from original pixels. Mosaic is disabled for tiny boxes, he
 | ViT | 0.000012 | 0.000006 | 0.0000025 |
 
 Below 400 images, balanced reduces the first three rates by 20%. The ViT rate multiplier is 0.65 below 400 images, 0.85 up to 1,499 and 1 above that. Balanced uses 36–90 epochs for cosine decay based on updates per epoch. Augment uses 60, 80 or 100 epochs and 50%, 75% or 100% of the reference classifier rate by the same image-count tiers. Its detector uses the classifier rate. Both recipes scale down by the square root of the batch ratio below the reference batch. The automatic epoch cap adds the patience window to the schedule. Training uses BF16 where supported with an FP32 decoder and falls back to FP32. Reduce batch if GPU memory runs out.
+
+## Training on multiple GPUs
+
+The `batch` argument counts images across all GPUs in a single optimizer update. For example, `device=0,1,2,3 batch=32` gives each GPU eight images. Changing the GPU count alone keeps the learning-rate plan and number of optimizer steps unchanged. The actual scores may vary with normalization and distributed computation.
+
+```bash
+docker run --rm --network none --gpus all --shm-size=16g -v "$PWD:/workspace" "$IMAGE" \
+  bear train model=bear2s.pt data=data.yaml device=0,1,2,3 batch=32 recipe=auto output=runs/b32
+```
+
+Start with a global batch of 16 for T/S or 8 for L to compare against the reference recipe. Increase the global batch only when you have enough images and GPU memory. At the default rates, doubling the global batch above the reference keeps the peak rate capped. For a larger batch, compare validation AP and images per second on the same split. Leave `lr0` unset for the first comparison. An explicit value scales all groups, including the pretrained ViT.
+
+For example, with 1,223 training images and the balanced S recipe, the default settings are as follows. The schedule horizon controls decay. Patience can stop training earlier.
+
+| GPUs | Global batch | Per GPU | Updates per epoch | Warmup updates | Decay horizon | Peak head LR |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 16 | 16 | 76 | 304 | 45 | 0.0003 |
+| 4 | 16 | 4 | 76 | 304 | 45 | 0.0003 |
+| 4 | 32 | 8 | 38 | 152 | 57 | 0.0003 |
+| 4 | 64 | 16 | 19 | 76 | 71 | 0.0003 |
+
+The augment recipe uses a fixed horizon for each image-count tier. With 452 training images, global batch 16 gives 28 updates per epoch and batch 64 gives seven. The larger batch has only one quarter as many optimizer updates before decay ends. Use a smaller global batch if validation performance suffers. Every epoch drops the incomplete global batch after reshuffling.
 
 ## Outputs
 
