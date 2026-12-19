@@ -255,4 +255,4 @@ The ranking uses 172 held-out records. The coverage columns also count four addi
 
 ## License and acknowledgments
 
-The project builds on DEIMv2, DEIM, D-FINE, RT-DETR and DINOv3. Upstream non-commercial and weight-specific terms apply. [License](LICENSE.md) · [Third-party notices](THIRD_PARTY.md)
+The project builds on DEIMv2, DEIM, D-FINE, RT-DETR and DINOv3. Upstream non-commercial and weight-specific terms apply. [License](licenses/DEIMv2-legacy.md) · [Third-party notices](THIRD_PARTY.md)

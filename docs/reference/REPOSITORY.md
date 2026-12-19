@@ -15,7 +15,7 @@
 | `tests/` | Class schemas, sampling and YOLO conversion tests / 类别、采样与标注转换测试 |
 | `validation/` | Recorded evidence, grouped by purpose / 按用途分组的验证资料 |
 | `assets/` | Mascot input, actual prediction rendering and provenance / 小熊展示与推理记录 |
-| `licenses/`, `LICENSE.md`, `THIRD_PARTY.md` | Upstream terms and attribution / 上游许可与归属 |
+| `licenses/`, `LICENSE.md`, `COMMERCIAL.md`, `THIRD_PARTY.md` | BEAR licensing, provenance and upstream terms / BEAR 许可、来源与上游条款 |
 | `Dockerfile`, `.dockerignore` | NVIDIA training environment build / NVIDIA训练环境构建 |
 | `.github/workflows/` | CPU checks and gated container publication / CPU检查与镜像发布 |
 | `requirements*.txt`, `constraints-tested.txt` | Dependencies and recorded tested pins / 依赖与实测版本 |

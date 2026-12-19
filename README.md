@@ -1,6 +1,6 @@
 # BEAR Detector v2
 
-[简体中文](README.zh-CN.md) · [Models](#models) · [Benchmarks](#benchmarks) · [Architecture](#architecture) · [Docker](#docker) · [Install](#install) · [CLI & Python](docs/guides/BEAR.md) · [Model history](HISTORY.md)
+[简体中文](README.zh-CN.md) · [Models](#models) · [Benchmarks](#benchmarks) · [Architecture](#architecture) · [Docker](#docker) · [Install](#install) · [CLI & Python](docs/guides/BEAR.md) · [Model history](HISTORY.md) · [Free non-commercial use](LICENSE.md) · [Commercial licensing](COMMERCIAL.md)
 
 BEAR v2 supports object detection, video tracking, fine-tuning and export at 640 × 640. Choose **T** for the highest BEAR throughput, **S** for a balance of speed and accuracy, or **L** for the highest COCO AP.
 
@@ -17,6 +17,8 @@ Detection training used COCO train2017 labels with pretrained or distilled backb
 Throughput uses PyTorch FP16 autocast on an RTX 4090 at batch 16. GFLOPs are per 640 × 640 image, counting two operations per multiply-accumulate. [Profiling script](tools/profile_v2.py) · [Operation counts](validation/benchmarks/v2-compute.json)
 
 [T & S · SHA-256](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/SHA256SUMS) · [L · SHA-256](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/SHA256SUMS) · [Licenses and notices](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/BEAR-notices.zip)
+
+**Existing T, S and L downloads** retain their [release terms](licenses/PROVENANCE.md). Commercial deployment requires separate clearance for the exact weights.
 
 ## Benchmarks
 
@@ -92,6 +94,8 @@ detector.export(format="onnx")
 
 Training supports YOLO detection YAML and COCO 2017 directories on CUDA. Prediction and tracking also run on CPU. [Dataset layout, output formats and deployment](docs/guides/BEAR.md) · [Documentation](docs/README.md)
 
-## License
+## License and acknowledgments
 
-BEAR builds on DEIMv2, DEIM, D-FINE, RT-DETR, DINOv3 and TinyFormer. Upstream non-commercial and weight-specific terms apply. [License](LICENSE.md) · [Third-party notices](THIRD_PARTY.md)
+BEAR’s original code and explicitly designated BEAR-owned model materials are [free for non-commercial use](LICENSE.md). Internal production, commercial products and services require a [separate signed commercial license](COMMERCIAL.md). Third-party components and previous releases retain their own terms.
+
+We thank the teams behind DEIMv2, DEIM, D-FINE, RT-DETR, DINOv3, TinyFormer, ViT and ConvNeXt. BEAR incorporates upstream implementations. [Third-party notices](THIRD_PARTY.md) · [Source and weight provenance](licenses/PROVENANCE.md)

@@ -1,0 +1,2 @@
+# Keep upstream bytes stable for tools/verify_source.py on all platforms.
+source/** -text

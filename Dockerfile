@@ -3,7 +3,7 @@ ARG SOURCE_REVISION=unknown
 LABEL org.opencontainers.image.title="Bear Detector fine-tuning" \
       org.opencontainers.image.source="https://github.com/xjn0412/bear-detector" \
       org.opencontainers.image.revision=$SOURCE_REVISION \
-      org.opencontainers.image.description="NVIDIA fine-tuning; Checked FP16 AMP with FP32 fallback. Upstream non-commercial terms apply."
+      org.opencontainers.image.description="NVIDIA fine-tuning with FP32 fallback. See BEAR and third-party license files in /opt/bear-detector."
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 \
     HF_HOME=/cache/huggingface TORCH_HOME=/cache/torch
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates libgomp1 \

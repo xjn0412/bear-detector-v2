@@ -1,20 +1,26 @@
-# Attribution and license scope
+# Third-party materials and acknowledgments
 
-This repository is a modified research integration, not a new implementation of every detector component. The vendored `source/` retains upstream file-level copyright notices and the exact DEIMv2 license at `source/LICENSE.md` (also copied to root `LICENSE.md`). Its non-commercial restriction is material: commercial deployment requires appropriate upstream permission. Do not describe this repository as MIT/Apache licensed as a whole.
+Thank you to the authors of DEIMv2, DEIM, D-FINE, RT-DETR, DETR, DINOv3, TinyFormer, ConvNeXt, ViT and the supporting libraries. BEAR integrates upstream implementations as well as ideas from research. The file headers and licenses identify their authors and applicable terms.
 
-| Material | Source / governing terms |
+The [BEAR license](LICENSE.md) and any [commercial agreement](COMMERCIAL.md) apply only to rights held by the relevant BEAR licensor. Keep this document, the applicable licenses and all file notices with redistributions. See [source provenance and checkpoint status](licenses/PROVENANCE.md).
+
+| Material | Source and terms |
 |---|---|
-| Decoder, neck, criterion, training/data framework | [DEIMv2](https://github.com/Intellindust-AI-Lab/DEIMv2), retained LICENSE.md |
-| Inherited detector components | [DEIM](https://github.com/Intellindust-AI-Lab/DEIM), [D-FINE](https://github.com/Peterande/D-FINE), [RT-DETR](https://github.com/lyuwenyu/RT-DETR); retained notices, respective upstream licenses |
-| Pretrained backbone weights | [DINOv3](https://github.com/facebookresearch/dinov3), [DINOv3 license](https://ai.meta.com/resources/models-and-libraries/dinov3-license) |
-| Backbone implementation/distribution | [timm](https://github.com/huggingface/pytorch-image-models), Apache2.0; [Base model card](https://huggingface.co/timm/convnext_base.dinov3_lvd1689m) |
-| T local adapter and fusion | Adapted from [TinyFormer](https://github.com/mmpmmpmmpjosh/TinyFormer), [upstream notices](licenses/TinyFormer.txt). The T implementation reuses the vendored DEIMv2 ViT and detector components. |
-| Dataset | [COCO](https://cocodataset.org/), annotation and image terms apply separately |
+| Training, data, decoder, neck and losses | [DEIMv2 historical snapshot](https://github.com/Intellindust-AI-Lab/DEIMv2/tree/add5bcdb499bf7b8a366bfeac1a47d3dc278de27) and its [license file](source/LICENSE.md). See the scope caveat in the provenance record. |
+| Inherited detector components | [DEIM](licenses/DEIM-LICENSE.txt), [D-FINE](licenses/D-FINE-LICENSE.txt) and [RT-DETR](licenses/RT-DETR-LICENSE.txt). Retain the respective upstream notices. |
+| Backbone, adapter, pretrained materials and covered derivatives | Meta [DINOv3](https://github.com/facebookresearch/dinov3) and its [agreement](licenses/DINOv3-LICENSE.md). For covered distributions supply that agreement and follow its redistribution terms. Acknowledge use in research publications. Check all use restrictions and trade controls. |
+| T adapter and feature fusion | Adapted from [TinyFormer](https://github.com/mmpmmpmmpjosh/TinyFormer). See [upstream notices](licenses/TinyFormer.txt). |
+| ViT, feature extraction and training utilities | [DETR](https://github.com/facebookresearch/detr), [DINOv2](https://github.com/facebookresearch/dinov2), [PaddleDetection](https://github.com/PaddlePaddle/PaddleDetection), [timm](https://github.com/huggingface/pytorch-image-models) and [TensorFlow](https://github.com/tensorflow/tensorflow) references. [Apache 2.0 text](licenses/RT-DETR-LICENSE.txt). Check individual model cards for weights. |
+| Additional referenced code | [torchvision BSD notices](licenses/torchvision-LICENSE.txt) and [RobustViT MIT notice](licenses/RobustViT-MIT.txt) for the ViT implementation. |
+| Data | [COCO](https://cocodataset.org/) annotations and underlying images have separate terms. Verify rights for each dataset used for training, evaluation or distribution. |
+| Earlier releases | Retain their original notices, including the [DEIMv2 non-commercial license](licenses/DEIMv2-legacy.md) where applicable. |
 
-Modifications: ConvNeXt context/detail backbone integration; shared B/S/T configurations; runtime finite guards and decoderFP32 safety; strict arbitrary-class transfer/schema tooling; inference/evaluation/export utilities; portable bilinear sampling for TensorRT; documentation and tests. These modifications do not remove third-party restrictions. The FP16 T and S checkpoints use DINOv3 materials from Meta. The release includes the accompanying notices in `BEAR-notices.zip` and the CUDA image retains them under `/opt/bear`.
+BEAR changes include backbone integration, model configurations, precision controls, transfer learning tools, tracking, export, tests and documentation. Individual files identify changes in the vendored engine.
 
-Copies of the DINOv3, DEIM, D-FINE and RT-DETR license texts are retained under `licenses/`. Their scope remains with the respective third-party materials.
+## Optional dependencies
 
-## Optional tracking backends
+The built-in tracker uses NumPy and SciPy. Installing the tracking extra or building with `WITH_TRACKING=1` adds [Ultralytics](https://github.com/ultralytics/ultralytics), including its implementations of ByteTrack and BoT-SORT. Review [AGPL-3.0](https://github.com/ultralytics/ultralytics/blob/main/LICENSE) or arrange appropriate [Ultralytics licensing](https://www.ultralytics.com/license) separately. The default v2 Docker build omits that extra. Check CUDA, TensorRT and all other runtime licenses for the exact product being delivered.
 
-The tracking extra integrates the [Ultralytics Python package](https://github.com/ultralytics/ultralytics) with its Ultralytics Tracker, ByteTrack and BoT-SORT implementations. See the [upstream license](https://github.com/ultralytics/ultralytics/blob/main/LICENSE) and the [Ultralytics licensing page](https://www.ultralytics.com/license). The published CUDA image omits this optional dependency. A local build can include it with `WITH_TRACKING=1`. The built-in BEAR tracker uses NumPy and SciPy.
+## 中文说明
+
+感谢以上开源项目和研究团队。BEAR 使用了上游实现，相关代码和权重须遵守各自条款。分发时请保留原始版权声明与许可文件。BEAR 商业授权只覆盖授权方拥有相应权利的部分。旧版模型、DINOv3 材料及可选跟踪组件须分别核查。

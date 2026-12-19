@@ -1,3 +1,4 @@
+# Modified by BEAR contributors for query sizing and precision controls.
 """
 DEIM: DETR with Improved Matching for Fast Convergence
 Copyright (c) 2024 The DEIM Authors. All Rights Reserved.

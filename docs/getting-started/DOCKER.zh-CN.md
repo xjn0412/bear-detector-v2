@@ -94,7 +94,7 @@ docker run --rm --gpus all --shm-size=16g \
 
 GitHub托管runner没有GPU，不能把CPU检查当作镜像内GPU反向/DDP、自定义任务收敛、TensorRT精度或速度验证。相同源码已有单独GPU训练记录，见[验证页](../benchmarks/VERIFICATION.zh-CN.md)；目标主机先执行上面的GPU可用性命令。TensorRT需另装依赖并按[导出指南](../guides/EXPORT.zh-CN.md)验证。
 
-本地构建：`docker build -t bear-detector:local .`。请遵循DEIMv2非商业许可与DINOv3单独条款。
+本地构建：`docker build -t bear-detector:local .`。请查看 [BEAR 许可](../../LICENSE.zh-CN.md)、[历史发布条款](../../licenses/PROVENANCE.md)与[第三方声明](../../THIRD_PARTY.md)。
 
 ## 已发布验证记录
 

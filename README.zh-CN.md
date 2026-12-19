@@ -1,6 +1,6 @@
 # BEAR Detector v2
 
-[English](README.md) · [模型](#模型) · [实测对比](#实测对比) · [网络结构](#网络结构) · [Docker](#docker) · [安装](#安装) · [命令行与 Python](docs/guides/BEAR.md) · [历史模型](HISTORY.zh-CN.md)
+[English](README.md) · [模型](#模型) · [实测对比](#实测对比) · [网络结构](#网络结构) · [Docker](#docker) · [安装](#安装) · [命令行与 Python](docs/guides/BEAR.md) · [历史模型](HISTORY.zh-CN.md) · [非商业免费使用](LICENSE.zh-CN.md) · [商业授权](COMMERCIAL.md)
 
 BEAR v2 支持目标检测、视频跟踪、微调和模型导出。三款模型均使用 640 × 640 输入。选择 **T** 可获得最高的 BEAR 吞吐量，**S** 在速度与精度之间折中，**L** 的 COCO 精度最高。
 
@@ -17,6 +17,8 @@ BEAR v2 支持目标检测、视频跟踪、微调和模型导出。三款模型
 吞吐量在 RTX 4090 上使用 PyTorch FP16 自动混合精度、批量 16 测得。GFLOPs 按单张 640 × 640 图片计算，每次乘加计为两次浮点运算。[计算脚本](tools/profile_v2.py) · [分项统计](validation/benchmarks/v2-compute.json)
 
 [T & S · SHA-256](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.1.0/SHA256SUMS) · [L · SHA-256](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/SHA256SUMS) · [许可和第三方声明](https://github.com/xjn0412/bear-detector-v2/releases/download/v2.2.0/BEAR-notices.zip)
+
+**现有 T、S、L 权重**沿用发布时的[许可与限制](licenses/PROVENANCE.md)。商用前须逐项确认授权。
 
 ## 实测对比
 
@@ -92,6 +94,8 @@ detector.export(format="onnx")
 
 训练支持 YOLO 检测数据集 YAML 和 COCO 2017 目录，需要 CUDA。推理和跟踪也支持 CPU。[数据集、输出与部署](docs/guides/BEAR.md) · [文档导航](docs/README.md)
 
-## 许可
+## 许可与致谢
 
-BEAR 使用 DEIMv2、DEIM、D-FINE、RT-DETR、DINOv3 和 TinyFormer 的相关组件。使用时请遵守上游非商业条款及权重许可。[许可证](LICENSE.md) · [第三方声明](THIRD_PARTY.md)
+BEAR 原创代码及明确标注采用本许可的自有模型部分可[免费用于非商业用途](LICENSE.zh-CN.md)。企业内部生产、商业产品和服务须事先[申请并签署商业许可](COMMERCIAL.md)。第三方组件和历史发布保留各自条款。
+
+感谢 DEIMv2、DEIM、D-FINE、RT-DETR、DINOv3、TinyFormer、ViT 和 ConvNeXt 团队。BEAR 集成了部分上游实现。[第三方声明](THIRD_PARTY.md) · [来源与权重记录](licenses/PROVENANCE.md)

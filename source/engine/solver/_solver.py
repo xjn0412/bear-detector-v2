@@ -1,3 +1,4 @@
+# Modified by BEAR contributors for explicit loading mode for trusted checkpoints.
 import torch
 import torch.nn as nn
 

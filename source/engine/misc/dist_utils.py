@@ -1,3 +1,4 @@
+# Modified by BEAR contributors for local device selection for distributed training.
 """
 reference
 - https://github.com/pytorch/vision/blob/main/references/detection/utils.py

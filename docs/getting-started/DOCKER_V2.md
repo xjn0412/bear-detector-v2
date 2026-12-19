@@ -2,7 +2,7 @@
 
 [Quick start](../../README.md) · [CLI and Python](../guides/BEAR.md) · [Model files](https://github.com/xjn0412/bear-detector-v2/releases)
 
-The Linux x86-64 image includes the T, S and L FP16 checkpoints in `/opt/bear/weights`, PyTorch with CUDA 13, the built-in BEAR tracker and ONNX export. The publisher verifies all three SHA-256 hashes and runs detection on a sample image with networking disabled before pushing the image. The model licenses and notices are in `/opt/bear`. See [non-commercial terms](../../LICENSE.md) and [third-party licenses](../../THIRD_PARTY.md).
+The Linux x86-64 image includes the T, S and L FP16 checkpoints in `/opt/bear/weights`, PyTorch with CUDA 13, the built-in BEAR tracker and ONNX export. The publisher verifies all three SHA-256 hashes and runs detection on a sample image with networking disabled before pushing the image. The model licenses and notices are in `/opt/bear`. The published v2.2.0 image retains its [original terms](../../licenses/PROVENANCE.md). New source builds include the [BEAR license](../../LICENSE.md), [commercial licensing information](../../COMMERCIAL.md) and [third-party notices](../../THIRD_PARTY.md).
 
 ## Pull and predict
 
@@ -47,10 +47,10 @@ docker build -f Dockerfile.v2 --build-arg WITH_TRACKING=0 --build-arg WITH_TENSO
   -t bear-detector-v2:cu130 .
 ```
 
-The default local build below includes Ultralytics Tracker, ByteTrack, BoT-SORT and TensorRT. Review their respective terms before using or redistributing them. The [benchmark](../../validation/benchmarks/transfer-20261218/README.md) uses a local build with the tracking extra to run YOLO26.
+Local builds default to the built-in tracker. The opt-in build below includes Ultralytics Tracker, ByteTrack, BoT-SORT and TensorRT. Review their respective terms before using or redistributing them. The [benchmark](../../validation/benchmarks/transfer-20261218/README.md) uses a local build with the tracking extra to run YOLO26.
 
 ```bash
-docker build -f Dockerfile.v2 -t bear-detector-v2:full .
+docker build -f Dockerfile.v2 --build-arg WITH_TRACKING=1 -t bear-detector-v2:full .
 docker run --rm --gpus all -v "$PWD:/workspace" bear-detector-v2:full \
   bear export model=bear2s.pt format=engine
 ```

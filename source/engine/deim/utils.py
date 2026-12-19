@@ -1,3 +1,4 @@
+# Modified by BEAR contributors for inverse sigmoid precision.
 """
 DEIM: DETR with Improved Matching for Fast Convergence
 Copyright (c) 2024 The DEIM Authors. All Rights Reserved.

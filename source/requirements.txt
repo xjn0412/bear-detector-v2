@@ -1,1 +1,2 @@
-# Vendored upstream source; install ../requirements.txt instead.
+# Modified by BEAR contributors. Install the project dependencies from ../requirements.txt.
+-r ../requirements.txt

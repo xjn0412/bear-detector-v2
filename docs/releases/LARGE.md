@@ -8,4 +8,4 @@ This stage finished under the 20-epoch patience / 100-epoch cap policy.
 
 Epoch JSON/CSV, config, checksums and packaging checks are attached. No quantization or FP16 storage conversion. Full optimizer/scaler resume states remain on the training server and are not included in this inference/fine-tuning archive.
 
-The AP is the full selected training validation. Packaging passed strict loading, a real-image CPU finite-output check and gzip byte round-trip; no new full COCO packaging rerun or TensorRT test. DINOv3 used external LVD-1689M pretraining; detector supervision used COCO train2017. Retained upstream non-commercial and DINOv3 terms apply; see LICENSE.md and THIRD_PARTY.md.
+The AP is the full selected training validation. Packaging passed strict loading, a real-image CPU finite-output check and gzip byte round-trip; no new full COCO packaging rerun or TensorRT test. DINOv3 used external LVD-1689M pretraining; detector supervision used COCO train2017. Retained upstream non-commercial and DINOv3 terms apply; see the [original terms](../../licenses/DEIMv2-legacy.md) and [notices](../../THIRD_PARTY.md).

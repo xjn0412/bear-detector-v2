@@ -100,7 +100,7 @@ Before pushing, GitHub Actions builds this exact CUDA image and runs its offline
 
 Hosted CI has no GPU. These image checks do not claim Docker GPU backward/DDP execution, custom-dataset convergence, TensorRT accuracy or speed. The same runtime has separate GPU training evidence in [VERIFICATION.md](../benchmarks/VERIFICATION.md); run the GPU availability command above on your own host. TensorRT export needs the additional dependencies and validation in [EXPORT.md](../guides/EXPORT.md).
 
-For a local build: `docker build -t bear-detector:local .`. Retained DEIMv2 non-commercial and separate DINOv3 terms apply; see LICENSE.md and THIRD_PARTY.md.
+For a local build: `docker build -t bear-detector:local .`. See the [BEAR license](../../LICENSE.md), [release record](../../licenses/PROVENANCE.md) and [third-party terms](../../THIRD_PARTY.md).
 
 ## Published verification record
 

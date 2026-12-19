@@ -1,3 +1,4 @@
+# Modified by BEAR contributors to replace the optional pooling block.
 """
 DEIM: DETR with Improved Matching for Fast Convergence
 Copyright (c) 2024 The DEIM Authors. All Rights Reserved.
@@ -23,19 +24,6 @@ from .hybrid_encoder import RepNCSPELAN4
 __all__ = ['LiteEncoder']
 
 
-# Copy from https://github.com/meituan/YOLOv6/blob/main/yolov6/layers/common.py#L695
-class GAP_Fusion(nn.Module):
-    '''BiFusion Block in PAN'''
-    def __init__(self, in_channels, out_channels, act=None):
-        super().__init__()
-        self.cv = ConvNormLayer_fuse(out_channels, out_channels, 1, 1, act=act)
-
-    def forward(self, x):
-        # global average pooling
-        gap = F.adaptive_avg_pool2d(x, 1)
-        x = x + gap
-        return self.cv(x)
-        
 # Two-scale encoder
 @register()
 class LiteEncoder(nn.Module):
@@ -79,8 +67,10 @@ class LiteEncoder(nn.Module):
         self.down_sample1 = copy.deepcopy(down_sample)
         self.down_sample2 = copy.deepcopy(down_sample)
 
-        # Bi-Fusion
-        self.bi_fusion = GAP_Fusion(hidden_dim, hidden_dim, act=act)
+        # Keep the bi_fusion.cv.* checkpoint keys.
+        self.bi_fusion = nn.Sequential(OrderedDict([
+            ("cv", ConvNormLayer_fuse(hidden_dim, hidden_dim, 1, 1, act=act)),
+        ]))
 
         # fuse block
         c1, c2, c3, c4, num_blocks = hidden_dim, hidden_dim, hidden_dim*2, round(expansion * hidden_dim // 2), round(3 * depth_mult)
@@ -94,7 +84,8 @@ class LiteEncoder(nn.Module):
         proj_feats.append(self.down_sample1(proj_feats[-1]))   # get the small-scale feature
 
         # fuse the global feature and the small-scale feature
-        proj_feats[-1] = self.bi_fusion(proj_feats[-1])
+        low = proj_feats[-1]
+        proj_feats[-1] = self.bi_fusion(low + low.mean(dim=(-2, -1), keepdim=True))
 
         outs = []
         # fpn

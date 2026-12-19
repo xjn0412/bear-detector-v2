@@ -255,4 +255,4 @@ E112 关闭交换的权重在 FP16 权重推理下，实测单张 **6.12 ms**，
 
 ## 许可与致谢
 
-项目基于 DEIMv2、DEIM、D-FINE、RT-DETR 与 DINOv3。使用时须遵守上游非商业条款及各权重的许可。[许可证](LICENSE.md) · [第三方声明](THIRD_PARTY.md)
+项目基于 DEIMv2、DEIM、D-FINE、RT-DETR 与 DINOv3。使用时须遵守上游非商业条款及各权重的许可。[许可证](licenses/DEIMv2-legacy.md) · [第三方声明](THIRD_PARTY.md)
