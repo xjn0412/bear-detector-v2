@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md) · [Models](#models) · [Benchmarks](#benchmarks) · [Architecture](#architecture) · [Docker](#docker) · [Install](#install) · [CLI & Python](docs/guides/BEAR.md) · [Model history](HISTORY.md) · [Free non-commercial use](LICENSE.md) · [Commercial licensing](COMMERCIAL.md)
 
-[![BEAR v2 S boxes numbered 01–24 around polar bear cubs in the snow, with a count of 24 in the upper right.](assets/white-detected.jpg)](assets/white.jpg)
+[![BEAR v2 S detects 24 polar bear cubs in the snow. Each box shows its confidence score, and the total appears in the upper right.](assets/white-detected.jpg)](assets/white.jpg)
 
 The polar bear inspired BEAR v2’s codename, **White**. BEAR v2 S detected **all 24 cubs** in this AI-generated scene using the COCO `bear` class at a confidence threshold of 0.50.
 
@@ -116,7 +116,7 @@ Install `python -m pip install -e ".[tracking]"` to enable the additional tracke
 
 ## Python
 
-This example counts the detected bears. The banner uses the same detections to number the boxes and display the total in the upper right.
+This example counts the detected bears. The banner shows each detection’s confidence as a percentage and the total count in the upper right.
 
 ```python
 from bear import BEAR

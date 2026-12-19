@@ -2,7 +2,7 @@
 
 [English](README.md) · [模型](#模型) · [实测对比](#实测对比) · [网络结构](#网络结构) · [Docker](#docker) · [安装](#安装) · [命令行与 Python](docs/guides/BEAR.md) · [历史模型](HISTORY.zh-CN.md) · [非商业免费使用](LICENSE.zh-CN.md) · [商业授权](COMMERCIAL.md)
 
-[![BEAR v2 S 用编号 01 至 24 的检测框标出北极熊幼崽，右上角显示总数 24。](assets/white-detected.jpg)](assets/white.jpg)
+[![BEAR v2 S 检测出 24 只北极熊幼崽，每个检测框标注置信度，右上角显示总数。](assets/white-detected.jpg)](assets/white.jpg)
 
 **White** 是 BEAR v2 的代号，灵感来自北极熊。BEAR v2 S 在这张 AI 生成的图片中检测出了全部 **24 只北极熊幼崽**。模型使用 COCO 的 `bear` 类别，置信度阈值为 0.50。
 
@@ -116,7 +116,7 @@ bear export model=bear2s.pt format=onnx
 
 ## Python
 
-下面的示例统计模型检测到的熊。首页示例图根据同一组检测结果为每个框编号，并在右上角显示总数。
+下面的示例统计模型检测到的熊。首页示例图以百分比标注每个检测框的置信度，并在右上角显示总数。
 
 ```python
 from bear import BEAR
