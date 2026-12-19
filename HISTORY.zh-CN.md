@@ -2,6 +2,10 @@
 
 [当前模型](README.zh-CN.md) · [English archive](HISTORY.md)
 
+## 2026-12-19 工业数据集续训记录
+
+[已完成的 16 项续训结果](validation/benchmarks/transfer-20261218/continued-industrial.csv)沿用上一轮统一训练方案的检查点，将早停耐心值调整为 20。这轮续训在完成所有组合前结束，单独存档，不计入新一轮迁移评测排名。
+
 ## 2026-12-18 跨数据集微调结果（统一训练方案，耐心值 10）
 
 在包括 CR7-DET 和 KSDD2 在内的 14 个数据集上，**BEAR v2 L 在 15 款模型中排名第一**，平均 mAP50–95 为 61.96，mAP50 为 87.03。BEAR v2 S 和 H2-DETR-X 的 mAP50–95 分别为 60.99 和 59.74，位列第二和第三。

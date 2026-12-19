@@ -2,6 +2,10 @@
 
 [Current models](README.md) · [中文存档](HISTORY.zh-CN.md)
 
+## December 19, 2026 partial continuation
+
+[16 completed industrial runs](validation/benchmarks/transfer-20261218/continued-industrial.csv) continued the shared-recipe checkpoints with patience 20. The continuation ended before the entire matrix was complete. These measurements are archived separately and excluded from the fresh transfer ranking.
+
 ## December 18, 2026 transfer benchmark with one shared recipe and patience 10
 
 **BEAR v2 L led the 15 models** with 61.96 mAP50–95 and 87.03 mAP50 across 14 datasets, including CR7-DET and KSDD2. BEAR v2 S ranked second with 60.99 mAP50–95, followed by H2-DETR-X with 59.74.

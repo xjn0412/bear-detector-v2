@@ -24,7 +24,7 @@ Throughput uses PyTorch FP16 autocast on an RTX 4090 at batch 16. GFLOPs are per
 
 Every run stops after 20 consecutive epochs without a strict increase in validation box mAP50–95. We evaluate the best checkpoint on held-out images and will publish the ranking once all 210 results are verified.
 
-[Previous ranking and per-dataset results](HISTORY.md)
+[Current protocol](validation/benchmarks/transfer-20261219/README.md) · [Previous ranking and per-dataset results](HISTORY.md)
 
 ## Architecture
 
