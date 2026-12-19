@@ -28,60 +28,148 @@ Throughput uses PyTorch FP16 autocast on an RTX 4090 at batch 16. GFLOPs are per
 
 ## Benchmarks
 
+### COCO val2017 · 640 × 640
+
+These 15 detectors initialize the transfer runs below. Rows are sorted by box mAP50–95. We evaluated the released BEAR v2 weights and use the authors’ published AP for the other models. The Objects365 column tracks detector pretraining separately from backbone pretraining and teacher distillation.
+
+| Model | Box AP ↑ | Objects365 used | Params (M) | GFLOPs | Latency (ms) ↓ | Images/s ↑ |
+|---|---:|:---:|---:|---:|---:|---:|
+| **BEAR v2 L** | **62.37** | No | 342.96 | 1415.84 | 27.71 | 48.8 |
+| H2-DETR-X | 59.0 | No | 53.60 | 261 | 19.10 | 217.1 |
+| **BEAR v2 S** | 58.53 | No | 51.37 | 225.89 | 28.02 | 171.2 |
+| H2-DETR-L | 57.9 | No | 33.39 | 152 | 19.12 | 312.5 |
+| YOLO26x | 57.5 | Yes | 58.99 | 194.4 | 13.66 | 267.0 |
+| RT-DETRv4-X | 57.0 | No | 63.01 | 202 | 25.72 | 228.8 |
+| H2-DETR-M | 56.0 | No | 20.00 | 99 | 16.15 | 411.0 |
+| RT-DETRv4-L | 55.4 | No | 31.49 | 91 | 21.85 | 370.8 |
+| YOLO26l | 55.0 | Yes | 26.30 | 86.8 | 13.60 | 496.4 |
+| RT-DETRv4-M | 53.7 | No | 19.79 | 57 | 18.02 | 382.8 |
+| **BEAR v2 T** | 53.37 | No | 18.53 | 84.07 | 19.13 | 421.9 |
+| H2-DETR-S | 53.1 | No | 10.15 | 55 | 15.85 | 621.1 |
+| YOLO26m | 53.1 | Yes | 21.90 | 68.4 | 9.82 | 598.8 |
+| RT-DETRv4-S | 49.8 | No | 10.52 | 25 | 14.68 | 628.9 |
+| YOLO26s | 48.6 | Yes | 10.01 | 20.9 | **9.52** | **1328.0** |
+
+**Objects365 and checkpoint selection**
+
+- **BEAR v2** and [RT-DETRv4](https://github.com/AIMIA-PKU/RT-DETRv4/blob/55fefaaed7efe2a5f72d0a18fd4e05965e35c292/README.md) use COCO train2017 detection labels. The [RT-DETRv4 paper](https://arxiv.org/html/2510.25257v2#S4.T1) reports the training setup and compute costs.
+- [YOLO26](https://docs.ultralytics.com/models/yolo26/) uses 150 epochs of Objects365v1 pretraining before COCO fine-tuning for all four sizes, following the [official recipe](https://docs.ultralytics.com/guides/yolo26-training-recipe/). The table uses default-head AP.
+- [H2-DETR](https://github.com/Intellindust-AI-Lab/H2-DETR/blob/decdc730f7b0a711d5f36fcd1bb0b4713b73b694/README.md#coco2017-validation-results) reports both settings. We use its public COCO-only detection checkpoints. With Objects365 pretraining, the authors report **55.1, 58.0, 60.0 and 61.0 AP** for S, M, L and X respectively. The cited release omits those weights.
+
+We counted parameters and timed the same checkpoints on an RTX 4090 with PyTorch FP16 autocast. Latency uses batch 1 and throughput uses batch 16. Both measure the forward pass only. GFLOPs come from the [BEAR profile](validation/benchmarks/v2-compute.json) and upstream reports, whose counting conventions can differ.
+
+[Comparison CSV and checkpoint hashes](validation/benchmarks/coco-640.csv) · [Timing method and raw measurements](validation/benchmarks/transfer-20261218/README.md#rtx-4090-inference)
+
 <!-- transfer-results:start -->
-### Optimized training recipe · 14 datasets
+### Transfer benchmark · 14 datasets
 
-| Model | Mean mAP50–95 ↑ | Mean mAP50 ↑ |
-| --- | ---: | ---: |
-| BEAR v2 L | **64.06** | **88.52** |
-| BEAR v2 S | 63.13 | 88.13 |
-| BEAR v2 T | 61.66 | 86.38 |
+**BEAR v2 L** led on both mAP50–95 (**64.06**) and mAP50 (**88.52**). Each score is the equal-weight mean of 14 held-out datasets. For each dataset, mAP50–95 averages box AP over ten IoU thresholds from 0.50 to 0.95. AP50 uses IoU 0.50.
 
-On December 19, 2026, we fine-tuned each model from its COCO weights on all 14 datasets. All 42 runs used the optimized recipe with augmentation and adaptive optimization. Each dataset contributes equally to the mean held-out box AP. We used seed 42, stopped after 20 epochs without improvement and evaluated the first checkpoint with the highest validation mAP50–95.
+| Model | Mean mAP50–95 ↑ | AP rank | Mean mAP50 ↑ | AP50 rank |
+|---|---:|---:|---:|---:|
+| BEAR v2 L | **64.06** | 1 | **88.52** | 1 |
+| BEAR v2 S | 63.13 | 2 | 88.13 | 3 |
+| H2-DETR-X | 63.01 | 3 | 88.10 | 4 |
+| H2-DETR-L | 62.95 | 4 | 88.48 | 2 |
+| RT-DETRv4-X | 62.47 | 5 | 87.49 | 5 |
+| BEAR v2 T | 61.66 | 6 | 86.38 | 10 |
+| H2-DETR-M | 61.65 | 7 | 86.98 | 7 |
+| RT-DETRv4-L | 61.60 | 8 | 86.83 | 8 |
+| H2-DETR-S | 61.30 | 9 | 87.12 | 6 |
+| RT-DETRv4-M | 61.22 | 10 | 86.70 | 9 |
+| RT-DETRv4-S | 60.77 | 11 | 86.36 | 11 |
+| YOLO26l | 54.65 | 12 | 82.50 | 12 |
+| YOLO26m | 54.09 | 13 | 80.12 | 15 |
+| YOLO26s | 53.74 | 14 | 81.31 | 13 |
+| YOLO26x | 53.65 | 15 | 80.81 | 14 |
 
-[Method and 15-model comparison](validation/benchmarks/transfer-20261219-full/README.md) · [All 42 held-out scores](validation/benchmarks/transfer-20261219-full/scores.csv) · [Benchmark history](HISTORY.md)
+All 210 runs started independently from COCO weights. On every dataset, we selected the first checkpoint with the highest validation box AP and stopped after 20 consecutive epochs without improvement. All 42 BEAR v2 scores use the optimized training recipe. The other 12 models retain their 168 scores on the same splits. YOLO26, H2-DETR and RT-DETRv4 used their official trainers with single-GPU settings and the same stopping rule. We used one seed (42), so small differences may vary across runs.
+
+[Protocol](validation/benchmarks/transfer-20261219-full/README.md) · [Rankings](validation/benchmarks/transfer-20261219-full/summary.csv) · [All 42 BEAR v2 scores](validation/benchmarks/transfer-20261219-full/scores.csv) · [Previous results](HISTORY.md)
 
 <details>
-<summary>mAP50–95 by dataset</summary>
+<summary>mAP50–95 by dataset (14 datasets, 15 models)</summary>
 
-| Dataset | BEAR v2 L | BEAR v2 S | BEAR v2 T |
-| --- | ---: | ---: | ---: |
-| NEU-DET | 41.06 | 40.80 | **43.20** |
-| PCB | 39.76 | **42.61** | 34.72 |
-| GC10-DET | **38.77** | 37.47 | 38.48 |
-| CR7-DET | **60.68** | 60.37 | 60.32 |
-| KSDD2 | **54.36** | 53.77 | 52.92 |
-| Aquarium | **62.01** | 57.60 | 55.06 |
-| Wildlife | **91.37** | 90.38 | 89.25 |
-| BCCD | **65.33** | 64.57 | 64.94 |
-| Pills | 93.23 | **93.69** | 92.34 |
-| Penn–Fudan | **93.36** | 93.29 | 91.79 |
-| Pothole | **62.75** | 62.41 | 57.52 |
-| Maritime | 43.94 | 43.40 | **44.25** |
-| Raccoon | **89.18** | 82.06 | 80.72 |
-| Smoke | 61.08 | **61.42** | 57.68 |
+The highest score in each column is **bold**. Maritime and Smoke refer to Aerial Maritime Drone and Wildfire Smoke.
+
+| Model | NEU-DET | PCB | GC10-DET | CR7-DET | KSDD2 | Aquarium | Wildlife |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| BEAR v2 L | 41.06 | 39.76 | 38.77 | **60.68** | **54.36** | **62.01** | **91.37** |
+| BEAR v2 S | 40.80 | 42.61 | 37.47 | 60.37 | 53.77 | 57.60 | 90.38 |
+| H2-DETR-X | 42.08 | 42.37 | 36.57 | 59.22 | 52.92 | 60.04 | 89.89 |
+| H2-DETR-L | 42.65 | 40.43 | 38.79 | 60.63 | 50.13 | 58.38 | 90.01 |
+| RT-DETRv4-X | 40.89 | 39.92 | 36.68 | 60.44 | 50.39 | 55.21 | 89.86 |
+| BEAR v2 T | **43.20** | 34.72 | 38.48 | 60.32 | 52.92 | 55.06 | 89.25 |
+| H2-DETR-M | 42.19 | 40.61 | **39.56** | 60.64 | 45.62 | 56.93 | 89.01 |
+| RT-DETRv4-L | 41.77 | 36.48 | 39.45 | 59.66 | 51.55 | 53.90 | 89.67 |
+| H2-DETR-S | 40.93 | 36.01 | 37.08 | 59.98 | 45.70 | 57.32 | 88.14 |
+| RT-DETRv4-M | 41.53 | 39.70 | 37.55 | 60.05 | 49.60 | 54.53 | 88.80 |
+| RT-DETRv4-S | 42.14 | 38.41 | 35.58 | 60.15 | 50.91 | 55.23 | 86.87 |
+| YOLO26l | 38.86 | 45.71 | 33.38 | 55.78 | 28.08 | 53.58 | 83.16 |
+| YOLO26m | 35.16 | **49.35** | 32.13 | 56.66 | 25.62 | 54.07 | 81.25 |
+| YOLO26s | 35.70 | 40.37 | 28.66 | 56.12 | 27.48 | 53.01 | 83.71 |
+| YOLO26x | 36.42 | 46.71 | 29.78 | 55.90 | 27.85 | 53.23 | 83.65 |
+
+| Model | BCCD | Pills | Penn–Fudan | Pothole | Maritime | Raccoon | Smoke |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| BEAR v2 L | 65.33 | 93.23 | 93.36 | 62.75 | 43.94 | **89.18** | 61.08 |
+| BEAR v2 S | 64.57 | 93.69 | 93.29 | 62.41 | 43.40 | 82.06 | **61.42** |
+| H2-DETR-X | 64.85 | 93.31 | 93.10 | 62.69 | 41.61 | 83.39 | 60.03 |
+| H2-DETR-L | 64.78 | **94.24** | 93.06 | 62.05 | 44.38 | 81.71 | 60.08 |
+| RT-DETRv4-X | 65.35 | 93.48 | 92.85 | 60.23 | **47.55** | 80.52 | 61.23 |
+| BEAR v2 T | 64.94 | 92.34 | 91.79 | 57.52 | 44.25 | 80.72 | 57.68 |
+| H2-DETR-M | 64.70 | 94.23 | **93.38** | 60.54 | 42.80 | 75.15 | 57.71 |
+| RT-DETRv4-L | 63.54 | 93.11 | 90.30 | 61.66 | 44.50 | 76.71 | 60.16 |
+| H2-DETR-S | 65.41 | 92.97 | 92.79 | **62.79** | 43.59 | 75.53 | 60.01 |
+| RT-DETRv4-M | 64.49 | 92.76 | 88.11 | 60.20 | 45.79 | 74.31 | 59.62 |
+| RT-DETRv4-S | **65.91** | 93.62 | 91.49 | 57.49 | 40.31 | 73.94 | 58.70 |
+| YOLO26l | 61.14 | 89.82 | 90.21 | 52.31 | 36.60 | 40.98 | 55.48 |
+| YOLO26m | 62.34 | 89.44 | 88.11 | 51.57 | 37.86 | 37.60 | 56.12 |
+| YOLO26s | 61.37 | 89.68 | 88.84 | 52.83 | 34.79 | 41.66 | 58.20 |
+| YOLO26x | 61.69 | 89.44 | 90.03 | 50.07 | 35.13 | 34.65 | 56.52 |
 
 </details>
 
 <details>
-<summary>mAP50 by dataset</summary>
+<summary>mAP50 by dataset (14 datasets, 15 models)</summary>
 
-| Dataset | BEAR v2 L | BEAR v2 S | BEAR v2 T |
-| --- | ---: | ---: | ---: |
-| NEU-DET | 73.24 | 73.01 | **75.65** |
-| PCB | 84.65 | **87.77** | 73.65 |
-| GC10-DET | **74.68** | 66.06 | 72.36 |
-| CR7-DET | **89.82** | 89.34 | 89.43 |
-| KSDD2 | 85.28 | **88.13** | 85.60 |
-| Aquarium | **91.26** | 87.67 | 85.70 |
-| Wildlife | **99.14** | 98.84 | 97.97 |
-| BCCD | **92.91** | 91.30 | 92.59 |
-| Pills | **99.97** | 99.77 | 99.73 |
-| Penn–Fudan | 96.29 | **97.66** | 96.88 |
-| Pothole | 86.90 | **87.31** | 82.37 |
-| Maritime | 67.37 | **67.70** | 66.79 |
-| Raccoon | **100.00** | **100.00** | 94.47 |
-| Smoke | 97.82 | **99.32** | 96.11 |
+The highest score in each column is **bold**. Maritime and Smoke refer to Aerial Maritime Drone and Wildfire Smoke.
+
+| Model | NEU-DET | PCB | GC10-DET | CR7-DET | KSDD2 | Aquarium | Wildlife |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| BEAR v2 L | 73.24 | 84.65 | **74.68** | 89.82 | 85.28 | **91.26** | **99.14** |
+| BEAR v2 S | 73.01 | 87.77 | 66.06 | 89.34 | **88.13** | 87.67 | 98.84 |
+| H2-DETR-X | 74.17 | 88.76 | 67.47 | 87.26 | 87.82 | 89.27 | 98.87 |
+| H2-DETR-L | 74.86 | 85.31 | 70.50 | 90.11 | 84.71 | 87.90 | 99.03 |
+| RT-DETRv4-X | 73.44 | 85.78 | 70.04 | **90.11** | 86.02 | 83.96 | 98.62 |
+| BEAR v2 T | **75.65** | 73.65 | 72.36 | 89.43 | 85.60 | 85.70 | 97.97 |
+| H2-DETR-M | 73.16 | 85.89 | 72.72 | 89.02 | 79.59 | 87.62 | 98.86 |
+| RT-DETRv4-L | 74.71 | 82.91 | 71.01 | 88.14 | 83.92 | 84.98 | 98.66 |
+| H2-DETR-S | 72.80 | 83.04 | 70.55 | 88.78 | 84.01 | 87.14 | 98.31 |
+| RT-DETRv4-M | 73.33 | 84.91 | 69.03 | 88.57 | 83.99 | 86.13 | 98.49 |
+| RT-DETRv4-S | 74.46 | 84.64 | 72.19 | 88.89 | 83.09 | 85.39 | 96.86 |
+| YOLO26l | 72.99 | 91.51 | 67.03 | 85.32 | 60.42 | 84.98 | 96.85 |
+| YOLO26m | 69.45 | **92.96** | 66.54 | 86.02 | 55.84 | 84.99 | 95.74 |
+| YOLO26s | 71.05 | 85.74 | 59.57 | 85.75 | 58.60 | 83.93 | 96.43 |
+| YOLO26x | 69.02 | 92.44 | 60.52 | 85.95 | 60.58 | 83.92 | 96.78 |
+
+| Model | BCCD | Pills | Penn–Fudan | Pothole | Maritime | Raccoon | Smoke |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| BEAR v2 L | 92.91 | **99.97** | 96.29 | 86.90 | 67.37 | **100.00** | 97.82 |
+| BEAR v2 S | 91.30 | 99.77 | 97.66 | 87.31 | 67.70 | **100.00** | **99.32** |
+| H2-DETR-X | 92.96 | 99.00 | 98.50 | 87.63 | 67.07 | 98.35 | 96.22 |
+| H2-DETR-L | 92.56 | 99.84 | 98.22 | **89.74** | 68.75 | 99.72 | 97.54 |
+| RT-DETRv4-X | **93.07** | 98.93 | 96.99 | 84.89 | **71.33** | 95.89 | 95.76 |
+| BEAR v2 T | 92.59 | 99.73 | 96.88 | 82.37 | 66.79 | 94.47 | 96.11 |
+| H2-DETR-M | 92.46 | 99.67 | **98.54** | 87.36 | 70.19 | 89.49 | 93.16 |
+| RT-DETRv4-L | 91.25 | 99.87 | 94.34 | 87.21 | 68.30 | 94.61 | 95.71 |
+| H2-DETR-S | 92.51 | 99.80 | 98.06 | 88.89 | 70.60 | 90.95 | 94.19 |
+| RT-DETRv4-M | 91.77 | 99.35 | 94.58 | 87.03 | 70.92 | 92.66 | 93.02 |
+| RT-DETRv4-S | 92.50 | 99.78 | 98.04 | 82.30 | 64.90 | 90.31 | 95.62 |
+| YOLO26l | 89.57 | 98.61 | 95.29 | 79.52 | 63.57 | 75.63 | 93.73 |
+| YOLO26m | 89.32 | 98.75 | 93.77 | 77.38 | 66.85 | 51.89 | 92.14 |
+| YOLO26s | 89.66 | 98.91 | 95.43 | 84.26 | 66.15 | 68.61 | 94.31 |
+| YOLO26x | 90.99 | 98.61 | 94.78 | 76.94 | 63.41 | 63.83 | 93.59 |
 
 </details>
 
