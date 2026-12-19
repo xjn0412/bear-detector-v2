@@ -2,6 +2,42 @@
 
 [当前模型](README.zh-CN.md) · [English archive](HISTORY.md)
 
+## 2026-12-19 初版迁移评测与 COCO 对比
+
+[初版迁移评测与 210 次训练记录](validation/benchmarks/transfer-20261219/README.md)仅供历史查询。[最新评测](README.zh-CN.md#实测对比)已将 BEAR v2 T、S、L 的全部 42 项成绩替换为优化后训练方案的实测结果。
+
+### COCO val2017 · 640 × 640
+
+初版迁移评测使用以下 15 个检测器作为起点，按框 mAP50–95 排序。BEAR v2 使用发布权重实测，其余模型引用各自官方结果。Objects365 列只记录检测器是否使用该数据集预训练，主干预训练和教师蒸馏另计。
+
+| 模型 | 框 AP ↑ | 使用 Objects365 预训练 | 参数量 (M) | GFLOPs | 延迟 (ms) ↓ | 吞吐量 (张/秒) ↑ |
+|---|---:|:---:|---:|---:|---:|---:|
+| **BEAR v2 L** | **62.37** | 否 | 342.96 | 1415.84 | 27.71 | 48.8 |
+| H2-DETR-X | 59.0 | 否 | 53.60 | 261 | 19.10 | 217.1 |
+| **BEAR v2 S** | 58.53 | 否 | 51.37 | 225.89 | 28.02 | 171.2 |
+| H2-DETR-L | 57.9 | 否 | 33.39 | 152 | 19.12 | 312.5 |
+| YOLO26x | 57.5 | 是 | 58.99 | 194.4 | 13.66 | 267.0 |
+| RT-DETRv4-X | 57.0 | 否 | 63.01 | 202 | 25.72 | 228.8 |
+| H2-DETR-M | 56.0 | 否 | 20.00 | 99 | 16.15 | 411.0 |
+| RT-DETRv4-L | 55.4 | 否 | 31.49 | 91 | 21.85 | 370.8 |
+| YOLO26l | 55.0 | 是 | 26.30 | 86.8 | 13.60 | 496.4 |
+| RT-DETRv4-M | 53.7 | 否 | 19.79 | 57 | 18.02 | 382.8 |
+| **BEAR v2 T** | 53.37 | 否 | 18.53 | 84.07 | 19.13 | 421.9 |
+| H2-DETR-S | 53.1 | 否 | 10.15 | 55 | 15.85 | 621.1 |
+| YOLO26m | 53.1 | 是 | 21.90 | 68.4 | 9.82 | 598.8 |
+| RT-DETRv4-S | 49.8 | 否 | 10.52 | 25 | 14.68 | 628.9 |
+| YOLO26s | 48.6 | 是 | 10.01 | 20.9 | **9.52** | **1328.0** |
+
+**Objects365 与权重选择**
+
+- **BEAR v2** 和 [RT-DETRv4](https://github.com/AIMIA-PKU/RT-DETRv4/blob/55fefaaed7efe2a5f72d0a18fd4e05965e35c292/README.md) 的检测标注来自 COCO train2017。[RT-DETRv4 论文](https://arxiv.org/html/2510.25257v2#S4.T1)列出了计算量和训练设置。
+- [YOLO26](https://docs.ultralytics.com/models/yolo26/) 的四个型号均按照[官方配方](https://docs.ultralytics.com/guides/yolo26-training-recipe/)在 Objects365v1 上预训练 150 轮，再用 COCO 微调。表中使用默认检测头的 AP。
+- [H2-DETR](https://github.com/Intellindust-AI-Lab/H2-DETR/blob/decdc730f7b0a711d5f36fcd1bb0b4713b73b694/README.md#coco2017-validation-results) 同时报告了两种训练方案。本轮使用公开的仅 COCO 检测权重。另加 Objects365 预训练后，S、M、L、X 的官方 AP 分别为 **55.1、58.0、60.0、61.0**，对应权重在所引版本中未公开。
+
+参数量与速度来自同一批权重。我们在 RTX 4090 上用 PyTorch FP16 自动混合精度测量前向推理，延迟按批量 1、吞吐量按批量 16 计算，均不含预处理和外部后处理。GFLOPs 来自 [BEAR 计算记录](validation/benchmarks/v2-compute.json)和各模型官方资料，统计口径可能不同。
+
+[对比数据与权重 SHA-256](validation/benchmarks/coco-640.csv) · [测速方法与原始记录](validation/benchmarks/transfer-20261218/README.md#rtx-4090-inference)
+
 ## 2026-12-19 工业数据集续训记录
 
 [已完成的 16 项续训结果](validation/benchmarks/transfer-20261218/continued-industrial.csv)沿用上一轮统一训练方案的检查点，将早停耐心值调整为 20。这轮续训在完成所有组合前结束，单独存档，不计入新一轮迁移评测排名。

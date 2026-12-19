@@ -2,6 +2,42 @@
 
 [Current models](README.md) · [中文存档](HISTORY.zh-CN.md)
 
+## December 19, 2026 original transfer benchmark and COCO comparison
+
+The [original comparison and all 210 scores](validation/benchmarks/transfer-20261219/README.md) are archived here. The [current benchmark](README.md#benchmarks) replaces all 42 earlier BEAR results with runs using the optimized recipe.
+
+### COCO val2017 · 640 × 640
+
+These 15 detectors supplied the starting weights for the archived transfer benchmark. Rows are sorted by box mAP50–95. We evaluated the released BEAR v2 weights and use the authors’ published AP for the other models. The Objects365 column tracks detector pretraining separately from backbone pretraining and teacher distillation.
+
+| Model | Box AP ↑ | Objects365 used | Params (M) | GFLOPs | Latency (ms) ↓ | Images/s ↑ |
+|---|---:|:---:|---:|---:|---:|---:|
+| **BEAR v2 L** | **62.37** | No | 342.96 | 1415.84 | 27.71 | 48.8 |
+| H2-DETR-X | 59.0 | No | 53.60 | 261 | 19.10 | 217.1 |
+| **BEAR v2 S** | 58.53 | No | 51.37 | 225.89 | 28.02 | 171.2 |
+| H2-DETR-L | 57.9 | No | 33.39 | 152 | 19.12 | 312.5 |
+| YOLO26x | 57.5 | Yes | 58.99 | 194.4 | 13.66 | 267.0 |
+| RT-DETRv4-X | 57.0 | No | 63.01 | 202 | 25.72 | 228.8 |
+| H2-DETR-M | 56.0 | No | 20.00 | 99 | 16.15 | 411.0 |
+| RT-DETRv4-L | 55.4 | No | 31.49 | 91 | 21.85 | 370.8 |
+| YOLO26l | 55.0 | Yes | 26.30 | 86.8 | 13.60 | 496.4 |
+| RT-DETRv4-M | 53.7 | No | 19.79 | 57 | 18.02 | 382.8 |
+| **BEAR v2 T** | 53.37 | No | 18.53 | 84.07 | 19.13 | 421.9 |
+| H2-DETR-S | 53.1 | No | 10.15 | 55 | 15.85 | 621.1 |
+| YOLO26m | 53.1 | Yes | 21.90 | 68.4 | 9.82 | 598.8 |
+| RT-DETRv4-S | 49.8 | No | 10.52 | 25 | 14.68 | 628.9 |
+| YOLO26s | 48.6 | Yes | 10.01 | 20.9 | **9.52** | **1328.0** |
+
+**Objects365 and checkpoint selection**
+
+- **BEAR v2** and [RT-DETRv4](https://github.com/AIMIA-PKU/RT-DETRv4/blob/55fefaaed7efe2a5f72d0a18fd4e05965e35c292/README.md) use COCO train2017 detection labels. The [RT-DETRv4 paper](https://arxiv.org/html/2510.25257v2#S4.T1) reports the training setup and compute costs.
+- [YOLO26](https://docs.ultralytics.com/models/yolo26/) uses 150 epochs of Objects365v1 pretraining before COCO fine-tuning for all four sizes, following the [official recipe](https://docs.ultralytics.com/guides/yolo26-training-recipe/). The table uses default-head AP.
+- [H2-DETR](https://github.com/Intellindust-AI-Lab/H2-DETR/blob/decdc730f7b0a711d5f36fcd1bb0b4713b73b694/README.md#coco2017-validation-results) reports both settings. We use its public COCO-only detection checkpoints. With Objects365 pretraining, the authors report **55.1, 58.0, 60.0 and 61.0 AP** for S, M, L and X respectively. The cited release omits those weights.
+
+We counted parameters and timed the same checkpoints on an RTX 4090 with PyTorch FP16 autocast. Latency uses batch 1 and throughput uses batch 16. Both measure the forward pass only. GFLOPs come from the [BEAR profile](validation/benchmarks/v2-compute.json) and upstream reports, whose counting conventions can differ.
+
+[Comparison CSV and checkpoint hashes](validation/benchmarks/coco-640.csv) · [Timing method and raw measurements](validation/benchmarks/transfer-20261218/README.md#rtx-4090-inference)
+
 ## December 19, 2026 partial continuation
 
 [16 completed industrial runs](validation/benchmarks/transfer-20261218/continued-industrial.csv) continued the shared-recipe checkpoints with patience 20. The continuation ended before the entire matrix was complete. These measurements are archived separately and excluded from the fresh transfer ranking.
