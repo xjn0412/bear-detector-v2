@@ -1,6 +1,12 @@
-# BEAR Detector v2
+# BEAR Detector v2 · White
 
 [English](README.md) · [模型](#模型) · [实测对比](#实测对比) · [网络结构](#网络结构) · [Docker](#docker) · [安装](#安装) · [命令行与 Python](docs/guides/BEAR.md) · [历史模型](HISTORY.zh-CN.md) · [非商业免费使用](LICENSE.zh-CN.md) · [商业授权](COMMERCIAL.md)
+
+[![BEAR v2 S 用编号 01 至 24 的检测框标出北极熊幼崽，右上角显示总数 24。](assets/white-detected.jpg)](assets/white.jpg)
+
+**White** 是 BEAR v2 的代号，灵感来自北极熊。BEAR v2 S 在这张 AI 生成的图片中检测出了全部 **24 只北极熊幼崽**。模型使用 COCO 的 `bear` 类别，置信度阈值为 0.50。
+
+[查看原图](assets/white.jpg) · [检测框与置信度](assets/white-detections.json) · [复现计数](#python)
 
 BEAR v2 支持目标检测、视频跟踪、微调和模型导出。三款模型均使用 640 × 640 输入。选择 **T** 可获得最高的 BEAR 吞吐量，**S** 在速度与精度之间折中，**L** 的 COCO 精度最高。
 
@@ -92,7 +98,7 @@ docker run --rm --network none --gpus all -v "$PWD:/workspace" ghcr.io/xjn0412/b
 git clone --single-branch https://github.com/xjn0412/bear-detector-v2.git
 cd bear-detector-v2
 python -m pip install -e ".[export]"
-bear predict model=bear2t.pt source=assets/bear-input.jpg
+bear predict model=bear2s.pt source=assets/white.jpg conf=0.50 device=cpu
 ```
 
 标注图和 `results.jsonl` 保存在 `runs/predict/`。仅使用检测、训练和内置跟踪器时，可使用 `python -m pip install -e .` 安装。
@@ -110,12 +116,15 @@ bear export model=bear2s.pt format=onnx
 
 ## Python
 
+下面的示例统计模型检测到的熊。首页示例图根据同一组检测结果为每个框编号，并在右上角显示总数。
+
 ```python
 from bear import BEAR
 
-model = BEAR("bear2l.pt")
-result = model.predict("assets/bear-input.jpg", conf=0.35)[0]
-print(result["detections"])
+model = BEAR("bear2s.pt")
+result = model.predict("assets/white.jpg", conf=0.50, device="cpu")[0]
+count = sum(d["name"] == "bear" for d in result["detections"])
+print(f"Polar bears: {count}")
 
 for frame in model.track("video.mp4", tracker="bear", stream=True, save=True):
     print(frame["frame"], [d["track_id"] for d in frame["detections"]])

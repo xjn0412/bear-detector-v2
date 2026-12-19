@@ -1,6 +1,12 @@
-# BEAR Detector v2
+# BEAR Detector v2 · White
 
 [简体中文](README.zh-CN.md) · [Models](#models) · [Benchmarks](#benchmarks) · [Architecture](#architecture) · [Docker](#docker) · [Install](#install) · [CLI & Python](docs/guides/BEAR.md) · [Model history](HISTORY.md) · [Free non-commercial use](LICENSE.md) · [Commercial licensing](COMMERCIAL.md)
+
+[![BEAR v2 S boxes numbered 01–24 around polar bear cubs in the snow, with a count of 24 in the upper right.](assets/white-detected.jpg)](assets/white.jpg)
+
+The polar bear inspired BEAR v2’s codename, **White**. BEAR v2 S detected **all 24 cubs** in this AI-generated scene using the COCO `bear` class at a confidence threshold of 0.50.
+
+[Original image](assets/white.jpg) · [Boxes and scores](assets/white-detections.json) · [Reproduce the count](#python)
 
 BEAR v2 supports object detection, video tracking, fine-tuning and export at 640 × 640. Choose **T** for the highest BEAR throughput, **S** for a balance of speed and accuracy, or **L** for the highest COCO AP.
 
@@ -92,7 +98,7 @@ Use Python 3.10+ with a matching PyTorch and torchvision installation. BEAR down
 git clone --single-branch https://github.com/xjn0412/bear-detector-v2.git
 cd bear-detector-v2
 python -m pip install -e ".[export]"
-bear predict model=bear2t.pt source=assets/bear-input.jpg
+bear predict model=bear2s.pt source=assets/white.jpg conf=0.50 device=cpu
 ```
 
 Open `runs/predict/` for the annotated image and `results.jsonl`. For detection, training and the built-in tracker, install with `python -m pip install -e .`.
@@ -110,12 +116,15 @@ Install `python -m pip install -e ".[tracking]"` to enable the additional tracke
 
 ## Python
 
+This example counts the detected bears. The banner uses the same detections to number the boxes and display the total in the upper right.
+
 ```python
 from bear import BEAR
 
-model = BEAR("bear2l.pt")
-result = model.predict("assets/bear-input.jpg", conf=0.35)[0]
-print(result["detections"])
+model = BEAR("bear2s.pt")
+result = model.predict("assets/white.jpg", conf=0.50, device="cpu")[0]
+count = sum(d["name"] == "bear" for d in result["detections"])
+print(f"Polar bears: {count}")
 
 for frame in model.track("video.mp4", tracker="bear", stream=True, save=True):
     print(frame["frame"], [d["track_id"] for d in frame["detections"]])
