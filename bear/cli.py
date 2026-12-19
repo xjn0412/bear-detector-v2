@@ -53,8 +53,8 @@ def parse(argv):
             p.add_argument("--patience", type=int, default=20, help="Stale validation epochs for adaptive recipes")
             p.add_argument("--domain", choices=("general", "defect"), default="general")
             p.add_argument("--flipud", type=boolean, default=False, help="Allow vertical flips for orientation-invariant data")
-            p.add_argument("--batch", type=int, default=8)
-            p.add_argument("--lr", "--lr0", type=float, help="Peak head LR, scales other groups proportionally")
+            p.add_argument("--batch", type=int, default=8, help="Global batch across GPUs. Adaptive LR scales linearly above 16 for T/S or 8 for L.")
+            p.add_argument("--lr", "--lr0", type=float, help="Override automatic scaling with a peak head LR. Other groups scale proportionally.")
             p.add_argument("--amp", type=boolean, default=True)
             p.add_argument("--strict-labels", type=boolean, default=False)
             continue

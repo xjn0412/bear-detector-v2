@@ -30,9 +30,10 @@ def choose(data, backbone, batch, epochs=None, lr=None, patience=20, recipe="aut
         recipe = "augment" if size < 2 and not sparse and (tiny or len(ann)/n >= 5) else "balanced"
     if recipe not in ("augment", "balanced") or domain not in ("general", "defect"):
         raise ValueError("Unknown training recipe or domain")
-    # Sublinear scaling below the reference batch. Avoid extrapolating beyond it.
-    scale = min(1., math.sqrt(batch / (16, 16, 8)[size]))
-    base = (4e-4, 3e-4, 2e-4)[size] * scale
+    # Compute reference rates first. The caller has already supplied the global
+    # batch, so the number of distributed workers must not enter this ratio.
+    reference_batch = (16, 16, 8)[size]
+    base = (4e-4, 3e-4, 2e-4)[size]
     if recipe == "augment":
         head = detector = base * (.5, .75, 1.)[tier]
         vit = local = head * (.2, .12, .06)[size] * (.4, .7, 1.)[tier]
@@ -43,16 +44,24 @@ def choose(data, backbone, batch, epochs=None, lr=None, patience=20, recipe="aut
         head = base * (.8 if n < 400 else 1.)
         detector = head * (.4, .35, .30)[size]
         local = detector * (.35, .25, .2)[size]
-        vit = (1.2e-5, 6e-6, 2.5e-6)[size] * (.65, .85, 1.)[tier] * scale
+        vit = (1.2e-5, 6e-6, 2.5e-6)[size] * (.65, .85, 1.)[tier]
         warm = min(400, max(40, steps * 4))
         horizon = max(36, min(90, round(60 * (32 / steps)**.32)))
         ema = max(15, min(250, steps * 2))
-    ratio = lr/head if lr is not None else 1.
-    rates = {k: v*ratio for k, v in dict(head=head, detector=detector, local=local, vit=vit).items()}
+    if lr is not None:
+        policy, scale = "manual", lr / head
+    elif batch < reference_batch:
+        policy, scale = "sqrt", math.sqrt(batch / reference_batch)
+    else:
+        policy, scale = "linear", batch / reference_batch
+    rates = {k: v*scale for k, v in dict(head=head, detector=detector, local=local, vit=vit).items()}
+    if lr is not None:
+        rates["head"] = lr
     horizon = min(horizon, epochs) if epochs else horizon
     warm = min(warm, max(1, horizon * steps // 4))
     mosaic = 0. if sparse or tiny or n < 4 else (.12 if domain == "defect" else .25)
     return dict(recipe=recipe, size="TSL"[size], train_images=n, batch=batch, steps=steps,
+                reference_batch=reference_batch, lr_policy=policy, lr_scale=scale,
                 epochs=epochs or horizon+patience, horizon=horizon, warmup_steps=warm,
                 rates=rates, ema_window=ema, patience=patience, median_side_px=side,
                 negative_fraction=negative, tiny=tiny, sparse=sparse, mosaic=mosaic,
