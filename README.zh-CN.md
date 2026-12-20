@@ -186,10 +186,12 @@ CNN 提取局部细节，视觉 Transformer（ViT）提供三个深度的特征�
 CUDA 13 镜像在 `/opt/bear/weights` 中内置 T、S、L 三款 FP16 权重，无需另行下载或挂载权重。镜像支持离线推理、内置跟踪器和 ONNX 导出。使用 NVIDIA GPU 运行示例，结果保存在当前目录下的 `runs/predict/`。
 
 ```bash
-docker pull ghcr.io/xjn0412/bear-detector-v2:v2.3.0
-docker run --rm --network none --gpus all -v "$PWD:/workspace" ghcr.io/xjn0412/bear-detector-v2:v2.3.0 \
+docker pull ghcr.io/xjn0412/bear-detector-v2:v2.4.0
+docker run --rm --network none --gpus all -v "$PWD:/workspace" ghcr.io/xjn0412/bear-detector-v2:v2.4.0 \
   bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
 ```
+
+使用 v2.4.0 微调时，`batch` 表示所有 GPU 的总批量。全局批量超过 16（T/S）或 8（L）时，默认配方会按比例线性提高各参数组的峰值学习率。保留此自动设置时，请省略 `lr0` 和 `lr`。
 
 [自定义数据集自动微调](docs/getting-started/ADAPTIVE.md) · [CPU 推理、挂载数据集与可选的 TensorRT 和 Ultralytics 跟踪器](docs/getting-started/DOCKER_V2.md)
 

@@ -6,14 +6,14 @@ The Linux x86-64 image includes the T, S and L FP16 checkpoints in `/opt/bear/we
 
 ## Custom fine-tuning
 
-See [adaptive training](ADAPTIVE.md) for the v2.3.0 recipe, dataset mounts, overrides and checkpoint selection.
+See [adaptive training](ADAPTIVE.md) for the v2.4.0 recipe, dataset mounts, overrides and checkpoint selection.
 
 ## Pull and predict
 
-Use `v2.3.0` for adaptive training with T, S or L. The earlier `cu130` and `latest` images bundle T and S only. No weight download or mount is required after pulling the image.
+Use `v2.4.0` for adaptive training with T, S or L. Omit `lr0` and `lr` for automatic linear scaling above the reference global batch of 16 for T/S or 8 for L. The earlier `cu130` and `latest` images bundle T and S only. No weight download or mount is required after pulling the image.
 
 ```bash
-IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.3.0
+IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.4.0
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
   bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
@@ -37,11 +37,11 @@ docker run --rm --gpus all -v "$PWD:/workspace" "$IMAGE" \
 
 Keep the dataset YAML and its referenced paths accessible inside the mount. The image resolves the bundled models from `/opt/bear/weights`. A file in the working directory named `bear2t.pt`, `bear2s.pt` or `bear2l.pt` takes precedence and must pass the official checksum check.
 
-The [tested build](https://github.com/xjn0412/bear-detector-v2/actions/runs/50460083690) has digest `sha256:6b88734468a7f7c58fd45aa9e557f47a6afa027dd87dbb5ce65ec8b6b8cf482b`. To pin it, use `ghcr.io/xjn0412/bear-detector-v2@sha256:6b88734468a7f7c58fd45aa9e557f47a6afa027dd87dbb5ce65ec8b6b8cf482b` as the image name.
+The [tested build](https://github.com/xjn0412/bear-detector-v2/actions/runs/50470668976) has digest `sha256:716d7c342491d06c6ac1e04eefff4e2c5485e2b2fb77833021fddb9d40efb046`. To pin it, use `ghcr.io/xjn0412/bear-detector-v2@sha256:716d7c342491d06c6ac1e04eefff4e2c5485e2b2fb77833021fddb9d40efb046` as the image name.
 
 ## Build from source
 
-From the project root, use Python 3.10+ and Docker BuildKit. The build below uses the same features as the published v2.3.0 image.
+From the project root, use Python 3.10+ and Docker BuildKit. The build below uses the same features as the published v2.4.0 image.
 
 ```bash
 python3 -m bear download model=bear2t.pt output=weights/release

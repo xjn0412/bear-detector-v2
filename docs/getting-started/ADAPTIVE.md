@@ -1,6 +1,6 @@
 # Custom detection training
 
-BEAR v2.3 uses the training split to choose initial learning rates and augmentation. It selects the first checkpoint with the highest validation box AP50–95. Use a separate test split for the final comparison. The heuristics come from single-seed transfer experiments and cannot guarantee the optimal learning rate on a new dataset.
+BEAR v2.4 uses the training split to choose initial learning rates and augmentation. It selects the first checkpoint with the highest validation box AP50–95. Use a separate test split for the final comparison. The heuristics come from single-seed transfer experiments and cannot guarantee the optimal learning rate on a new dataset.
 
 ## Train on a mounted dataset
 
@@ -13,10 +13,10 @@ val: images/val
 names: [scratch, dent]
 ```
 
-Use a fresh output name. The source build and the new image bundle the same COCO model weights. Pull the image once before training offline.
+Use a fresh output name. The source build downloads the COCO checkpoints on first use. The release image includes them. Pull the image once before training offline.
 
 ```bash
-IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.3.0
+IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.4.0
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all --shm-size=8g -v "$PWD:/workspace" "$IMAGE" \
   bear train model=bear2s.pt data=data.yaml device=0 batch=16 recipe=auto output=runs/parts
@@ -66,7 +66,21 @@ docker run --rm --network none --gpus all --shm-size=16g -v "$PWD:/workspace" "$
   bear train model=bear2s.pt data=data.yaml device=0,1,2,3 batch=32 recipe=auto output=runs/b32
 ```
 
-Start with a global batch of 16 for T/S or 8 for L to compare against the reference recipe. Increase the global batch only when you have enough images and GPU memory. At the default rates, doubling the global batch above the reference keeps the peak rate capped. For a larger batch, compare validation AP and images per second on the same split. Leave `lr0` unset for the first comparison. An explicit value scales all groups, including the pretrained ViT.
+### Automatic learning rates in v2.4
+
+Leave `lr0` and `lr` unset to use automatic scaling. The CLI, Python API and Docker image use the same rule for `auto`, `balanced` and `augment`. The reference global batch is 16 for T and S, and 8 for L. After choosing rates for the dataset and model, BEAR multiplies every optimizer group by the same factor, including the pretrained ViT.
+
+| Global batch relative to the reference | Factor applied to each peak rate |
+|---|---|
+| Smaller | `sqrt(batch / reference_batch)` |
+| Equal | 1 |
+| Larger | `batch / reference_batch` |
+
+For example, a global batch of 64 gives T/S a 4× multiplier even when the batch is split across four GPUs. For L, a global batch of 16 doubles the rates. The scheduler still applies warmup and decay. Check `reference_batch`, `lr_policy`, `lr_scale` and `rates` in the saved `recipe.json`.
+
+Pass an absolute peak head rate such as `lr0=0.0003` to override the automatic multiplier. BEAR preserves the ratios between groups without applying another batch adjustment. To reuse the peak rates from a v2.3 run, use its saved `rates.head` as the override. Resuming a prepared run keeps its saved plan. The legacy trainer is unchanged.
+
+We tested larger batches up to 128 for T/S on Pills and 16 for L on CR7. Scaling continues above those sizes. Check validation AP on your own split, especially if training becomes unstable or only a few updates fit in each epoch. Reduce the global batch or set a lower explicit peak rate if necessary.
 
 For example, with 1,223 training images and the balanced S recipe, the default settings are as follows. The schedule horizon controls decay. Patience can stop training earlier.
 
@@ -74,8 +88,8 @@ For example, with 1,223 training images and the balanced S recipe, the default s
 |---:|---:|---:|---:|---:|---:|---:|
 | 1 | 16 | 16 | 76 | 304 | 45 | 0.0003 |
 | 4 | 16 | 4 | 76 | 304 | 45 | 0.0003 |
-| 4 | 32 | 8 | 38 | 152 | 57 | 0.0003 |
-| 4 | 64 | 16 | 19 | 76 | 71 | 0.0003 |
+| 4 | 32 | 8 | 38 | 152 | 57 | 0.0006 |
+| 4 | 64 | 16 | 19 | 76 | 71 | 0.0012 |
 
 The augment recipe uses a fixed horizon for each image-count tier. With 452 training images, global batch 16 gives 28 updates per epoch and batch 64 gives seven. The larger batch has only one quarter as many optimizer updates before decay ends. Use a smaller global batch if validation performance suffers. Every epoch drops the incomplete global batch after reshuffling.
 
