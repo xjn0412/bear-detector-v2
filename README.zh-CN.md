@@ -183,11 +183,22 @@ CNN 提取局部细节，视觉 Transformer（ViT）提供三个深度的特征�
 
 ## Docker
 
-CUDA 13 镜像在 `/opt/bear/weights` 中内置 T、S、L 三款 FP16 权重，无需另行下载或挂载权重。镜像支持离线推理、内置跟踪器和 ONNX 导出。使用 NVIDIA GPU 运行示例，结果保存在当前目录下的 `runs/predict/`。
+请根据主机的 NVIDIA 驱动选择兼容的 BEAR v2.4.0 镜像。
+
+| CUDA | PyTorch | torchvision | 拉取命令 |
+|---|---|---|---|
+| 12.8 | 2.11.0 | 0.26.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.4.0-cu128` |
+| 13.0 | 2.12.0 | 0.27.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.4.0` |
+
+两个镜像都在 `/opt/bear/weights` 中内置了 T、S、L 三款 FP16 权重，无需另行下载或挂载。两个版本均支持微调、内置跟踪器和 ONNX 导出。
+
+以下示例默认使用 CUDA 13。如需使用 CUDA 12.8，将 `TAG` 改为 `v2.4.0-cu128`。示例使用 NVIDIA GPU 离线推理，结果保存在当前目录下的 `runs/predict/`。
 
 ```bash
-docker pull ghcr.io/xjn0412/bear-detector-v2:v2.4.0
-docker run --rm --network none --gpus all -v "$PWD:/workspace" ghcr.io/xjn0412/bear-detector-v2:v2.4.0 \
+TAG=v2.4.0
+IMAGE="ghcr.io/xjn0412/bear-detector-v2:$TAG"
+docker pull "$IMAGE"
+docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
   bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
 ```
 
