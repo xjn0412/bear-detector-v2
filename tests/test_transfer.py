@@ -22,7 +22,7 @@ class TransferTests(unittest.TestCase):
 
     def test_tiny_and_sparse(self):
         plan = choose(sample(452, 17), "BearSmallBackbone", 16)
-        self.assertEqual(plan["recipe"], "augment")
+        self.assertEqual(plan["recipe"], "tuned")
         self.assertAlmostEqual(plan["rates"]["head"], 2.25e-4)
         self.assertEqual(plan["mosaic"], 0)
         sparse = choose(sample(2000, 90, 200), "BearLargeBackbone", 8)

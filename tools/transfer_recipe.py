@@ -27,19 +27,19 @@ def choose(data, backbone, batch, epochs=None, lr=None, patience=20, recipe="aut
     tier = int(n >= 400) + int(n >= 1500)
     # T/S showed the largest augmentation-only gains on tiny or dense objects.
     if recipe == "auto":
-        recipe = "augment" if size < 2 and not sparse and (tiny or len(ann)/n >= 5) else "balanced"
-    if recipe not in ("augment", "balanced") or domain not in ("general", "defect"):
+        recipe = "tuned" if size < 2 and not sparse and (tiny or len(ann)/n >= 5) else "balanced"
+    if recipe not in ("baseline", "cap", "tuned", "augment", "balanced") or domain not in ("general", "defect"):
         raise ValueError("Unknown training recipe or domain")
     # Compute reference rates first. The caller has already supplied the global
     # batch, so the number of distributed workers must not enter this ratio.
     reference_batch = (16, 16, 8)[size]
     base = (4e-4, 3e-4, 2e-4)[size]
-    if recipe == "augment":
+    if recipe != "balanced":
         head = detector = base * (.5, .75, 1.)[tier]
         vit = local = head * (.2, .12, .06)[size] * (.4, .7, 1.)[tier]
         warm = min(250, steps * (2, 3, 4)[tier])
         horizon = (60, 80, 100)[tier]
-        ema = 0
+        ema = max(15, min(250, steps * 2)) if recipe == "tuned" else 0
     else:
         head = base * (.8 if n < 400 else 1.)
         detector = head * (.4, .35, .30)[size]
@@ -64,6 +64,7 @@ def choose(data, backbone, batch, epochs=None, lr=None, patience=20, recipe="aut
                 reference_batch=reference_batch, lr_policy=policy, lr_scale=scale,
                 epochs=epochs or horizon+patience, horizon=horizon, warmup_steps=warm,
                 rates=rates, ema_window=ema, patience=patience, median_side_px=side,
+                clean_lr_cap=.25 if ema or recipe == "cap" else None,
                 negative_fraction=negative, tiny=tiny, sparse=sparse, mosaic=mosaic,
                 domain=domain, flipud=flipud, seed=42)
 
@@ -75,4 +76,6 @@ def multiplier(plan, step, clean):
     progress = min(1., (step-warm) / max(1, plan["horizon"]*plan["steps"]-warm))
     floor = .05 if plan["ema_window"] else .10
     value = floor + (1-floor) * (1+math.cos(math.pi*progress)) / 2
-    return min(value, .25) if clean and plan["ema_window"] else value
+    # Older prepared runs store the clean ceiling implicitly via EMA.
+    cap = plan.get("clean_lr_cap", .25 if plan["ema_window"] else None)
+    return min(value, cap) if clean and cap is not None else value

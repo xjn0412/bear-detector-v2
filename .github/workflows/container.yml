@@ -5,22 +5,26 @@ on:
       cuda:
         description: CUDA wheel variant
         type: choice
-        options: [cu130, cu128]
-        default: cu130
+        options: [both, cu130, cu128]
+        default: both
   push:
     branches: [main]
-    paths: ['.github/workflows/container.yml', 'Dockerfile.v2', 'runtime.py', 'tools/export_engine.py', 'large_backbone.py']
 concurrency:
   group: bear-v2-release
   cancel-in-progress: false
 permissions:
   contents: read
 env:
-  CUDA_VARIANT: ${{ (inputs.cuda == 'cu128' || contains(github.event.head_commit.message, '[release-v2.4.0-cu128]')) && 'cu128' || 'cu130' }}
   IMAGE: ghcr.io/xjn0412/bear-detector-v2
 jobs:
   release:
-    if: github.repository == 'xjn0412/bear-detector-v2' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release-v2.4.0]') || contains(github.event.head_commit.message, '[release-v2.4.0-cu128]'))
+    if: github.repository == 'xjn0412/bear-detector-v2' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release-v2.5.0]'))
+    strategy:
+      fail-fast: false
+      matrix:
+        cuda: ${{ fromJSON(inputs.cuda == 'cu128' && '["cu128"]' || inputs.cuda == 'cu130' && '["cu130"]' || '["cu128","cu130"]') }}
+    env:
+      CUDA_VARIANT: ${{ matrix.cuda }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -45,9 +49,15 @@ jobs:
       - name: Verify custom training defaults
         run: |
           docker run --rm --network none -v "$PWD/tests:/tests:ro" "$IMAGE:sha-$GITHUB_SHA-$CUDA_VARIANT" \
-            python -c 'from bear.weights import ROOT; import sys, unittest; sys.path.insert(0, str(ROOT)); unittest.main(module=None)' discover -s /tests -p test_transfer.py
+            python -c 'from bear.weights import ROOT; import sys, unittest; sys.path[:0] = [str(ROOT), str(ROOT / "tools")]; unittest.main(module=None)' discover -s /tests -p 'test_training*.py'
+          docker run --rm --network none -v "$PWD/tests:/tests:ro" "$IMAGE:sha-$GITHUB_SHA-$CUDA_VARIANT" \
+            python -c 'from bear.weights import ROOT; import sys, unittest; sys.path.insert(0, str(ROOT / "tools")); unittest.main(module=None)' discover -s /tests -p test_yolo.py
           docker run --rm --network none "$IMAGE:sha-$GITHUB_SHA-$CUDA_VARIANT" bear train --help | grep -q -- "--recipe"
           docker run --rm --network none "$IMAGE:sha-$GITHUB_SHA-$CUDA_VARIANT" python -c 'from bear.weights import ROOT; import sys; sys.path.insert(0, str(ROOT/"tools")); import train_transfer'
+      - name: Test offline imports and two local processes as a numeric user
+        run: |
+          docker run --rm --network none --user 1001:1001 --shm-size=1g "$IMAGE:sha-$GITHUB_SHA-$CUDA_VARIANT" \
+            python -c 'from bear.model import _run; import timm, torchvision, torch._dynamo; _run("check_devices.py", 2, "--cpu", devices=["0", "1"])'
       - name: Verify offline detection
         run: |
           for variant in t s l; do
@@ -59,8 +69,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           case "$CUDA_VARIANT" in
-            cu128) TAG=v2.4.0-cu128 ;;
-            cu130) TAG=v2.4.0 ;;
+            cu128) TAG=v2.5.0-cu128 ;;
+            cu130) TAG=v2.5.0 ;;
             *) exit 1 ;;
           esac
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin

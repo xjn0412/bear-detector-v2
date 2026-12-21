@@ -2,13 +2,17 @@
 import argparse,sys,runpy,os
 from pathlib import Path
 from common import ROOT
-p=argparse.ArgumentParser();p.add_argument('--run',required=True);p.add_argument('--resume');p.add_argument('--amp',choices=['auto','fp32'],default=os.getenv('BEAR_PRECISION','auto'));a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--run',required=True);p.add_argument('--resume');p.add_argument('--amp',choices=['auto','fp32'],default=os.getenv('BEAR_PRECISION','auto'))
+p.add_argument('--limit',type=int)
+p.add_argument('--log-every',type=int,default=10)
+a=p.parse_args()
+if a.log_every<1 or (a.limit is not None and a.limit<1):p.error('Invalid log interval or trial length')
 os.environ['BEAR_PRECISION']=a.amp
 r=Path(a.run).resolve()
 os.environ["BEAR_PRECISION_LOG"]=str(r/"training/precision-policy.json")
 if (r/"recipe.json").is_file():
  from train_transfer import train
- train(r,a.amp,a.resume)
+ train(r,a.amp,a.resume,a.limit,a.log_every)
  sys.exit(0)
 import backbone,compat
 import runtime

@@ -22,6 +22,9 @@ RUN if [ "$WITH_TENSORRT" = 1 ]; then \
 
 FROM runtime AS detector
 ARG WITH_TRACKING=0
+# Arbitrary numeric --user IDs can be absent from /etc/passwd in offline jobs.
+ENV HOME=/tmp USER=bear LOGNAME=bear XDG_CACHE_HOME=/tmp/bear-cache \
+    TORCHINDUCTOR_CACHE_DIR=/tmp/bear-inductor TRITON_CACHE_DIR=/tmp/bear-triton
 ENV YOLO_AUTOINSTALL=false YOLO_CONFIG_DIR=/tmp/bear-tracker
 RUN if [ "$WITH_TRACKING" = 1 ]; then python -m pip install ultralytics-opencv-headless==8.4.245 lap==0.5.14; fi
 ARG SOURCE_REVISION=local
@@ -38,7 +41,7 @@ COPY assets/bear-input.jpg assets/bear-input.jpg
 RUN python -m pip install --no-deps . && python -m pip check \
     && python -c 'import sys, torch, torchvision; print(torch.__version__, torchvision.__version__, torch.version.cuda); assert torch.version.cuda == {"cu124": "12.4", "cu128": "12.8", "cu130": "13.0"}[sys.argv[1]]' "$CUDA_VARIANT" \
     && bear --help \
-    && bear train --help | grep -q -- "--recipe"
+    && bear train --help | grep -q -- "--recipes"
 WORKDIR /workspace
 CMD ["bear", "--help"]
 

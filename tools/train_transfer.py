@@ -2,7 +2,6 @@
 from collections import defaultdict
 from pathlib import Path
 import json
-import math
 import os
 import random
 
@@ -16,6 +15,7 @@ from faster_coco_eval import COCO, COCOeval_faster
 from common import config, is_class_parameter
 from transfer_augment import Augment
 from transfer_recipe import multiplier
+from transfer_monitor import Monitor
 
 
 class Images:
@@ -113,7 +113,7 @@ def optimizer(model, plan):
 
 
 @torch.no_grad()
-def validate(model, loader, device):
+def validate(model, loader, device, monitor):
     model.eval()
     gt = COCO()
     gt.dataset = loader.dataset.data
@@ -121,7 +121,10 @@ def validate(model, loader, device):
     gt.createIndex()
     parts = []
     for x, records in loader:
-        out = model(normalize(x, device))
+        normalized = normalize(x, device)
+        monitor.before_forward()
+        out = model(normalized)
+        monitor.after_forward()
         logits = out["pred_logits"]
         scores, indices = logits.sigmoid().flatten(1).topk(300)
         c = logits.shape[-1]
@@ -134,6 +137,7 @@ def validate(model, loader, device):
         parts.append(torch.cat([ids[:, None, None].expand(-1, 300, 1), xywh,
                                 scores[..., None], (indices % c)[..., None]], -1).reshape(-1, 7).cpu())
     array = torch.cat(parts).numpy()
+    monitor.array = array
     if not np.isfinite(array).all():
         raise FloatingPointError("Non-finite validation predictions")
     array = array[(array[:, 3] > 0) & (array[:, 4] > 0)]
@@ -155,7 +159,7 @@ def save(path, obj):
     tmp.replace(path)
 
 
-def train(root, precision, resume):
+def train(root, precision, resume, limit=None, every=10):
     plan = json.loads((root/"recipe.json").read_text())
     out = root/"training"
     out.mkdir(exist_ok=True)
@@ -197,6 +201,8 @@ def train(root, precision, resume):
         best, best_epoch, start, clean = ck["best"], ck["best_epoch"], ck["last_epoch"]+1, ck["clean"]
     del ck
     batch = plan["batch"]
+    if batch % world:
+        raise ValueError("Global batch must divide evenly across GPUs")
     def loader(split, size):
         folder = cfg.yaml_cfg[split+"_dataloader"]["dataset"]["img_folder"]
         dataset = Split(root, folder, plan, split == "train")
@@ -207,7 +213,12 @@ def train(root, precision, resume):
     if rank == 0:
         val = loader("val", min(batch//world, 8))
         print("BEAR precision", "BF16 + FP32 decoder" if amp else "FP32", flush=True)
-    for epoch in range(start, plan["epochs"]):
+    monitor = Monitor(limit, every)
+    monitor.setup(plan, rank, world, device, out, tr, val if rank == 0 else None, start)
+    if rank == 0:
+        print(f"Recipe {plan['recipe']} | EMA window {plan['ema_window']} | global batch {batch} "
+              f"| {batch//world} images/GPU | {plan['steps']} steps", flush=True)
+    for epoch in range(start, monitor.limit):
         if epoch-best_epoch >= plan["patience"]:
             break
         shuffled = list(range(len(tr.dataset)))
@@ -217,6 +228,7 @@ def train(root, precision, resume):
         tr.dataset.epoch = epoch
         tr.dataset.strong = not clean
         tr.dataset.mix = epoch < round(.5*plan["horizon"])
+        monitor.begin(epoch+1, clean)
         net.train()
         criterion.train()
         for j, (images, labels) in enumerate(tr):
@@ -229,7 +241,10 @@ def train(root, precision, resume):
                        for t in packed.split([len(b) for b in labels])]
             opt.zero_grad(set_to_none=True)
             outputs = net(normalize(images, device), targets)
-            loss = sum(criterion(outputs, targets, epoch=epoch).values())
+            components = criterion(outputs, targets, epoch=epoch)
+            loss = sum(components.values())
+            monitor.add(components, loss, len(packed))
+            del components
             if not torch.isfinite(loss):
                 raise FloatingPointError(f"Non-finite loss at step {step}")
             loss.backward()
@@ -239,8 +254,7 @@ def train(root, precision, resume):
                 with torch.no_grad():
                     torch._foreach_lerp_(list(shadow.values()), list(live.values()),
                                          max(1/plan["ema_window"], 5/(step+5)))
-            if rank == 0 and j % 100 == 0:
-                print(f"epoch={epoch+1} step={j+1}/{len(tr)} loss={loss.item():.4f}", flush=True)
+            monitor.progress(j+1, len(tr), factor)
             del outputs, loss
         opt.zero_grad(set_to_none=True)
         if rank == 0:
@@ -249,7 +263,9 @@ def train(root, precision, resume):
             try:
                 for k, v in live.items():
                     v.data = shadow[k]
-                ap, ap50 = validate(model, val, device)
+                monitor.start_val()
+                ap, ap50 = validate(model, val, device, monitor)
+                monitor.finish_val(val)
                 if ap > best:
                     best, best_epoch = ap, epoch+1
                     save(out/"best.pth", dict(model=model.state_dict(), last_epoch=epoch, val_ap=ap))
@@ -265,10 +281,19 @@ def train(root, precision, resume):
                        best_ap=best, head_lr=plan["rates"]["head"]*factor, clean=clean)
             with (out/"metrics.jsonl").open("a") as f:
                 print(json.dumps(row), file=f)
-            print(json.dumps(row), flush=True)
+            monitor.report(row)
         if world > 1:
             winner = torch.tensor([best_epoch], device=device)
             dist.broadcast(winner, src=0)
             best_epoch = int(winner.item())
     if world > 1:
         dist.destroy_process_group()
+    if rank == 0 and monitor.epoch > start:
+        monitor.summary(best_epoch, best)
+        saved = torch.load(out/"best.pth", map_location="cpu", weights_only=True)
+        model.load_state_dict(saved["model"])
+        del saved
+        monitor.start_val()
+        ap, ap50 = validate(model, val, device, monitor)
+        monitor.finish_val(val, final=True)
+        monitor.final(best_epoch, best, ap, ap50)

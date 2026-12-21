@@ -1,5 +1,8 @@
 """User-facing operations. Training and export isolate process-wide engine settings."""
+import csv
+import json
 import math
+import socket
 import os
 from pathlib import Path
 import shutil
@@ -11,11 +14,29 @@ from .weights import ROOT, resolve
 
 def _run(script, *args, devices=None):
     env = os.environ.copy()
+    # Numeric Docker users can have no passwd entry. Keep caches writable
+    # without requiring root or changing the host's user database.
+    if hasattr(os, "getuid"):
+        uid = os.getuid()
+        env.setdefault("USER", f"bear{uid}")
+        env.setdefault("LOGNAME", env["USER"])
+        env.setdefault("TORCHINDUCTOR_CACHE_DIR", f"/tmp/torchinductor_{uid}")
+        env.setdefault("TRITON_CACHE_DIR", f"/tmp/triton_{uid}")
     command = [sys.executable]
     if devices is not None:
         env["CUDA_VISIBLE_DEVICES"] = ",".join(devices)
         if len(devices) > 1:
-            command += ["-m", "torch.distributed.run", "--standalone",
+            # This API starts one local process per GPU on a single machine.
+            # Avoid DNS lookups for random hostnames in offline containers.
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+                sock.bind(("127.0.0.1", 0))
+                port = sock.getsockname()[1]
+            if sys.platform.startswith("linux"):
+                env.setdefault("NCCL_SOCKET_IFNAME", "lo")
+                env.setdefault("NCCL_SOCKET_FAMILY", "AF_INET")
+                env.setdefault("GLOO_SOCKET_IFNAME", "lo")
+            command += ["-m", "torch.distributed.run", "--rdzv-backend=static",
+                        "--nnodes=1", "--node-rank=0", "--master-addr=127.0.0.1", f"--master-port={port}",
                         f"--nproc-per-node={len(devices)}", "--"]
     subprocess.run([*command, str(ROOT / "tools" / script), *map(str, args)],
                    env=env, check=True)
@@ -101,7 +122,8 @@ class BEAR:
 
     def train(self, data, *, epochs=None, batch=8, lr=None, lr0=None, device=None, output=None,
               amp=True, strict_labels=False, imgsz=640, recipe="auto", patience=20,
-              domain="general", flipud=False):
+              domain="general", flipud=False, missing="skip", check=False, log_every=10,
+              limit=None, recipes=None):
         """Fine-tune from this detector. Batch is global across visible GPUs."""
         _check_size(imgsz)
         if lr is not None and lr0 is not None:
@@ -109,6 +131,16 @@ class BEAR:
         lr = lr if lr is not None else lr0
         if lr is not None and (not math.isfinite(lr) or lr <= 0):
             raise ValueError("Learning rate must be finite and positive")
+        if log_every < 1 or (limit is not None and limit < 1):
+            raise ValueError("log_every and limit must be positive")
+        choices = recipes.split(",") if isinstance(recipes, str) else recipes
+        if choices is not None:
+            choices = [name.strip() for name in choices]
+            allowed = {"auto", "baseline", "cap", "tuned", "balanced", "augment"}
+            if recipe != "auto" or not choices or len(set(choices)) != len(choices) or set(choices) - allowed:
+                raise ValueError("Use recipes with distinct adaptive names and omit recipe")
+        elif recipe == "legacy" and limit is not None:
+            raise ValueError("Use epochs with recipe=legacy")
         import torch
         gpu = str(device if device is not None else "cuda").removeprefix("cuda:")
         devices = None if gpu == "cuda" else gpu.split(",")
@@ -126,19 +158,53 @@ class BEAR:
                 args += [f"--{split}-images", data / f"{split}2017",
                          f"--{split}-json", data / f"annotations/instances_{split}2017.json"]
         else:
-            args = ["--data", data] + (["--strict-labels"] if strict_labels else [])
-        args += ["--recipe", recipe, "--patience", patience, "--domain", domain]
+            args = ["--data", data, "--missing", missing] + (["--strict-labels"] if strict_labels else [])
+        args += ["--patience", patience, "--domain", domain]
         if flipud:
             args += ["--flipud"]
         if epochs is not None:
             args += ["--epochs", epochs]
         if lr is not None:
             args += ["--lr", lr]
-        _run("prepare_finetune.py", "--config", self.config, "--checkpoint", self.checkpoint,
-             "--output", out, "--batch", batch, *args)
-        _run("train_custom.py", "--run", out, "--amp", "auto" if amp else "fp32",
-             devices=devices)
-        return out / "training" / ("last.pth" if recipe == "legacy" else "best.pth")
+        if choices:
+            out.mkdir(parents=True)
+        results = {}
+        first = None
+        for name in choices or [recipe]:
+            folder = out / name if choices else out
+            _run("prepare_finetune.py", "--config", self.config, "--checkpoint", self.checkpoint,
+                 "--output", folder, "--recipe", name, "--batch", batch, *args)
+            if choices and first is None:
+                first = folder
+                # Freeze both normalized splits for every subsequent plan.
+                import yaml
+                cfg = yaml.safe_load((folder / "config.yml").read_text())
+                args = args[args.index("--patience"):]
+                for split in ("train", "val"):
+                    images = cfg[split + "_dataloader"]["dataset"]["img_folder"]
+                    args += [f"--{split}-images", images, f"--{split}-json", folder / f"{split}.json"]
+            elif choices:
+                shutil.copyfile(first / "initial.pth", folder / "initial.pth")
+            if check:
+                continue
+            options = ["--limit", limit] if limit is not None else []
+            _run("train_custom.py", "--run", folder, "--amp", "auto" if amp else "fp32",
+                 "--log-every", log_every, *options, devices=devices)
+            path = folder / "training" / ("last.pth" if name == "legacy" else "best.pth")
+            if not choices:
+                return path
+            row = json.loads((path.parent / "summary.json").read_text())
+            results[name] = dict(recipe=name, **row, checkpoint=str(path))
+            with (out / "comparison.csv").open("w", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=list(results[name]))
+                writer.writeheader()
+                writer.writerows(results.values())
+        if check:
+            _run("check_devices.py", len(devices or [0]), devices=devices)
+            return out
+        winner = max(results.values(), key=lambda row: row["revalidated_ap"])
+        print(f"Highest validation AP {winner['revalidated_ap']:.3f} ({winner['recipe']})")
+        return Path(winner["checkpoint"])
 
     def export(self, format="onnx", *, output=None, half=False, imgsz=640):
         """Export a graph or a portable weight bundle with its class map."""

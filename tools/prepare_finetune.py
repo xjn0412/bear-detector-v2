@@ -9,8 +9,9 @@ def main():
  p.add_argument('--output',required=True)
  p.add_argument('--data',help='YOLO detection dataset YAML; alternative to the four COCO arguments')
  p.add_argument('--strict-labels',action='store_true',help='YOLO: reject missing label files rather than treating as background')
+ p.add_argument('--missing',choices=['skip','background'],default='skip')
  p.add_argument('--epochs',type=int);p.add_argument('--batch',type=int,default=8);p.add_argument('--lr',type=float)
- p.add_argument('--recipe',choices=['auto','balanced','augment','legacy'],default='legacy')
+ p.add_argument('--recipe',choices=['auto','balanced','augment','legacy','tuned','baseline','cap'],default='legacy')
  p.add_argument('--patience',type=int,default=20)
  p.add_argument('--domain',choices=['general','defect'],default='general')
  p.add_argument('--flipud',action='store_true')
@@ -22,7 +23,7 @@ def main():
  out=Path(a.output).resolve();out.mkdir(parents=True,exist_ok=False)
  if a.data:
   from yolo_to_coco import convert
-  converted=convert(a.data,out/'yolo',a.strict_labels)
+  converted=convert(a.data,out/'yolo',a.strict_labels,skip_invalid=not a.strict_labels,missing=a.missing)
   for k in ['train_json','val_json','train_images','val_images']:setattr(a,k,converted[k])
  tr=json.loads(Path(a.train_json).read_text());va=json.loads(Path(a.val_json).read_text());schema=categories(tr)
  for name,data,images in [('train',tr,a.train_images),('val',va,a.val_images)]:
