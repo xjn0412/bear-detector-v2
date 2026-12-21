@@ -162,7 +162,15 @@ def detector(mode, cfg):
 
 
 def history(run, out):
-    rows = [json.loads(l) for l in (run / "training/metrics.jsonl").read_text().splitlines()]
+    training = run / "training"
+    with (training / "results.csv").open(newline="") as f:
+        rows = list(csv.DictReader(f))
+    if not rows:
+        raise ValueError("BEAR did not complete any training epochs")
+    shutil.copy(training / "results.csv", out / "bear_results.csv")
+    for name in ("summary.json", "results.png", "best_preview.jpg"):
+        if (training / name).is_file():
+            shutil.copy(training / name, out / name)
     fields = "epoch time train/total_loss train/cls_loss train/dfl_loss metrics/precision(B) metrics/recall(B) metrics/mAP50(B) metrics/mAP50-95(B) val/box_loss val/cls_loss val/dfl_loss lr/pg0 lr/pg1 lr/pg2".split()
     with (out / "results.csv").open("w", newline="") as f:
         w = csv.writer(f)
@@ -171,20 +179,20 @@ def history(run, out):
             w.writerow(
                 [
                     r["epoch"],
-                    r["elapsed"],
-                    r["train_loss"],
-                    0,
+                    r["elapsed_s"],
+                    r["loss"],
+                    r["cls"],
                     0,
                     r["precision"],
                     r["recall"],
-                    r["val_ap50"] / 100,
-                    r["val_ap"] / 100,
+                    float(r["val_ap50"]) / 100,
+                    float(r["val_ap"]) / 100,
                     0,
                     0,
                     0,
                     r["head_lr"],
-                    0,
-                    0,
+                    r["detector_lr"],
+                    r["vit_lr"],
                 ]
             )
     shutil.copy(run / "training/metrics.jsonl", out / "metrics.jsonl")
@@ -193,8 +201,8 @@ def history(run, out):
         "Total training loss",
         "Epoch",
         "Loss",
-        [r["epoch"] for r in rows],
-        [r["train_loss"] for r in rows],
+        [int(r["epoch"]) for r in rows],
+        [float(r["loss"]) for r in rows],
     )
 
 
@@ -238,12 +246,15 @@ def run(cfg, tmp):
         (tmp / (key + "2017")).symlink_to((root / key).resolve(), target_is_directory=True)
         save(tmp / "annotations" / ("instances_" + key + "2017.json"), data)
     run_dir = tmp / "run"
+    recipe = cfg.get("recipe", "auto")
+    if recipe not in ("auto", "baseline", "augment", "cap", "tuned", "balanced"):
+        raise ValueError("Choose an adaptive BEAR recipe")
     best = model.train(
         data=tmp,
         device=",".join(map(str, range(n))),
         batch=batch,
         epochs=epochs,
-        recipe="auto",
+        recipe=recipe,
         output=run_dir,
         patience=positive(cfg.get("patience", 20)),
     )

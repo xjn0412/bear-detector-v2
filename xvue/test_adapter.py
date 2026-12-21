@@ -86,4 +86,21 @@ with tempfile.TemporaryDirectory() as d:
             pass
         else:
             raise AssertionError
+    run = base / "run"
+    training = run / "training"
+    training.mkdir(parents=True)
+    (training / "results.csv").write_text(
+        "epoch,elapsed_s,loss,cls,precision,recall,val_ap50,val_ap,head_lr,detector_lr,vit_lr\n"
+        "1,2.0,6,2,0.8,0.75,90,72,0.0009,0.0003,0.00002\n"
+    )
+    (training / "metrics.jsonl").write_text('{"epoch":1}\n')
+    a.history(run, a.OUT)
+    with (a.OUT / "results.csv").open() as f:
+        row = next(a.csv.DictReader(f))
+    assert float(row["metrics/mAP50-95(B)"]) == 0.72
+    assert float(row["train/total_loss"]) == 6
+    assert float(row["train/cls_loss"]) == 2
+    assert float(row["lr/pg2"]) == 0.00002
+    assert (a.OUT / "loss_curve.png").exists()
+    assert (a.OUT / "bear_results.csv").exists()
     print("PASS")

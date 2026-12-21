@@ -11,31 +11,30 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    if: github.repository == 'xjn0412/bear-detector-v2' && (contains(github.event.head_commit.message, '[xvue-cu124]') || contains(github.event.head_commit.message, '[xvue-cu128]'))
+    if: github.repository == 'xjn0412/bear-detector-v2' && (contains(github.event.head_commit.message, '[xvue-tar-cu124]') || contains(github.event.head_commit.message, '[xvue-cu124]') || contains(github.event.head_commit.message, '[xvue-cu128]'))
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 55
     env:
-      IMAGE: ghcr.io/xjn0412/bear-detector-v2:v2.4.0-xvue-${{ contains(github.event.head_commit.message, '[xvue-cu124]') && 'cu124' || 'cu128' }}
-      CUDA: ${{ contains(github.event.head_commit.message, '[xvue-cu124]') && '12.4' || '12.8' }}
+      CUDA: ${{ contains(github.event.head_commit.message, '[xvue-cu128]') && '12.8' || '12.4' }}
+      VARIANT: ${{ contains(github.event.head_commit.message, '[xvue-cu128]') && 'cu128' || 'cu124' }}
+      ARCHIVE: bear-xvue-v2.5.0-cu124.tar.gz
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build the CUDA 12.4 runtime with T, S and L
-        if: env.CUDA == '12.4'
+      - name: Build the CUDA runtime with T, S and L
         run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
+          echo "IMAGE=bear-xvue:v2.5.0-$VARIANT" >> "$GITHUB_ENV"
           for size in t s l; do
             python3 -m bear download model="bear2$size.pt" output=weights/release
           done
           docker build -f Dockerfile.v2 --build-arg SOURCE_REVISION="$GITHUB_SHA" \
-            --build-arg CUDA_VARIANT=cu124 --build-arg WITH_TENSORRT=0 \
-            -t bear-local:cu124 .
+            --build-arg CUDA_VARIANT="$VARIANT" --build-arg WITH_TENSORRT=0 \
+            -t bear-local:"$VARIANT" .
       - name: Build XVue
         run: |
-          base=bear-local:cu124
-          if [ "$CUDA" = "12.8" ]; then
-            base=ghcr.io/xjn0412/bear-detector-v2@sha256:a799ddeac2362990ee644baa21a1288c4568d9234027f2f424ae2314dc2d762c
-          fi
+          base=bear-local:"$VARIANT"
           docker build --build-arg BASE_IMAGE="$base" --label org.opencontainers.image.revision="$GITHUB_SHA" \
             --label org.opencontainers.image.title="XVue BEAR v2 CUDA $CUDA" -t "$IMAGE" xvue
       - name: Verify offline inference and xvue outputs
@@ -44,11 +43,32 @@ jobs:
             -e EXPECTED_CUDA="$CUDA" -v "$PWD/xvue:/checks:ro" "$IMAGE" /checks/smoke.py
           docker run --rm --network none --entrypoint python \
             -e PYTHONPATH=/opt/xvue -v "$PWD/xvue:/checks:ro" "$IMAGE" /checks/test_adapter.py
+      - name: Export the tested XVue image for offline Docker loading
+        if: contains(github.event.head_commit.message, '[xvue-tar-cu124]')
+        run: |
+          set -eo pipefail
+          docker save "$IMAGE" | gzip -1 > "$ARCHIVE"
+          gzip -t "$ARCHIVE"
+          sha256sum "$ARCHIVE" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker image rm "$IMAGE"
+          docker load -i "$ARCHIVE"
+          docker image inspect "$IMAGE" --format '{{.Id}} {{.Architecture}} {{json .Config.Entrypoint}}'
+      - name: Upload the compressed Docker tar directly
+        if: contains(github.event.head_commit.message, '[xvue-tar-cu124]')
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ env.ARCHIVE }}
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
       - name: Publish the tested xvue tag
+        if: "!contains(github.event.head_commit.message, '[xvue-tar-cu124]')"
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io' EXIT
-          docker push "$IMAGE"
-          docker buildx imagetools inspect "$IMAGE"
+          tag="ghcr.io/xjn0412/bear-detector-v2:v2.5.0-xvue-$VARIANT"
+          docker tag "$IMAGE" "$tag"
+          docker push "$tag"
+          docker buildx imagetools inspect "$tag"
