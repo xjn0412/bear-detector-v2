@@ -10,6 +10,8 @@ The polar bear inspired BEAR v2’s codename, **White**. BEAR v2 S detected **al
 
 BEAR v2 supports object detection, video tracking, fine-tuning and export at 640 × 640. Choose **T** for the highest BEAR throughput, **S** for a balance of speed and accuracy, or **L** for the highest COCO AP.
 
+**[v2.5.0 Docker images](#docker)** · CUDA 12.8 and 13.0 with all three checkpoints. [Training](docs/getting-started/ADAPTIVE.md) now reports skipped YOLO samples and average losses across GPUs. [XVue for CUDA 12.4](xvue/README.md) uses a separate offline image.
+
 ## Models
 
 | Model | Parameters | GFLOPs | COCO mAP | Throughput (img/s) | FP16 weights |
@@ -183,26 +185,28 @@ The local CNN preserves fine detail. BEAR upsamples early vision transformer (Vi
 
 ## Docker
 
-Choose the BEAR v2.4.0 image that your host’s NVIDIA driver supports.
+Choose the BEAR v2.5.0 image that your host’s NVIDIA driver supports.
 
 | CUDA | PyTorch | torchvision | Pull command |
 |---|---|---|---|
-| 12.8 | 2.11.0 | 0.26.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.4.0-cu128` |
-| 13.0 | 2.12.0 | 0.27.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.4.0` |
+| 12.8 | 2.11.0 | 0.26.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.5.0-cu128` |
+| 13.0 | 2.12.0 | 0.27.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.5.0` |
 
 Both images include the T, S and L FP16 weights in `/opt/bear/weights`, so you can skip downloading or mounting weights. Both support fine-tuning, the built-in tracker and ONNX export.
 
-The example uses CUDA 13 by default. For CUDA 12.8, set `TAG` to `v2.4.0-cu128`. It runs offline on an NVIDIA GPU and saves predictions under `runs/predict/`.
+The example uses CUDA 13 by default. For CUDA 12.8, set `TAG` to `v2.5.0-cu128`. It runs offline on an NVIDIA GPU and saves predictions under `runs/predict/`.
 
 ```bash
-TAG=v2.4.0
+TAG=v2.5.0
 IMAGE="ghcr.io/xjn0412/bear-detector-v2:$TAG"
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
   bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
 ```
 
-For fine-tuning in v2.4.0, `batch` is the total across all GPUs. Above 16 images for T/S or 8 for L, the default recipe scales peak learning rates linearly with the global batch. Leave `lr0` and `lr` unset for automatic scaling.
+For T, S and L, use `check=true` on a training command to audit the dataset and test GPU communication. Use `recipe=tuned` to enable EMA and cap learning rates at 25% of peak after strong augmentation ends or `recipes=baseline,tuned` to compare both runs. See [training options and output files](docs/getting-started/ADAPTIVE.md). The benchmark tables above predate this release.
+
+For fine-tuning in v2.5.0, `batch` is the total across all GPUs. Above 16 images for T/S or 8 for L, the default recipe scales peak learning rates linearly with the global batch. Leave `lr0` and `lr` unset for automatic scaling.
 
 [Fine-tune a custom dataset](docs/getting-started/ADAPTIVE.md) · [CPU example, dataset mounts, optional TensorRT and Ultralytics trackers](docs/getting-started/DOCKER_V2.md)
 

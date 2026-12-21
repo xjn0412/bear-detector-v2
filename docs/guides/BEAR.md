@@ -89,7 +89,7 @@ bear predict model=runs/helmets/training/best.pth source=test.jpg
 bear export model=runs/helmets/training/best.pth format=onnx
 ```
 
-For COCO, set `data=/data/coco` with `train2017/`, `val2017/` and both `annotations/instances_{train,val}2017.json` files. Missing YOLO label files count as background unless you set `strict_labels=true`. Keep validation images separate from training images.
+For COCO, set `data=/data/coco` with `train2017/`, `val2017/` and both `annotations/instances_{train,val}2017.json` files. For YOLO, training skips invalid samples and missing label files by default. Read `yolo/audit.csv` for reasons. Use `missing=background` for intentionally absent background labels or `strict_labels=true` to stop at the first bad sample. Keep validation images separate from training images.
 
 ```python
 from bear import BEAR
@@ -99,6 +99,8 @@ model = BEAR(best)
 model.predict("test.jpg", save=True)
 print(model.export(format="onnx"))
 ```
+
+Use `check=true` to prepare the dataset and test the selected GPUs. Use `limit=2` to run two epochs with the full learning-rate schedule. To compare recipes, omit `recipe` and use `recipes=baseline,cap,tuned,balanced`. Python accepts the same comma-separated string or a list. The call returns the best revalidated checkpoint and writes `comparison.csv`.
 
 By default, [adaptive training](../getting-started/ADAPTIVE.md) selects learning rates from the model, training split and global batch. Above the reference batch (16 for T/S, 8 for L), doubling the batch doubles the peak rates for all parameter groups. Override the peak head rate with either `lr0` or `lr`. Batch size is global and must divide evenly across selected GPUs. Use `device=0,1` for two GPUs or `device=0` for one. Use `amp=false` for FP32. The launcher prepares normalized annotations and a new class map, transfers compatible features, resets classifier and denoising class parameters, and starts fresh optimizer and EMA state. This is a fine-tuning recipe. The published AP comes from the original COCO training runs. Adaptive training returns `training/best.pth` by validation AP. Resume from `training/last.pth`. Use `recipe=legacy` for the previous trainer.
 

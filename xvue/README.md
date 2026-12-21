@@ -2,12 +2,20 @@
 
 The Linux amd64 image includes CUDA 12.4, PyTorch 2.6.0, torchvision 0.21.0, BEAR v2.5.0 and the T, S and L weights. It reads one job from the CONFIGJSON environment variable and exits when the job finishes. Use only trusted checkpoints. The [model license](../LICENSE.md) and [third-party notices](../THIRD_PARTY.md) apply.
 
+## Offline Docker image
+
+Sign in to GitHub to download [bear-xvue-v2.5.0-cu124.tar.gz](https://github.com/xjn0412/bear-detector-v2/actions/runs/50854471432/artifacts/17460959739) (4.12 GB). The [build artifact](https://github.com/xjn0412/bear-detector-v2/actions/runs/50854471432) expires on 20 January 2027 at 17:17 UTC. Verify the file before loading it.
+
+```bash
+echo '3514380b2464b3d40286107c935fe56afe7c690f87739ffdeb699f1143acbb2f  bear-xvue-v2.5.0-cu124.tar.gz' | sha256sum -c -
+docker load -i bear-xvue-v2.5.0-cu124.tar.gz
+```
+
 ## Train
 
 Put your COCO files under datasets/374 with train/, val/ and optionally test/ beside train.json, val.json and test.json. Class IDs must start at zero, be contiguous and have identical names across splits. Crowd annotations are skipped. File names are relative to each split. Use a fresh writable output directory for each job.
 
 ```bash
-docker load -i bear-xvue-v2.5.0-cu124.tar.gz
 IMAGE=bear-xvue:v2.5.0-cu124
 mkdir -p pretrained run1
 docker run --rm --gpus all --shm-size=8g \
