@@ -1,0 +1,78 @@
+name: XVue CUDA 12.4 offline tar
+on:
+  push:
+    branches: [export/xvue-cu124]
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      REPO: ghcr.io/xjn0412/bear-detector-v2
+      DIGEST: sha256:36490391ff72e9b8d4b3fb6a64321fcece1cec8cc2a83ccb43f96a02f017c654
+      TAG: v2.4.0-xvue-cu124
+      FILE: xvue-bear-v2.4.0-cu124.tar
+    steps:
+      - name: Download the pinned Linux amd64 image
+        run: |
+          if ! command -v skopeo >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y skopeo
+          fi
+          skopeo copy --retry-times 4 --preserve-digests "docker://$REPO@$DIGEST" oci:layout:xvue
+      - name: Verify layers and add Docker archive metadata
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json, os
+          root = Path("layout")
+          tag = os.environ["REPO"] + ":" + os.environ["TAG"]
+          index = json.loads((root / "index.json").read_text())
+          desc, = index["manifests"]
+          assert desc["digest"] == os.environ["DIGEST"]
+          def blob(d):
+              algo, digest = d["digest"].split(":")
+              path = root / "blobs" / algo / digest
+              assert algo == "sha256" and path.stat().st_size == d["size"]
+              with path.open("rb") as f:
+                  assert hashlib.file_digest(f, algo).hexdigest() == digest
+              return path
+          manifest = json.loads(blob(desc).read_text())
+          config = blob(manifest["config"])
+          meta = json.loads(config.read_text())
+          assert (meta["os"], meta["architecture"]) == ("linux", "amd64")
+          assert meta["config"]["Entrypoint"] == ["/bin/bash", "/opt/xvue/train.sh"]
+          print("IMAGE ID", manifest["config"]["digest"])
+          layers = [str(blob(l).relative_to(root)) for l in manifest["layers"]]
+          desc["annotations"] = {"io.containerd.image.name": tag, "org.opencontainers.image.ref.name": os.environ["TAG"]}
+          (root / "index.json").write_text(json.dumps(index))
+          (root / "manifest.json").write_text(json.dumps([
+              dict(Config=str(config.relative_to(root)), RepoTags=[tag], Layers=layers)
+          ]))
+          PY
+          tar --format=ustar --sort=name --mtime=@0 --owner=0 --group=0 -cf "$FILE" -C layout manifest.json index.json oci-layout blobs
+          sha256sum "$FILE"
+          stat -c %s "$FILE"
+          rm -rf layout
+      - name: Load the tar and check CUDA and all bundled models offline
+        run: |
+          docker load -i "$FILE"
+          docker image inspect "$REPO:$TAG" --format '{{.Id}} {{json .Config.Entrypoint}}'
+          docker run --rm --pull=never --network none --entrypoint python "$REPO:$TAG" -c '
+          import torch
+          from adapter import detector
+          assert torch.version.cuda == "12.4"
+          for size in "tsl":
+              model, name = detector("train", {"model": "bear2"+size+".pt"})
+              print(name, model.checkpoint)
+              if size == "t":
+                  assert model.predict("/opt/bear/assets/bear-input.jpg", device="cpu")[0]["detections"]
+          print("Offline archive verification passed")'
+      - name: Upload a single raw tar
+        uses: actions/upload-artifact@v7
+        with:
+          path: xvue-bear-v2.4.0-cu124.tar
+          archive: false
+          retention-days: 7
+          if-no-files-found: error
