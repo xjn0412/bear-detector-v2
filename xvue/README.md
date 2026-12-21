@@ -1,13 +1,13 @@
 # XVue object detection with BEAR v2
 
-The Linux amd64 image includes CUDA 12.8, BEAR v2.4.0 and the T, S and L weights. It reads one job from the CONFIGJSON environment variable and exits when the job finishes. Use only trusted checkpoints. The [model license](../LICENSE.md) and [third-party notices](../THIRD_PARTY.md) apply.
+The Linux amd64 image includes CUDA 12.4, PyTorch 2.6.0, torchvision 0.21.0, BEAR v2.4.0 and the T, S and L weights. It reads one job from the CONFIGJSON environment variable and exits when the job finishes. Use only trusted checkpoints. The [model license](../LICENSE.md) and [third-party notices](../THIRD_PARTY.md) apply.
 
 ## Train
 
 Put your COCO files under datasets/374 with train/, val/ and optionally test/ beside train.json, val.json and test.json. Class IDs must start at zero, be contiguous and have identical names across splits. Crowd annotations are skipped. File names are relative to each split. Use a fresh writable output directory for each job.
 
 ```bash
-IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.4.0-xvue-cu128
+IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.4.0-xvue-cu124
 docker pull "$IMAGE"
 mkdir -p pretrained run1
 docker run --rm --gpus all --shm-size=8g \
