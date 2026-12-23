@@ -204,6 +204,8 @@ docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
   bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
 ```
 
+COCO 和自定义数据集训练均**默认固定为 640 × 640**。如果之前已下载 v2.6.0 镜像，请重新拉取相同标签。如需在强增强阶段随机调整输入尺寸，可设置 `multiscale=true`。
+
 默认使用 `recipe=auto`（等同于 `recipe=transfer`）微调自定义数据集，连续 20 轮验证 AP 未提升时早停。使用 `recipe=coco` 仅加载骨干网络权重，重新初始化其余检测模块。使用 `recipe=auto25` 可沿用上一版的自动配方选择逻辑。上方基准数据来自本次发布之前的实验。
 
 默认启用 `ignore_invalid=true`。训练集和验证集中的无效样本会整张跳过，并记录原因。添加 `check=true` 可在训练前检查数据与 GPU 通信。使用 `ignore_invalid=false` 遇错即停。`batch` 为所有 GPU 完成一次梯度累积后参与参数更新的总图像数。省略 `lr0` 和 `lr` 即可自动调整学习率。

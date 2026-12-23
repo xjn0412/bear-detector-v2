@@ -10,6 +10,8 @@ See [adaptive training](ADAPTIVE.md) for the v2.6.0 transfer and COCO recipes, d
 
 ## Pull and predict
 
+**Already have v2.6.0?** Run `docker pull` again for your CUDA version. Both tags were rebuilt to default to fixed 640 × 640 for COCO and transfer training. Start a new container from the refreshed image. An existing run still uses its saved `recipe.json` when resumed.
+
 Use `v2.6.0` for CUDA 13 or `v2.6.0-cu128` for CUDA 12.8. Both support adaptive training with T, S or L. Omit `lr0` and `lr` for automatic scaling by parameter group and effective batch size. The earlier `cu130` and `latest` images bundle T and S only. No weight download or mount is required after pulling the image.
 
 ```bash
@@ -37,12 +39,12 @@ docker run --rm --gpus all -v "$PWD:/workspace" "$IMAGE" \
 
 Keep the dataset YAML and its referenced paths accessible inside the mount. The image resolves the bundled models from `/opt/bear/weights`. A file in the working directory named `bear2t.pt`, `bear2s.pt` or `bear2l.pt` takes precedence and must pass the official checksum check.
 
-To pin a [v2.6.0 build](https://github.com/xjn0412/bear-detector-v2/actions/runs/51287458385), use its digest as the image name.
+To pin a [v2.6.0 build](https://github.com/xjn0412/bear-detector-v2/actions/runs/51350333560), use its digest as the image name.
 
 | CUDA | Image by digest |
 |---|---|
-| 12.8 | `ghcr.io/xjn0412/bear-detector-v2@sha256:6effc7a10b83be8813642778b931acdc897782125209f96901df00526c395553` |
-| 13.0 | `ghcr.io/xjn0412/bear-detector-v2@sha256:67ccde7e0a32f7b29680a29856d0be8b36f3968588526637f4f45a5644fca5a3` |
+| 12.8 | `ghcr.io/xjn0412/bear-detector-v2@sha256:f61d49dd1fa15eedb5e456215dccc2772e12da41ff83085782628d97573a5548` |
+| 13.0 | `ghcr.io/xjn0412/bear-detector-v2@sha256:1da3b819c75cd6068008282c923eec228a83f86b293a74b767d5c0537e201641` |
 
 ## Offline multi-GPU training
 

@@ -204,6 +204,8 @@ docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
   bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
 ```
 
+**Training defaults to 640 × 640** for both COCO and custom datasets. If you pulled v2.6.0 before this change, pull the same tag again. Set `multiscale=true` to vary training input sizes during strong augmentation.
+
 For custom datasets, `recipe=auto` uses `recipe=transfer` and stops after 20 epochs without a validation AP improvement. Choose `recipe=coco` to load only the backbone and initialize the remaining detector layers afresh. Use `recipe=auto25` for the previous recipe selection logic. The benchmarks above predate this release.
 
 By default, `ignore_invalid=true` skips entire invalid samples in training and validation and records the reasons. Add `check=true` to audit the data and test GPU communication before training. Use `ignore_invalid=false` to fail on the first invalid sample. `batch` counts images per optimizer update across all GPUs and accumulation steps. Omit `lr0` and `lr` for automatic rate scaling.

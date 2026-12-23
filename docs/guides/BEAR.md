@@ -2,7 +2,7 @@
 
 [Models and installation](../../README.md) · [中文首页](../../README.zh-CN.md) · [T](../models/BEAR_V2_T.md) · [S](../models/BEAR_V2_S_CN33.md) · [L](../models/BEAR_V2_L_CONCAT.md)
 
-Use `bear --help` or `bear track --help` to list options. The CLI accepts both `key=value` and `--key value`. You can also run `python -m bear`. The three models use 640 × 640 for validation, inference and export. The v2.6 multiscale option varies training resolution internally. Training, prediction, tracking and export accept `imgsz=640` in either interface and reject other sizes.
+Use `bear --help` or `bear track --help` to list options. The CLI accepts both `key=value` and `--key value`. You can also run `python -m bear`. The three models use 640 × 640 for validation, inference and export. New v2.6 COCO and transfer runs also train at 640 × 640 by default. Set `multiscale=true` to vary the training resolution during strong augmentation. Training, prediction, tracking and export accept `imgsz=640` in either interface and reject other sizes.
 
 ## Select a checkpoint
 

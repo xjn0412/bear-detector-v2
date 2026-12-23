@@ -8,7 +8,7 @@ Use **`recipe=auto`** for a custom dataset. It selects `transfer` for T, S and L
 | Effective batch for T / S / L | 16 / 16 / 8 | 128 for each model |
 | Epoch limit for T / S / L | 200 for each model | 132 / 100 / 60 |
 | Early stopping | 20 epochs without a higher validation AP | Off |
-| Training resolution | 640 by default | 480–800 in steps of 32 during strong augmentation |
+| Training resolution | Fixed 640 × 640 by default | Fixed 640 × 640 by default |
 | Validation | 640, no test-time augmentation | 640, no test-time augmentation |
 
 Both recipes select the first checkpoint with the highest validation box AP50–95. Keep a separate test split for the final comparison. The published benchmark numbers predate these recipes.
@@ -42,6 +42,12 @@ best = BEAR("bear2s.pt").train(data="data.yaml", batch=16, recipe="auto",
                               domain="defect", ignore_invalid=True, device=0)
 detector = BEAR(best)
 ```
+
+## Training resolution
+
+New COCO and transfer runs use **640 × 640** throughout training. Mosaic, zoom and cropping still vary object sizes. To vary the model input too, pass `multiscale=true` on the CLI or `multiscale=True` to `BEAR.train()`. During strong augmentation, BEAR then chooses a side length from 480 to 800 in steps of 32 per optimizer update. Validation stays at 640 × 640.
+
+The original v2.6.0 COCO image enabled multiscale by default. Pull the [rebuilt image](DOCKER_V2.md) or set `multiscale=false` explicitly on the original image. Check the `multiscale` field in the run’s `recipe.json`. Resuming a run keeps its saved setting.
 
 ## Check the data before training
 
@@ -115,7 +121,7 @@ By default the backbone comes from the selected BEAR checkpoint, which has alrea
 | Mosaic / MixUp probability | 0.50 / 0.15 | 0.60 / 0.25 | 0.75 / 0.40 |
 | Copy-Paste probability with polygon masks | 0.10 | 0.15 | 0.20 |
 
-COCO uses up to 2,000 warmup updates, a 50% learning-rate floor and two exponential moving averages (EMAs). Strong augmentation starts after four epochs on the default schedules. Set `multiscale=false` for fixed 640 training if memory is limited.
+COCO uses up to 2,000 warmup updates, a 50% learning-rate floor and two exponential moving averages (EMAs). Strong augmentation starts after four epochs on the default schedules.
 
 ## Batch size and optimization
 
