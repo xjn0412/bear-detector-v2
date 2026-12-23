@@ -132,7 +132,7 @@ def plan26(size, n, batch, epochs, lr, patience, coco, domain, flipud, side, neg
                 median_side_px=side, negative_fraction=negative, tiny=tiny, sparse=sparse,
                 profile=profile, mosaic=mosaic if n>=4 else 0., mixup=mixup if n>=2 else 0.,
                 copy_paste=(.1,.15,.2)[size] if coco and n>=2 else 0.,
-                zoom=zoom, photometric=photo, iou_crop=crop, multiscale=coco,
+                zoom=zoom, photometric=photo, iou_crop=crop, multiscale=False,
                 domain=domain, flipud=flipud, seed=42, clean_lr_cap=floor)
 
 

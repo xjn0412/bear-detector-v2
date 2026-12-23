@@ -16,6 +16,21 @@ from transfer_recipe import choose
 
 
 class RecipeChecks(unittest.TestCase):
+    def test_fixed_resolution_by_default(self):
+        from bear.cli import parse
+        data = dict(images=[dict(id=i, width=640, height=640) for i in range(64)],
+                    annotations=[dict(image_id=i, bbox=[10, 20, 40, 50]) for i in range(64)])
+        for size in ("Tiny", "Small", "Large"):
+            for recipe in ("auto", "transfer", "coco"):
+                with self.subTest(size=size, recipe=recipe):
+                    plan = choose(data, "Bear" + size + "Backbone", 64, recipe=recipe)
+                    self.assertIs(plan["multiscale"], False)
+                    self.assertGreater(plan["mosaic"], 0)
+        args = ["train", "data=coco", "recipe=coco"]
+        self.assertIsNone(parse(args)[1]["multiscale"])
+        self.assertIs(parse(args + ["multiscale=true"])[1]["multiscale"], True)
+        self.assertIs(parse(args + ["multiscale=false"])[1]["multiscale"], False)
+
     def test_invalid_coco_image_and_boxes(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)

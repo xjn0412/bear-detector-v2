@@ -58,7 +58,7 @@ def parse(argv):
             p.add_argument("--amp", type=boolean, default=True)
             p.add_argument("--ignore-invalid", type=boolean, default=True, help="Audit and skip invalid YOLO or COCO samples")
             p.add_argument("--accumulate", type=int, help="Microbatches per optimizer update")
-            p.add_argument("--multiscale", type=boolean, help="Vary training resolution, keep validation at 640")
+            p.add_argument("--multiscale", type=boolean, help="Default off (640 x 640). Enable 480-800 training during strong augmentation. Validation stays at 640.")
             p.add_argument("--backbone-init", help="Optional BEAR backbone state dict for recipe=coco")
             p.add_argument("--strict-labels", type=boolean, default=False, help="Fail on invalid or missing YOLO labels")
             p.add_argument("--missing", choices=("skip", "background"), default="skip")
