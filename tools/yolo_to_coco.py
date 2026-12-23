@@ -168,8 +168,9 @@ def convert(data_yaml, output, strict_labels=False, *, skip_invalid=False, missi
             for j, img in enumerate(items, 1):
                 if j % 500 == 0 or j == len(items):
                     print(f"Scanning {split} {j}/{len(items)}", flush=True)
-                label = label_path(img)
+                label = None
                 try:
+                    label = label_path(img)
                     if not img.is_file():
                         raise ValueError("missing image")
                     stat = img.stat()

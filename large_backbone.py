@@ -38,21 +38,32 @@ class BearLargeBackbone(nn.Module):
         self.s4 = attention()
         self.register_buffer("pos4", HybridEncoder.build_2d_sincos_position_embedding(40, 40, 384))
 
+    def enable_multiscale(self):
+        # Switch only the training instance to timm's dynamic rotary grid.
+        from timm.layers import Format
+        self.vit.dynamic_img_size = True
+        self.vit.patch_embed.strict_img_size = False
+        self.vit.patch_embed.flatten = False
+        self.vit.patch_embed.output_fmt = Format.NHWC
+
     def train(self, mode=True):
         super().train(mode)
         self.vit.set_grad_checkpointing(mode)
         return self
 
     def forward(self, x):
+        grid = x.shape[-1] // 16 if self.training else 40
         tokens = self.vit.forward_intermediates(x, indices=[11, 17, 23], norm=True,
                                                 output_fmt="NLC", intermediates_only=True)
-        early, mid, late = [t.transpose(1, 2).reshape(x.shape[0], 1024, 40, 40) for t in tokens]
+        early, mid, late = [t.transpose(1, 2).reshape(x.shape[0], 1024, grid, grid) for t in tokens]
         up = F.interpolate(self.taps[0](early), scale_factor=2, mode="bilinear", align_corners=False)
         fine = self.norms[0](self.merge(torch.cat((up, self.cnn(x)), dim=1)))
         mid = self.norms[1](self.taps[1](mid))
         late = self.norms[2](self.taps[2](F.avg_pool2d(late, 2)))
-        mid = self.s4(mid.flatten(2).transpose(1, 2), pos_embed=self.pos4)
-        return fine, mid.transpose(1, 2).reshape(x.shape[0], 384, 40, 40), late
+        pos = self.pos4 if grid == 40 else HybridEncoder.build_2d_sincos_position_embedding(
+            grid, grid, 384).to(mid.device)
+        mid = self.s4(mid.flatten(2).transpose(1, 2), pos_embed=pos)
+        return fine, mid.transpose(1, 2).reshape(x.shape[0], 384, grid, grid), late
 
 
 def conv(a, b, k, stride=1):
@@ -92,7 +103,10 @@ class BearLargeEncoder(nn.Module):
 
     def forward(self, feats):
         a, b, c = feats
-        z = self.p5(c.flatten(2).transpose(1, 2), pos_embed=self.pos).transpose(1, 2).reshape_as(c)
+        pos = self.pos
+        if self.training and c.shape[-1] != 20:
+            pos = HybridEncoder.build_2d_sincos_position_embedding(c.shape[-1], c.shape[-2], 384).to(c.device)
+        z = self.p5(c.flatten(2).transpose(1, 2), pos_embed=pos).transpose(1, 2).reshape_as(c)
         t4 = self.stages[0](F.interpolate(z, scale_factor=2, mode="nearest"), b)
         t3 = self.stages[1](F.interpolate(t4, scale_factor=2, mode="nearest"), a)
         n4 = self.stages[2](self.down[0](t3), t4)

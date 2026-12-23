@@ -28,7 +28,7 @@ ENV HOME=/tmp USER=bear LOGNAME=bear XDG_CACHE_HOME=/tmp/bear-cache \
 ENV YOLO_AUTOINSTALL=false YOLO_CONFIG_DIR=/tmp/bear-tracker
 RUN if [ "$WITH_TRACKING" = 1 ]; then python -m pip install ultralytics-opencv-headless==8.4.245 lap==0.5.14; fi
 ARG SOURCE_REVISION=local
-LABEL org.opencontainers.image.title="BEAR Detector v2" \
+LABEL org.opencontainers.image.title="BEAR Detector v2" org.opencontainers.image.version="2.6.0" \
       org.opencontainers.image.source="https://github.com/xjn0412/bear-detector-v2" \
       org.opencontainers.image.revision=$SOURCE_REVISION
 COPY *.py pyproject.toml LICENSE.md LICENSE.zh-CN.md COMMERCIAL.md THIRD_PARTY.md ./

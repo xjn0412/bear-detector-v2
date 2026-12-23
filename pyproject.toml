@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bear-detector-v2"
-version = "2.5.0"
+version = "2.6.0"
 license = "LicenseRef-BEAR-NC-1.0 AND Apache-2.0 AND LicenseRef-DINOv3 AND BSD-3-Clause AND MIT"
 license-files = ["LICENSE.md", "LICENSE.zh-CN.md", "COMMERCIAL.md", "THIRD_PARTY.md", "source/LICENSE.md", "licenses/*"]
 description = "BEAR v2 detection and tracking"

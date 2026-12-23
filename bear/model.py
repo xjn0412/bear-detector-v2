@@ -120,10 +120,11 @@ class BEAR:
         records = frames(self, source, conf, device, folder, tracker, half)
         return records if stream else list(records)
 
-    def train(self, data, *, epochs=None, batch=8, lr=None, lr0=None, device=None, output=None,
+    def train(self, data, *, epochs=None, batch=None, lr=None, lr0=None, device=None, output=None,
               amp=True, strict_labels=False, imgsz=640, recipe="auto", patience=20,
               domain="general", flipud=False, missing="skip", check=False, log_every=10,
-              limit=None, recipes=None):
+              limit=None, recipes=None, ignore_invalid=True, accumulate=None, multiscale=None,
+              backbone_init=None):
         """Fine-tune from this detector. Batch is global across visible GPUs."""
         _check_size(imgsz)
         if lr is not None and lr0 is not None:
@@ -136,7 +137,7 @@ class BEAR:
         choices = recipes.split(",") if isinstance(recipes, str) else recipes
         if choices is not None:
             choices = [name.strip() for name in choices]
-            allowed = {"auto", "baseline", "cap", "tuned", "balanced", "augment"}
+            allowed = {"auto", "transfer", "auto25", "baseline", "cap", "tuned", "balanced", "augment"}
             if recipe != "auto" or not choices or len(set(choices)) != len(choices) or set(choices) - allowed:
                 raise ValueError("Use recipes with distinct adaptive names and omit recipe")
         elif recipe == "legacy" and limit is not None:
@@ -148,7 +149,13 @@ class BEAR:
             raise ValueError("Training requires CUDA. Use device=0 or device=0,1")
         if not torch.cuda.is_available():
             raise RuntimeError("Training requires CUDA")
-        if devices and batch % len(devices):
+        if not isinstance(ignore_invalid, bool):
+            raise ValueError("ignore_invalid must be boolean")
+        if backbone_init is not None and recipe != "coco":
+            raise ValueError("backbone_init requires recipe=coco")
+        if any(r not in ("auto", "transfer", "coco") for r in (choices or [recipe])) and (accumulate is not None or multiscale is not None):
+            raise ValueError("accumulate and multiscale require a v2.6 recipe")
+        if batch is not None and devices and batch % len(devices):
             raise ValueError("Global batch must be divisible by the GPU count")
         out = _fresh(output or _next("runs/train"))
         data = Path(data).expanduser().resolve(strict=True)
@@ -158,8 +165,19 @@ class BEAR:
                 args += [f"--{split}-images", data / f"{split}2017",
                          f"--{split}-json", data / f"annotations/instances_{split}2017.json"]
         else:
-            args = ["--data", data, "--missing", missing] + (["--strict-labels"] if strict_labels else [])
+            args = ["--data", data, "--missing", missing]
         args += ["--patience", patience, "--domain", domain]
+        if strict_labels or not ignore_invalid:
+            args += ["--strict-labels"]
+        if accumulate is not None:
+            args += ["--accumulate", accumulate]
+        if multiscale is not None:
+            args += ["--multiscale" if multiscale else "--no-multiscale"]
+        if backbone_init is not None:
+            args += ["--backbone-init", Path(backbone_init).expanduser().resolve(strict=True)]
+        if batch is not None:
+            args += ["--batch", batch]
+        args += ["--world", len(devices or [0])]
         if flipud:
             args += ["--flipud"]
         if epochs is not None:
@@ -173,13 +191,13 @@ class BEAR:
         for name in choices or [recipe]:
             folder = out / name if choices else out
             _run("prepare_finetune.py", "--config", self.config, "--checkpoint", self.checkpoint,
-                 "--output", folder, "--recipe", name, "--batch", batch, *args)
+                 "--output", folder, "--recipe", name, *args)
             if choices and first is None:
                 first = folder
                 # Freeze both normalized splits for every subsequent plan.
                 import yaml
                 cfg = yaml.safe_load((folder / "config.yml").read_text())
-                args = args[args.index("--patience"):]
+                args = args[args.index("--patience"):] + ["--normalized-splits"]
                 for split in ("train", "val"):
                     images = cfg[split + "_dataloader"]["dataset"]["img_folder"]
                     args += [f"--{split}-images", images, f"--{split}-json", folder / f"{split}.json"]

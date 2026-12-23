@@ -25,8 +25,13 @@ def choose(data, backbone, batch, epochs=None, lr=None, patience=20, recipe="aut
     sparse, tiny = negative > .5, side < 32
     steps = n // batch
     tier = int(n >= 400) + int(n >= 1500)
+    if domain not in ("general", "defect"):
+        raise ValueError("Unknown domain")
+    if recipe in ("auto", "transfer", "coco"):
+        return plan26(size, n, batch, epochs, lr, patience, recipe == "coco",
+                      domain, flipud, side, negative)
     # T/S showed the largest augmentation-only gains on tiny or dense objects.
-    if recipe == "auto":
+    if recipe == "auto25":
         recipe = "tuned" if size < 2 and not sparse and (tiny or len(ann)/n >= 5) else "balanced"
     if recipe not in ("baseline", "cap", "tuned", "augment", "balanced") or domain not in ("general", "defect"):
         raise ValueError("Unknown training recipe or domain")
@@ -69,8 +74,94 @@ def choose(data, backbone, batch, epochs=None, lr=None, patience=20, recipe="aut
                 domain=domain, flipud=flipud, seed=42)
 
 
+def plan26(size, n, batch, epochs, lr, patience, coco, domain, flipud, side, negative):
+    steps = n // batch
+    tiny, sparse = side < 32, negative > .5
+    ref = 128 if coco else (16, 16, 8)[size]
+    ratio = batch / ref
+    scale = math.sqrt(ratio) if ratio < 1 else ratio
+    backbone_scale = min(2., math.sqrt(ratio))
+    if coco:
+        head = detector = (1e-3, 5e-4, 4e-4)[size]
+        local = (2e-4, 5e-5, 2e-5)[size]
+        vit = (5e-5, 1e-5, 5e-6)[size]
+        base = (132, 100, 60)[size]
+        horizon = epochs or base
+        flat = round(horizon * (64, 48, 29)[size] / base)
+        clean = horizon - round(horizon * (12, 10, 8)[size] / base)
+        start = round(horizon * 4 / base)
+        warm, floor = 2000, .50
+        mosaic, mixup = (.50, .60, .75)[size], (.15, .25, .40)[size]
+        zoom, photo, crop = (.5, 1.5), .5, .8
+        profile = 'coco'
+    else:
+        tier = sum(n >= threshold for threshold in (400, 1500, 5000, 20000))
+        head = (4e-4, 3e-4, 2e-4)[size] * (.8, 1., 1., 1.1, 1.2)[tier]
+        detector = (2.4e-4, 1.8e-4, 1.2e-4)[size] * (.7, .85, 1., 1.1, 1.2)[tier]
+        factor = (.5, .75, 1., 1., 1.)[tier]
+        local = (5.6e-5, 2.625e-5, 1.2e-5)[size] * factor
+        vit = (1.2e-5, 6e-6, 2.5e-6)[size] * factor
+        horizon = min(epochs or 200, (90, 70, 50, 45, 40)[tier])
+        flat, clean, start = round(.45*horizon), round(.85*horizon), 0
+        warm, floor = min(2000, 3*steps), (.2, .25, .35, .4, .5)[tier]
+        if tiny:
+            profile, mosaic, mixup, zoom, photo, crop = 'tiny', 0., 0., (1., 3.), .3, 0.
+        elif n < 400:
+            profile, mosaic, mixup, zoom, photo, crop = 'small', .2, 0., (.8, 1.4), .4, .3
+        elif domain == 'defect':
+            profile, mosaic, mixup, zoom, photo, crop = 'defect', .2, .05, (.8, 1.6), .3, .4
+        else:
+            profile, mosaic, mixup, zoom, photo, crop = 'general', .5, .15, (.6, 1.8), .5, .6
+        if sparse:
+            mosaic = mixup = 0.
+    if lr is not None:
+        scale = backbone_scale = lr / head
+    rates = dict(head=lr or head*scale, detector=detector*scale,
+                 local=local*backbone_scale, vit=vit*backbone_scale)
+    if not all(math.isfinite(x) and x > 0 for x in rates.values()):
+        raise ValueError("Invalid scaled learning rate")
+    return dict(recipe="coco" if coco else "transfer", version="2.6", size="TSL"[size],
+                train_images=n, batch=batch, steps=steps, reference_batch=ref,
+                lr_policy="manual" if lr else "split", lr_scale=scale, backbone_scale=backbone_scale,
+                epochs=horizon if coco else (epochs or 200), horizon=horizon,
+                flat_epochs=flat, clean_epoch=max(1, clean), strong_start=start,
+                warmup_steps=min(warm, horizon*steps//4), rates=rates, lr_floor=floor,
+                clip_norm=.1, weight_decay=.000125 if coco and size==2 else .0001,
+                ema_window=2500 if coco else max(15, min(250, steps*2)),
+                second_ema_window=10000 if coco else 0, patience=None if coco else patience,
+                median_side_px=side, negative_fraction=negative, tiny=tiny, sparse=sparse,
+                profile=profile, mosaic=mosaic if n>=4 else 0., mixup=mixup if n>=2 else 0.,
+                copy_paste=(.1,.15,.2)[size] if coco and n>=2 else 0.,
+                zoom=zoom, photometric=photo, iou_crop=crop, multiscale=coco,
+                domain=domain, flipud=flipud, seed=42, clean_lr_cap=floor)
+
+
+def stage(plan, epoch, best_epoch, was_clean):
+    """Zero-based epoch, one-based best_epoch. Never move back out of the clean stage."""
+    if plan.get('version') == '2.6':
+        clean = was_clean or epoch >= plan['clean_epoch']
+        if plan['patience']:
+            stale = epoch - best_epoch
+            # Reserve the last quarter of patience for a clean-stage attempt.
+            clean |= (epoch >= max(12, plan['flat_epochs']) and stale >= max(1,plan['patience']//2))
+            clean |= stale >= max(1,math.ceil(.75*plan['patience']))
+        strong = not clean and epoch >= plan['strong_start']
+        return clean, strong, strong and epoch < plan['flat_epochs']
+    clean = was_clean or epoch >= round(.8*plan["horizon"]) or (epoch >= 12 and epoch-best_epoch >= 9)
+    return clean, not clean, epoch < round(.5*plan["horizon"])
+
+
 def multiplier(plan, step, clean):
     warm = plan["warmup_steps"]
+    if plan.get("version") == "2.6":
+        if step < warm:
+            return ((step+1)/warm)**2
+        if clean:
+            return plan["lr_floor"]
+        start = max(warm, plan["flat_epochs"]*plan["steps"])
+        end = plan["clean_epoch"]*plan["steps"]
+        fraction = min(1., max(0., (step-start)/max(1, end-start)))
+        return plan["lr_floor"] + (1-plan["lr_floor"])*(1+math.cos(math.pi*fraction))/2
     if step < warm:
         return (step+1) / warm
     progress = min(1., (step-warm) / max(1, plan["horizon"]*plan["steps"]-warm))

@@ -32,9 +32,9 @@ class TrainingRelease(unittest.TestCase):
         ]:
             plans = {
                 r: choose(data, "Bear" + size + "Backbone", batch, recipe=r)
-                for r in ("auto", "baseline", "cap", "tuned", "balanced")
+                for r in ("auto25", "baseline", "cap", "tuned", "balanced")
             }
-            self.assertEqual(plans["auto"]["recipe"], "balanced" if size == "Large" else "tuned")
+            self.assertEqual(plans["auto25"]["recipe"], "balanced" if size == "Large" else "tuned")
             tuned = plans["tuned"]
             self.assertEqual(tuned["ema_window"], ema)
             self.assertEqual(tuned["patience"], 20)

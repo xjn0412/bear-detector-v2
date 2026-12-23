@@ -91,7 +91,8 @@ class Monitor:
 
     def add(self, items, total, instances):
         groups = [[] for _ in range(7)]
-        self.sums[0].add_(total.detach().reshape(()))
+        acc = getattr(self, "plan", {}).get("accumulate", 1)
+        self.sums[0].add_(total.detach().reshape(()) / acc)
         for name, v in items.items():
             k = name.lower().removeprefix("loss_").split("_")[0]
             i = {
@@ -108,7 +109,7 @@ class Monitor:
             groups[i].append(v.detach().reshape(()))
         for i, group in enumerate(groups):
             if group:
-                self.sums[i].add_(group[0] if len(group) == 1 else self.t.stack(group).sum())
+                self.sums[i].add_((group[0] if len(group) == 1 else self.t.stack(group).sum()) / acc)
         self.sums[-1].add_(instances)
 
     def progress(self, j, n, factor):
@@ -181,7 +182,7 @@ class Monitor:
         )
         print(
             f"Head LR {row['head_lr']:.6g} | best {row['best_ap']:.2f}% @ {row['best_epoch']} | "
-            f"patience {stale}/{self.plan['patience']} | {self.stats['images_s']:.1f} train img/s | "
+            f"patience {stale}/{self.plan['patience'] or 'off'} | {self.stats['images_s']:.1f} train img/s | "
             f"{m['forward_ms_img']:.2f} ms/img forward | elapsed {duration(elapsed)} | "
             f"ETA to cap {duration(elapsed * (self.limit - self.epoch) / (self.epoch - self.start))}",
             flush=True,
@@ -190,7 +191,7 @@ class Monitor:
     def summary(self, best_epoch, best):
         self.reason = (
             "early stopping"
-            if self.epoch - best_epoch >= self.plan["patience"]
+            if self.plan["patience"] and self.epoch - best_epoch >= self.plan["patience"]
             else "test limit"
             if self.limit < self.plan["epochs"]
             else "epoch limit"

@@ -2,7 +2,7 @@ import math
 import unittest
 
 from bear.cli import parse
-from tools.transfer_recipe import choose, multiplier
+from tools.transfer_recipe import choose, multiplier, stage
 
 
 def sample(n, width, labeled=None):
@@ -22,11 +22,11 @@ class TransferTests(unittest.TestCase):
 
     def test_tiny_and_sparse(self):
         plan = choose(sample(452, 17), "BearSmallBackbone", 16)
-        self.assertEqual(plan["recipe"], "tuned")
-        self.assertAlmostEqual(plan["rates"]["head"], 2.25e-4)
+        self.assertEqual(plan["recipe"], "transfer")
+        self.assertAlmostEqual(plan["rates"]["head"], 3e-4)
         self.assertEqual(plan["mosaic"], 0)
         sparse = choose(sample(2000, 90, 200), "BearLargeBackbone", 8)
-        self.assertEqual(sparse["recipe"], "balanced")
+        self.assertEqual(sparse["recipe"], "transfer")
         self.assertEqual(sparse["mosaic"], 0)
         self.assertAlmostEqual(sparse["rates"]["vit"], 2.5e-6)
 
@@ -36,7 +36,7 @@ class TransferTests(unittest.TestCase):
         self.assertGreater(a["horizon"], b["horizon"])
         self.assertLess(multiplier(b, 0, False), 1)
         self.assertAlmostEqual(multiplier(b, b["warmup_steps"], False), 1)
-        self.assertAlmostEqual(multiplier(b, b["steps"]*b["epochs"], False), .05)
+        self.assertAlmostEqual(multiplier(b, b["steps"]*b["epochs"], False), .35)
         c = choose(sample(3200, 70), "BearTinyBackbone", 16, epochs=10, lr=2e-4)
         self.assertEqual(c["epochs"], 10)
         for k, rate in b["rates"].items():
@@ -46,7 +46,7 @@ class TransferTests(unittest.TestCase):
         data = sample(1500, 70)
         for backbone, ref in [("BearTinyBackbone", 16), ("BearSmallBackbone", 16),
                               ("BearLargeBackbone", 8)]:
-            for recipe in ("auto", "augment", "balanced"):
+            for recipe in ("auto25", "augment", "balanced"):
                 base = choose(data, backbone, ref, recipe=recipe)
                 for batch in (ref // 2, ref, 2 * ref, 48, 64, 128):
                     with self.subTest(backbone=backbone, recipe=recipe, batch=batch):
@@ -65,8 +65,8 @@ class TransferTests(unittest.TestCase):
             ("BearSmallBackbone", 128, 1.2e-3, sample(336, 17)),
             ("BearLargeBackbone", 16, 4e-4, sample(3267, 62)),
         ]:
-            automatic = choose(data, backbone, batch)
-            manual = choose(data, backbone, batch, lr=expected)
+            automatic = choose(data, backbone, batch, recipe="auto25")
+            manual = choose(data, backbone, batch, lr=expected, recipe="auto25")
             self.assertAlmostEqual(automatic["rates"]["head"], expected, places=12)
             self.assertEqual(manual["rates"]["head"], expected)
             self.assertEqual(manual["lr_policy"], "manual")
@@ -81,7 +81,7 @@ class TransferTests(unittest.TestCase):
                 _, kw = parse(args + extra)
                 p = choose(data, "BearSmallBackbone", kw["batch"], lr=kw["lr"])
                 self.assertAlmostEqual(p["rates"]["head"], expected, places=12)
-                self.assertAlmostEqual(p["rates"]["vit"], 6e-6 * .85 * expected / .0003, places=12)
+                self.assertAlmostEqual(p["rates"]["vit"], 6e-6 * .75 * (2 if not extra else expected / .0003), places=12)
                 self.assertEqual(p["steps"], 19)
 
     def test_invalid_or_tiny_split(self):
@@ -91,3 +91,29 @@ class TransferTests(unittest.TestCase):
                 choose(sample(30, 60), "BearTinyBackbone", 8, **kwargs)
         with self.assertRaises(ValueError):
             choose(sample(8, 60, 0), "BearTinyBackbone", 8)
+
+    def test_v26_plans(self):
+        _, kw = parse(["train","data=foo","ignore_invalid=false","accumulate=2","multiscale=false"])
+        self.assertFalse(kw["ignore_invalid"])
+        self.assertFalse(kw["multiscale"])
+        self.assertEqual(kw["accumulate"], 2)
+        for kind, n, flat, tail in [('Tiny',132,64,12),('Small',100,48,10),('Large',60,29,8)]:
+            p = choose(sample(6400, 90), "Bear"+kind+"Backbone", 128, recipe="coco")
+            self.assertEqual((p["epochs"],p["flat_epochs"],p["clean_epoch"]),(n,flat,n-tail))
+            self.assertIsNone(p["patience"])
+            self.assertEqual(stage(p, 0, 0, False), (False,False,False))
+            self.assertEqual(stage(p, 4, 0, False), (False,True,True))
+            self.assertEqual(stage(p, flat, 0, False), (False,True,False))
+            self.assertEqual(stage(p, n-tail, 0, False), (True,False,False))
+            self.assertAlmostEqual(multiplier(p,p["warmup_steps"]//2-1,False),.25)
+            self.assertEqual(multiplier(p,p["steps"]*flat,False),1.)
+            self.assertEqual(multiplier(p,p["steps"]*(n-tail),True),.5)
+        for n,h,scale in [(205,90,.2),(452,70,.25),(2500,50,.35),(6000,45,.4),(20500,40,.5)]:
+            p = choose(sample(n, 90), "BearSmallBackbone", 16)
+            self.assertEqual((p["epochs"],p["horizon"],p["lr_floor"]),(200,h,scale))
+            self.assertEqual(p["warmup_steps"],min(2000,3*(n//16)))
+            self.assertEqual(p["clip_norm"],.1)
+            self.assertEqual(stage(p, h, 1, False), (True,False,False))
+        for x in [sample(452, 17),sample(1000,90,200)]:
+            p=choose(x, "BearTinyBackbone", 16)
+            self.assertEqual((p['mosaic'],p['mixup']), (0,0))
