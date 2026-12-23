@@ -10,7 +10,7 @@
 
 BEAR v2 支持目标检测、视频跟踪、微调和模型导出。三款模型均使用 640 × 640 输入。选择 **T** 可获得最高的 BEAR 吞吐量，**S** 在速度与精度之间折中，**L** 的 COCO 精度最高。
 
-**[v2.5.0 Docker 镜像](#docker)** · CUDA 12.8 和 13.0 版本均内置三款模型权重。[训练](docs/getting-started/ADAPTIVE.md)时可查看跳过的 YOLO 样本和多卡平均损失。[XVue CUDA 12.4](xvue/README.md) 使用独立的离线镜像。
+**[v2.6.0 Docker 镜像](#docker)** · CUDA 12.8 和 13.0 版本均内置三款模型权重。[训练指南](docs/getting-started/ADAPTIVE.md)介绍了自定义数据集微调、COCO 训练和无效样本处理。[XVue CUDA 12.4](xvue/README.md) 使用独立的离线镜像。
 
 ## 模型
 
@@ -185,28 +185,28 @@ CNN 提取局部细节，视觉 Transformer（ViT）提供三个深度的特征�
 
 ## Docker
 
-请根据主机的 NVIDIA 驱动选择兼容的 BEAR v2.5.0 镜像。
+请根据主机的 NVIDIA 驱动选择兼容的 BEAR v2.6.0 镜像。
 
 | CUDA | PyTorch | torchvision | 拉取命令 |
 |---|---|---|---|
-| 12.8 | 2.11.0 | 0.26.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.5.0-cu128` |
-| 13.0 | 2.12.0 | 0.27.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.5.0` |
+| 12.8 | 2.11.0 | 0.26.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.6.0-cu128` |
+| 13.0 | 2.12.0 | 0.27.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.6.0` |
 
 两个镜像都在 `/opt/bear/weights` 中内置了 T、S、L 三款 FP16 权重，无需另行下载或挂载。两个版本均支持微调、内置跟踪器和 ONNX 导出。
 
-以下示例默认使用 CUDA 13。如需使用 CUDA 12.8，将 `TAG` 改为 `v2.5.0-cu128`。示例使用 NVIDIA GPU 离线推理，结果保存在当前目录下的 `runs/predict/`。
+以下示例默认使用 CUDA 13。如需使用 CUDA 12.8，将 `TAG` 改为 `v2.6.0-cu128`。示例使用 NVIDIA GPU 离线推理，结果保存在当前目录下的 `runs/predict/`。
 
 ```bash
-TAG=v2.5.0
+TAG=v2.6.0
 IMAGE="ghcr.io/xjn0412/bear-detector-v2:$TAG"
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
   bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
 ```
 
-T、S、L 均支持在训练命令中添加 `check=true`，用于检查数据集并测试 GPU 通信。使用 `recipe=tuned` 启用 EMA，并在强增强结束后将学习率限制在峰值的 25% 以内，或使用 `recipes=baseline,tuned` 依次对比两种方案。详见[训练参数和输出文件](docs/getting-started/ADAPTIVE.md)。上方基准数据来自本次发布之前的实验。
+默认使用 `recipe=auto`（等同于 `recipe=transfer`）微调自定义数据集，连续 20 轮验证 AP 未提升时早停。使用 `recipe=coco` 仅加载骨干网络权重，重新初始化其余检测模块。使用 `recipe=auto25` 可沿用上一版的自动配方选择逻辑。上方基准数据来自本次发布之前的实验。
 
-使用 v2.5.0 微调时，`batch` 表示所有 GPU 的总批量。全局批量超过 16（T/S）或 8（L）时，默认配方会按比例线性提高各参数组的峰值学习率。保留此自动设置时，请省略 `lr0` 和 `lr`。
+默认启用 `ignore_invalid=true`。训练集和验证集中的无效样本会整张跳过，并记录原因。添加 `check=true` 可在训练前检查数据与 GPU 通信。使用 `ignore_invalid=false` 遇错即停。`batch` 为所有 GPU 完成一次梯度累积后参与参数更新的总图像数。省略 `lr0` 和 `lr` 即可自动调整学习率。
 
 [自定义数据集自动微调](docs/getting-started/ADAPTIVE.md) · [CPU 推理、挂载数据集与可选的 TensorRT 和 Ultralytics 跟踪器](docs/getting-started/DOCKER_V2.md)
 
@@ -228,7 +228,7 @@ bear predict model=bear2s.pt source=assets/white.jpg conf=0.50 device=cpu
 ```bash
 bear predict model=bear2l.pt source=images/ conf=0.35
 bear track model=bear2t.pt source=video.mp4 tracker=bear
-bear train model=bear2s.pt data=data.yaml recipe=auto batch=16 device=0
+bear train model=bear2s.pt data=data.yaml recipe=auto ignore_invalid=true batch=16 device=0
 bear export model=bear2s.pt format=onnx
 ```
 

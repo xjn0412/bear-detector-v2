@@ -6,14 +6,14 @@ The Linux x86-64 image includes the T, S and L FP16 checkpoints in `/opt/bear/we
 
 ## Custom fine-tuning
 
-See [adaptive training](ADAPTIVE.md) for the v2.5.0 recipe, dataset mounts, overrides and checkpoint selection.
+See [adaptive training](ADAPTIVE.md) for the v2.6.0 transfer and COCO recipes, dataset mounts, learning rates and checkpoint selection. Both recipes skip invalid samples in training and validation by default. Set `ignore_invalid=false` to stop on the first error.
 
 ## Pull and predict
 
-Use `v2.5.0` for CUDA 13 or `v2.5.0-cu128` for CUDA 12.8. Both support adaptive training with T, S or L. Omit `lr0` and `lr` for automatic linear scaling above the reference global batch of 16 for T/S or 8 for L. The earlier `cu130` and `latest` images bundle T and S only. No weight download or mount is required after pulling the image.
+Use `v2.6.0` for CUDA 13 or `v2.6.0-cu128` for CUDA 12.8. Both support adaptive training with T, S or L. Omit `lr0` and `lr` for automatic scaling by parameter group and effective batch size. The earlier `cu130` and `latest` images bundle T and S only. No weight download or mount is required after pulling the image.
 
 ```bash
-IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.5.0
+IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.6.0
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
   bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
@@ -37,30 +37,30 @@ docker run --rm --gpus all -v "$PWD:/workspace" "$IMAGE" \
 
 Keep the dataset YAML and its referenced paths accessible inside the mount. The image resolves the bundled models from `/opt/bear/weights`. A file in the working directory named `bear2t.pt`, `bear2s.pt` or `bear2l.pt` takes precedence and must pass the official checksum check.
 
-To pin a [v2.5.0 build](https://github.com/xjn0412/bear-detector-v2/actions/runs/50854004985), use its digest as the image name.
+To pin a [v2.6.0 build](https://github.com/xjn0412/bear-detector-v2/actions/runs/51287458385), use its digest as the image name.
 
 | CUDA | Image by digest |
 |---|---|
-| 12.8 | `ghcr.io/xjn0412/bear-detector-v2@sha256:c3d222c5d220c94089e96faf1433bab7a47f80fe8ec83d741956775cb6e6263d` |
-| 13.0 | `ghcr.io/xjn0412/bear-detector-v2@sha256:fc69ce3f1821db82012dd82e9538b86cf1557441ca22d1a2308246c4e18bdf12` |
+| 12.8 | `ghcr.io/xjn0412/bear-detector-v2@sha256:6effc7a10b83be8813642778b931acdc897782125209f96901df00526c395553` |
+| 13.0 | `ghcr.io/xjn0412/bear-detector-v2@sha256:67ccde7e0a32f7b29680a29856d0be8b36f3968588526637f4f45a5644fca5a3` |
 
 ## Offline multi-GPU training
 
 Run from a directory that contains `data.yaml`, the images and the labels. This example uses four local GPUs. It keeps logs and weights under the host user’s ownership.
 
 ```bash
-IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.5.0-cu128
+IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.6.0-cu128
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all --shm-size=16g \
   --user "$(id -u):$(id -g)" -v "$PWD:/workspace" "$IMAGE" \
-  bear train model=bear2s.pt data=data.yaml device=0,1,2,3 batch=48 recipe=tuned check=true
+  bear train model=bear2s.pt data=data.yaml device=0,1,2,3 batch=48 recipe=transfer ignore_invalid=true check=true
 ```
 
-Remove `check=true` to start training. The check prepares a fresh run and tests an NCCL reduction across the selected GPUs. The launcher uses IPv4 loopback within the container. No host networking or Docker socket mount is required. Set a smaller global batch if memory is limited.
+Remove `check=true` to start training. The check prepares a fresh run and tests an NCCL reduction across the selected GPUs. The launcher uses IPv4 loopback within the container. No host networking or Docker socket mount is required. Increase `accumulate` to reduce memory use while keeping the effective batch fixed. For example, `batch=48 accumulate=2` on four GPUs gives each GPU six images per forward pass.
 
 ## Build from source
 
-From the project root, use Python 3.10+ and Docker BuildKit. The build below uses the same features as the published v2.5.0 image.
+From the project root, use Python 3.10+ and Docker BuildKit. The build below uses the same features as the published v2.6.0 image.
 
 ```bash
 python3 -m bear download model=bear2t.pt output=weights/release

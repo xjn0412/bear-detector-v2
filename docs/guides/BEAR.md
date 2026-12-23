@@ -2,7 +2,7 @@
 
 [Models and installation](../../README.md) · [中文首页](../../README.zh-CN.md) · [T](../models/BEAR_V2_T.md) · [S](../models/BEAR_V2_S_CN33.md) · [L](../models/BEAR_V2_L_CONCAT.md)
 
-Use `bear --help` or `bear track --help` to list options. The CLI accepts both `key=value` and `--key value`. You can also run `python -m bear`. All three release models use a fixed 640 × 640 input. Training, prediction, tracking and export accept `imgsz=640` in either interface and reject other sizes.
+Use `bear --help` or `bear track --help` to list options. The CLI accepts both `key=value` and `--key value`. You can also run `python -m bear`. The three models use 640 × 640 for validation, inference and export. The v2.6 multiscale option varies training resolution internally. Training, prediction, tracking and export accept `imgsz=640` in either interface and reject other sizes.
 
 ## Select a checkpoint
 
@@ -89,7 +89,9 @@ bear predict model=runs/helmets/training/best.pth source=test.jpg
 bear export model=runs/helmets/training/best.pth format=onnx
 ```
 
-For COCO, set `data=/data/coco` with `train2017/`, `val2017/` and both `annotations/instances_{train,val}2017.json` files. For YOLO, training skips invalid samples and missing label files by default. Read `yolo/audit.csv` for reasons. Use `missing=background` for intentionally absent background labels or `strict_labels=true` to stop at the first bad sample. Keep validation images separate from training images.
+For COCO-format data, set `data=/data/coco` with `train2017/`, `val2017/` and both `annotations/instances_{train,val}2017.json` files. The default `recipe=auto` fine-tunes the detector on either format. Choose `recipe=coco` explicitly to initialize only the backbone from the checkpoint and start the rest of the detector from fresh weights.
+
+`ignore_invalid=true` skips invalid samples in training and validation. Review `yolo/audit.csv` for YOLO or `train_audit.csv` and `val_audit.csv` for COCO. Use `missing=background` for intentionally absent YOLO background labels. Use `ignore_invalid=false` or `strict_labels=true` to stop on the first invalid sample.
 
 ```python
 from bear import BEAR
@@ -100,9 +102,11 @@ model.predict("test.jpg", save=True)
 print(model.export(format="onnx"))
 ```
 
-Use `check=true` to prepare the dataset and test the selected GPUs. Use `limit=2` to run two epochs with the full learning-rate schedule. To compare recipes, omit `recipe` and use `recipes=baseline,cap,tuned,balanced`. Python accepts the same comma-separated string or a list. The call returns the best revalidated checkpoint and writes `comparison.csv`.
+Use `check=true` to prepare the dataset and test the selected GPUs. Use `limit=2` to run two epochs with the full learning-rate schedule. To compare recipes, omit `recipe` and use `recipes=transfer,auto25`. Python accepts the same comma-separated string or a list. The call returns the best revalidated checkpoint and writes `comparison.csv`.
 
-By default, [adaptive training](../getting-started/ADAPTIVE.md) selects learning rates from the model, training split and global batch. Above the reference batch (16 for T/S, 8 for L), doubling the batch doubles the peak rates for all parameter groups. Override the peak head rate with either `lr0` or `lr`. Batch size is global and must divide evenly across selected GPUs. Use `device=0,1` for two GPUs or `device=0` for one. Use `amp=false` for FP32. The launcher prepares normalized annotations and a new class map, transfers compatible features, resets classifier and denoising class parameters, and starts fresh optimizer and EMA state. This is a fine-tuning recipe. The published AP comes from the original COCO training runs. Adaptive training returns `training/best.pth` by validation AP. Resume from `training/last.pth`. Use `recipe=legacy` for the previous trainer.
+The [training guide](../getting-started/ADAPTIVE.md) lists the v2.6 defaults. For custom fine-tuning, `recipe=auto` selects `transfer` and stops after 20 epochs without a higher validation AP. The launcher resets the classification and denoising class parameters and starts fresh optimizer and EMA state. Previously published AP numbers come from earlier runs.
+
+`batch` counts all images across GPUs and accumulation steps per optimizer update. It must be divisible by the number of GPUs times `accumulate`. Above the reference batch, the classifier and detector rates scale linearly. Both backbone rates scale with the square root of the batch ratio up to 2×. Use `lr0` or `lr` to set a peak classifier rate, `device=0,1` for two GPUs and `amp=false` for FP32. Adaptive training returns `training/best.pth` by validation AP. Resume from `training/last.pth`. Use `recipe=legacy` for the original trainer.
 
 ## FP16 weights and inference
 

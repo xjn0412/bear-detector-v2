@@ -1,6 +1,17 @@
-# Custom detection training
+# Training BEAR v2.6
 
-BEAR v2.5 uses the training split to choose initial learning rates and augmentation. It selects the first checkpoint with the highest validation box AP50–95. Use a separate test split for the final comparison. The heuristics come from single-seed transfer experiments and cannot guarantee the optimal learning rate on a new dataset.
+Use **`recipe=auto`** for a custom dataset. It selects `transfer` for T, S and L, including when your custom annotations use COCO format. Choose **`recipe=coco`** explicitly to start a COCO 2017 detector run with a fresh neck and decoder. The CLI, Python API and [Docker images](DOCKER_V2.md) share these defaults.
+
+| Setting | Custom fine-tuning | COCO 2017 training |
+|---|---|---|
+| Starting weights | Pretrained detector with reset class layers | Backbone only |
+| Effective batch for T / S / L | 16 / 16 / 8 | 128 for each model |
+| Epoch limit for T / S / L | 200 for each model | 132 / 100 / 60 |
+| Early stopping | 20 epochs without a higher validation AP | Off |
+| Training resolution | 640 by default | 480–800 in steps of 32 during strong augmentation |
+| Validation | 640, no test-time augmentation | 640, no test-time augmentation |
+
+Both recipes select the first checkpoint with the highest validation box AP50–95. Keep a separate test split for the final comparison. The published benchmark numbers predate these recipes.
 
 ## Train on a mounted dataset
 
@@ -16,10 +27,10 @@ names: [scratch, dent]
 Use a fresh output name. The source build downloads the COCO checkpoints on first use. The release image includes them. Pull the image once before training offline.
 
 ```bash
-IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.5.0
+IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.6.0
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all --shm-size=8g -v "$PWD:/workspace" "$IMAGE" \
-  bear train model=bear2s.pt data=data.yaml device=0 batch=16 recipe=auto output=runs/parts
+  bear train model=bear2s.pt data=data.yaml device=0 batch=16 recipe=auto ignore_invalid=true output=runs/parts
 docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
   bear predict model=runs/parts/training/best.pth source=images/val device=0
 ```
@@ -28,84 +39,95 @@ docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
 from bear import BEAR
 
 best = BEAR("bear2s.pt").train(data="data.yaml", batch=16, recipe="auto",
-                              domain="defect", patience=20, device=0)
+                              domain="defect", ignore_invalid=True, device=0)
 detector = BEAR(best)
 ```
 
-Use domain=defect to limit color and scale changes. Set flipud=true only when upside-down examples are valid. For YOLO datasets, training checks image decoding, class IDs, finite normalized coordinates, positive sizes and box boundaries before creating the loaders. An invalid row excludes its whole image. Duplicate rows are removed, and boundary rounding up to 1e-6 is clipped. Original files stay unchanged.
-
-Missing label files are skipped. Empty label files are valid backgrounds. Set `missing=background` when an absent file means background, or `strict_labels=true` to fail on missing or invalid samples. Review `yolo/scan.json` and `yolo/audit.csv` for both splits. Compare models on the same retained validation images.
-
-## Check and compare
+## Check the data before training
 
 ```bash
-bear train model=bear2s.pt data=data.yaml batch=48 device=0,1,2,3 recipe=tuned check=true
-bear train model=bear2s.pt data=data.yaml batch=48 device=0,1,2,3 recipe=tuned limit=2
-bear train model=bear2s.pt data=data.yaml batch=48 device=0,1,2,3 recipes=baseline,cap,tuned,balanced
+bear train model=bear2s.pt data=data.yaml device=0 check=true output=runs/audit
 ```
 
-The check prepares the data and initial weights, tests the selected GPUs and returns the run directory. A short trial with `limit` preserves the planned schedule. Each comparison reuses the first run’s normalized splits and initial weights, trains each recipe in its own folder, and writes `comparison.csv`. The first folder contains the YOLO audit. All options work in Python through `BEAR(...).train(...)`.
+`check=true` prepares the data and initial weights and checks GPU communication. It requires CUDA. Use a different output directory for training. The scan decodes images in both training and validation and leaves your originals in place.
 
-## Choosing a recipe
-
-| Option | Behavior |
+| Setting | Behavior |
 |---|---|
-| recipe=auto | Chooses tuned for T/S when the median equivalent box side at 640 is below 32 px or there are at least five objects per image, unless over half the images are negative. Otherwise chooses balanced. |
-| recipe=baseline or augment | Uses the v2.4 augmentation schedule without EMA or a clean-stage ceiling. |
-| recipe=cap | Keeps the baseline and limits all learning rates to 25% of peak once strong augmentation stops. |
-| recipe=tuned | Uses the same peak rates with EMA, a 25% clean-stage ceiling and a 5% cosine floor. The EMA window is twice the number of steps per epoch, bounded to 15–250 updates. |
-| recipe=balanced | Separates the new classification layers, pretrained detector, local backbone and ViT. Applies EMA to trainable parameters and normalization statistics. |
-| recipe=legacy | Uses the original trainer and returns last.pth. Defaults to 30 epochs and 0.0001. |
-| lr0=0.0002 | Overrides the head rate and scales all other rates proportionally for adaptive recipes. |
-| epochs=60 patience=20 | Sets a hard cap of 60 epochs and stops after 20 epochs without a strict validation improvement. Omit epochs for automatic scheduling. |
+| `ignore_invalid=true` (default) | Skip unreadable images. If any box has an invalid class, nonfinite coordinates, nonpositive size or invalid bounds, skip the whole image so unlabeled objects do not become background. |
+| `ignore_invalid=false` or `strict_labels=true` | Stop on the first invalid sample or missing YOLO label. Strict mode takes precedence. |
+| `missing=skip` (default) | Exclude images with missing YOLO label files. An empty label file means intentional background. |
+| `missing=background` | Keep images with absent YOLO labels as background. Use only when your dataset follows that convention. |
 
-Tiny boxes use crops from original pixels. Mosaic is disabled for tiny boxes, heavily negative splits and fewer than four images. Otherwise Mosaic runs only during the first half of the schedule. Strong augmentation stops at 80% of the schedule or after nine stale epochs once 12 epochs have elapsed. Use a training batch no larger than your dataset and divisible by your GPU count. For multi-GPU training set device=0,1 and pass the global batch size.
+The scan removes duplicate YOLO rows and clips small boundary rounding errors up to 1e-6 in normalized YOLO coordinates or 0.011 pixels in COCO. An unusable class schema or a split with no trainable objects still stops the run.
 
-| Balanced reference rates | T | S | L |
+- For YOLO, open `yolo/scan.json` for counts and `yolo/audit.csv` for filenames and reasons.
+- For COCO, inspect `train_scan.json`, `train_audit.csv`, `val_scan.json` and `val_audit.csv` in the run directory. Orphan annotations are logged separately.
+- Before comparing models, confirm they retained exactly the same validation images. Report any exclusions. For a full COCO validation benchmark use strict mode and investigate any failure.
+
+## Custom training schedule
+
+BEAR uses the retained training split to set peak learning rates, augmentation and the decay schedule. The schedule horizon controls the learning rate. Training may continue at the floor until early stopping or the epoch limit. Set `epochs` to override the limit and `patience` to change the early stopping window.
+
+| Training images | Schedule in epochs | Final LR as % of peak | Classifier multiplier | Detector multiplier | Backbone multiplier |
+|---|---:|---:|---:|---:|---:|
+| Under 400 | 90 | 20% | 0.8 | 0.7 | 0.5 |
+| 400–1,499 | 70 | 25% | 1 | 0.85 | 0.75 |
+| 1,500–4,999 | 50 | 35% | 1 | 1 | 1 |
+| 5,000–19,999 | 45 | 40% | 1.1 | 1.1 | 1 |
+| 20,000 or more | 40 | 50% | 1.2 | 1.2 | 1 |
+
+| Transfer reference rates | T | S | L |
 |---|---:|---:|---:|
-| Global batch | 16 | 16 | 8 |
-| New classifier | 0.0004 | 0.0003 | 0.0002 |
-| Pretrained detector | 0.00016 | 0.000105 | 0.00006 |
-| Local backbone | 0.000056 | 0.00002625 | 0.000012 |
-| ViT | 0.000012 | 0.000006 | 0.0000025 |
+| Classifier | 4e-4 | 3e-4 | 2e-4 |
+| Pretrained detector | 2.4e-4 | 1.8e-4 | 1.2e-4 |
+| Local backbone | 5.6e-5 | 2.625e-5 | 1.2e-5 |
+| ViT | 1.2e-5 | 6e-6 | 2.5e-6 |
 
-Below 400 images, balanced reduces the first three rates by 20%. The ViT rate multiplier is 0.65 below 400 images, 0.85 up to 1,499 and 1 above that. Balanced uses 36–90 epochs for cosine decay based on updates per epoch. Augment uses 60, 80 or 100 epochs and 50%, 75% or 100% of the reference classifier rate by the same image-count tiers. Its detector uses the classifier rate. All adaptive recipes scale down by the square root of the batch ratio below the reference batch. The automatic epoch cap adds the patience window to the schedule. Training uses BF16 where supported with an FP32 decoder and falls back to FP32. Reduce batch if GPU memory runs out.
+Warmup lasts up to three epochs or 2,000 updates, capped at a quarter of the schedule. The learning rate stays flat until about 45% of the schedule, then decays toward the floor. Strong augmentation ends at about 85% or earlier if validation AP stalls.
 
-## Training on multiple GPUs
+For tiny objects with a median equivalent side below 32 px at 640, BEAR uses targeted crops and disables Mosaic and MixUp. Both are also disabled if over half the images are backgrounds. Splits below 400 images use a lighter profile. For industrial defects, use `domain=defect` to reduce color and scale changes on larger splits. Enable `flipud=true` only if upside-down examples make sense.
 
-The `batch` argument counts images across all GPUs in a single optimizer update. For example, `device=0,1,2,3 batch=32` gives each GPU eight images. Changing the GPU count alone keeps the learning-rate plan and number of optimizer steps unchanged. The actual scores may vary with normalization and distributed computation.
+Use `limit=2` for a two-epoch trial that preserves the planned schedule. To compare against the v2.5 selection logic on identical splits and starting weights, run the following command.
 
 ```bash
-docker run --rm --network none --gpus all --shm-size=16g -v "$PWD:/workspace" "$IMAGE" \
-  bear train model=bear2s.pt data=data.yaml device=0,1,2,3 batch=32 recipe=auto output=runs/b32
+bear train model=bear2s.pt data=data.yaml device=0 batch=16 recipes=transfer,auto25
 ```
 
-### Automatic learning rates in v2.5
+Each recipe gets a separate directory. The first contains the audit. See `comparison.csv` for results. The previous `balanced`, `tuned`, `baseline`, `cap`, `augment` and `legacy` options remain available.
 
-Leave `lr0` and `lr` unset to use automatic scaling. The CLI, Python API and Docker image use the same rule for every adaptive recipe. The reference global batch is 16 for T and S, and 8 for L. After choosing rates for the dataset and model, BEAR multiplies every optimizer group by the same factor, including the pretrained ViT.
+## COCO 2017
 
-| Global batch relative to the reference | Factor applied to each peak rate |
-|---|---|
-| Smaller | `sqrt(batch / reference_batch)` |
-| Equal | 1 |
-| Larger | `batch / reference_batch` |
+Place `train2017/`, `val2017/`, `annotations/instances_train2017.json` and `annotations/instances_val2017.json` under `coco/`. This example uses eight GPUs and stops on invalid data.
 
-For example, a global batch of 64 gives T/S a 4× multiplier even when the batch is split across four GPUs. For L, a global batch of 16 doubles the rates. The scheduler still applies warmup and decay. Check `reference_batch`, `lr_policy`, `lr_scale` and `rates` in the saved `recipe.json`.
+```bash
+bear train model=bear2s.pt data=coco recipe=coco device=0,1,2,3,4,5,6,7 batch=128 ignore_invalid=false output=runs/coco-s
+```
 
-Pass an absolute peak head rate such as `lr0=0.0003` to override the automatic multiplier. BEAR preserves the ratios between groups without applying another batch adjustment. To reuse the peak rates from a v2.3 run, use its saved `rates.head` as the override. Resuming a prepared run keeps its saved plan. The legacy trainer is unchanged.
+By default the backbone comes from the selected BEAR checkpoint, which has already seen COCO. To study training from an independent initialization, supply `backbone_init=/path/to/backbone.pth` with a matching BEAR backbone state dictionary. Record the source in any benchmark report. The detector layers outside the backbone are initialized afresh either way.
 
-We tested larger batches up to 128 for T/S on Pills and 16 for L on CR7. Scaling continues above those sizes. Check validation AP on your own split, especially if training becomes unstable or only a few updates fit in each epoch. Reduce the global batch or set a lower explicit peak rate if necessary.
+| COCO defaults at batch 128 | T | S | L |
+|---|---:|---:|---:|
+| Head and detector LR | 1e-3 | 5e-4 | 4e-4 |
+| Local backbone LR | 2e-4 | 5e-5 | 2e-5 |
+| ViT LR | 5e-5 | 1e-5 | 5e-6 |
+| End of flat phase in epochs | 64 | 48 | 29 |
+| Final epochs without strong augmentation | 12 | 10 | 8 |
+| Mosaic / MixUp probability | 0.50 / 0.15 | 0.60 / 0.25 | 0.75 / 0.40 |
+| Copy-Paste probability with polygon masks | 0.10 | 0.15 | 0.20 |
 
-For example, with 1,223 training images and the balanced S recipe, the default settings are as follows. The schedule horizon controls decay. Patience can stop training earlier.
+COCO uses up to 2,000 warmup updates, a 50% learning-rate floor and two exponential moving averages (EMAs). Strong augmentation starts after four epochs on the default schedules. Set `multiscale=false` for fixed 640 training if memory is limited.
 
-| GPUs | Global batch | Per GPU | Updates per epoch | Warmup updates | Decay horizon | Peak head LR |
-|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 16 | 16 | 76 | 304 | 45 | 0.0003 |
-| 4 | 16 | 4 | 76 | 304 | 45 | 0.0003 |
-| 4 | 32 | 8 | 38 | 152 | 57 | 0.0006 |
-| 4 | 64 | 16 | 19 | 76 | 71 | 0.0012 |
+## Batch size and optimization
 
-The augment recipe uses a fixed horizon for each image-count tier. With 452 training images, global batch 16 gives 28 updates per epoch and batch 64 gives seven. The larger batch has only one quarter as many optimizer updates before decay ends. Use a smaller global batch if validation performance suffers. Every epoch drops the incomplete global batch after reshuffling.
+`batch` is the number of images per optimizer update. It must be divisible by the GPU count times `accumulate` and cannot exceed the retained training count. A partial batch is dropped after each reshuffle. Custom training defaults to one accumulation step. COCO automatically limits each forward pass to 16 images per GPU for T/S or eight for L. On eight GPUs, L uses 8 × 8 × 2 = 128 images per update.
+
+```bash
+bear train model=bear2s.pt data=data.yaml device=0,1,2,3 batch=48 accumulate=2
+```
+
+This uses six images per GPU per forward pass. With automatic rates, divide the effective batch by the model’s reference batch to get the ratio. The head and detector rates scale linearly above the reference and by the square root below it. Both backbone rates scale by the square root, capped at 2×. An explicit `lr0` or `lr` sets the peak classifier rate and scales the other groups proportionally, replacing automatic batch scaling.
+
+Both v2.6 recipes use AdamW, gradient clipping at 0.1 and EMA. When strong augmentation ends, BEAR restores the best checkpoint, resets optimizer moments and restarts EMA from those weights. The schedule and patience counters continue.
 
 ## Outputs
 
