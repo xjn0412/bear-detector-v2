@@ -27,7 +27,7 @@ names: [scratch, dent]
 Use a fresh output name. The source build downloads the COCO checkpoints on first use. The release image includes them. Pull the image once before training offline.
 
 ```bash
-IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.6.0
+IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.6.1
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all --shm-size=8g -v "$PWD:/workspace" "$IMAGE" \
   bear train model=bear2s.pt data=data.yaml device=0 batch=16 recipe=auto ignore_invalid=true output=runs/parts
@@ -137,7 +137,15 @@ Both v2.6 recipes use AdamW, gradient clipping at 0.1 and EMA. When strong augme
 
 ## Outputs
 
-The console reports weighted losses across all workers every 10 steps and at the end of every epoch. Set `log_every` to adjust the interval. The `training/` directory contains per-epoch `results.csv`, loss and AP curves in `results.png`, final validation metrics in `summary.json`, and predictions in `best_preview.jpg`. Precision and recall use class-aware matching at confidence 0.25 and IoU 0.50. These diagnostics omit crowd targets and do not change COCO AP. After training, BEAR reloads the selected checkpoint and validates it again.
+The console reports weighted losses across all workers every 10 steps and at the end of every epoch. Set `log_every` to adjust the interval. The `training/` directory contains per-epoch `results.csv`, loss and AP curves in `results.png`, final validation metrics in `summary.json`, and predictions in `best_preview.jpg`. After training, BEAR reloads the selected checkpoint and validates it again.
+
+### Precision and recall at maximum mean F1
+
+Starting with v2.6.1, each validation pass matches boxes in descending score order within the same image and class at IoU ≥ 0.50. Each non-crowd target can match once. BEAR evaluates every distinct retained score as a shared confidence threshold, including all detections tied at that score. It selects the highest threshold that maximizes the mean of per-class F1 scores. When no prediction matches, F1 is zero and the fallback threshold is 0.25.
+
+The console, `results.csv`, `metrics.jsonl` and `summary.json` report `precision`, `recall`, `f1` and `confidence`. Each metric averages classes with validation targets equally, assigning zero to a class with no detections. The exact sweep can differ from a smoothed, interpolated F1 curve. TP, FP and FN are pooled at the chosen cutoff, so the counts need not reproduce a multiclass average. The pooled diagnostics at 0.25 remain in `precision_micro_025` and `recall_micro_025`. Historical rows from older runs retain their original P/R and leave F1 blank on resume.
+
+COCO AP, early stopping, checkpoint selection by mAP50–95 and prediction defaults are unchanged. Use the saved validation `confidence` as `conf` for inference if appropriate. Keep that cutoff fixed when evaluating a held-out test split.
 
 Keep config.yml and classes.json with the training directory. recipe.json records the resolved plan. training/metrics.jsonl records AP on a 0–100 scale. training/best.pth holds inference weights. training/last.pth also preserves the optimizer for resuming a prepared run. Keep the same data and output mount locations when resuming.
 

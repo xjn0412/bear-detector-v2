@@ -10,7 +10,7 @@ The polar bear inspired BEAR v2’s codename, **White**. BEAR v2 S detected **al
 
 BEAR v2 supports object detection, video tracking, fine-tuning and export at 640 × 640. Choose **T** for the highest BEAR throughput, **S** for a balance of speed and accuracy, or **L** for the highest COCO AP.
 
-**[v2.6.0 Docker images](#docker)** · CUDA 12.8 and 13.0 with all three checkpoints. The [training guide](docs/getting-started/ADAPTIVE.md) covers custom fine-tuning, COCO training and invalid samples. [XVue for CUDA 12.4](xvue/README.md) uses a separate offline image.
+**[v2.6.1 Docker images](#docker)** · CUDA 12.8 and 13.0 with all three checkpoints. The [training guide](docs/getting-started/ADAPTIVE.md) covers custom fine-tuning, COCO training and invalid samples. [XVue for CUDA 12.4](xvue/README.md) uses a separate offline image.
 
 ## Models
 
@@ -185,26 +185,28 @@ The local CNN preserves fine detail. BEAR upsamples early vision transformer (Vi
 
 ## Docker
 
-Choose the BEAR v2.6.0 image that your host’s NVIDIA driver supports.
+Choose the BEAR v2.6.1 image that your host’s NVIDIA driver supports.
 
 | CUDA | PyTorch | torchvision | Pull command |
 |---|---|---|---|
-| 12.8 | 2.11.0 | 0.26.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.6.0-cu128` |
-| 13.0 | 2.12.0 | 0.27.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.6.0` |
+| 12.8 | 2.11.0 | 0.26.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.6.1-cu128` |
+| 13.0 | 2.12.0 | 0.27.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.6.1` |
 
 Both images include the T, S and L FP16 weights in `/opt/bear/weights`, so you can skip downloading or mounting weights. Both support fine-tuning, the built-in tracker and ONNX export.
 
-The example uses CUDA 13 by default. For CUDA 12.8, set `TAG` to `v2.6.0-cu128`. It runs offline on an NVIDIA GPU and saves predictions under `runs/predict/`.
+The example uses CUDA 13 by default. For CUDA 12.8, set `TAG` to `v2.6.1-cu128`. It runs offline on an NVIDIA GPU and saves predictions under `runs/predict/`.
 
 ```bash
-TAG=v2.6.0
+TAG=v2.6.1
 IMAGE="ghcr.io/xjn0412/bear-detector-v2:$TAG"
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
   bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
 ```
 
-**Training defaults to 640 × 640** for both COCO and custom datasets. If you pulled v2.6.0 before this change, pull the same tag again. Set `multiscale=true` to vary training input sizes during strong augmentation.
+**Training defaults to 640 × 640** for both COCO and custom datasets. Set `multiscale=true` to vary training input sizes during strong augmentation.
+
+Validation reports precision and recall at the confidence threshold that maximizes mean F1 across classes at IoU 0.50. Look for `f1` and `confidence` in `training/summary.json`. Checkpoint selection still uses mAP50–95.
 
 For custom datasets, `recipe=auto` uses `recipe=transfer` and stops after 20 epochs without a validation AP improvement. Choose `recipe=coco` to load only the backbone and initialize the remaining detector layers afresh. Use `recipe=auto25` for the previous recipe selection logic. The benchmarks above predate this release.
 

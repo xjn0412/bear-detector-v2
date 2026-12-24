@@ -10,7 +10,7 @@
 
 BEAR v2 支持目标检测、视频跟踪、微调和模型导出。三款模型均使用 640 × 640 输入。选择 **T** 可获得最高的 BEAR 吞吐量，**S** 在速度与精度之间折中，**L** 的 COCO 精度最高。
 
-**[v2.6.0 Docker 镜像](#docker)** · CUDA 12.8 和 13.0 版本均内置三款模型权重。[训练指南](docs/getting-started/ADAPTIVE.md)介绍了自定义数据集微调、COCO 训练和无效样本处理。[XVue CUDA 12.4](xvue/README.md) 使用独立的离线镜像。
+**[v2.6.1 Docker 镜像](#docker)** · CUDA 12.8 和 13.0 版本均内置三款模型权重。[训练指南](docs/getting-started/ADAPTIVE.md)介绍了自定义数据集微调、COCO 训练和无效样本处理。[XVue CUDA 12.4](xvue/README.md) 使用独立的离线镜像。
 
 ## 模型
 
@@ -185,26 +185,28 @@ CNN 提取局部细节，视觉 Transformer（ViT）提供三个深度的特征�
 
 ## Docker
 
-请根据主机的 NVIDIA 驱动选择兼容的 BEAR v2.6.0 镜像。
+请根据主机的 NVIDIA 驱动选择兼容的 BEAR v2.6.1 镜像。
 
 | CUDA | PyTorch | torchvision | 拉取命令 |
 |---|---|---|---|
-| 12.8 | 2.11.0 | 0.26.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.6.0-cu128` |
-| 13.0 | 2.12.0 | 0.27.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.6.0` |
+| 12.8 | 2.11.0 | 0.26.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.6.1-cu128` |
+| 13.0 | 2.12.0 | 0.27.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.6.1` |
 
 两个镜像都在 `/opt/bear/weights` 中内置了 T、S、L 三款 FP16 权重，无需另行下载或挂载。两个版本均支持微调、内置跟踪器和 ONNX 导出。
 
-以下示例默认使用 CUDA 13。如需使用 CUDA 12.8，将 `TAG` 改为 `v2.6.0-cu128`。示例使用 NVIDIA GPU 离线推理，结果保存在当前目录下的 `runs/predict/`。
+以下示例默认使用 CUDA 13。如需使用 CUDA 12.8，将 `TAG` 改为 `v2.6.1-cu128`。示例使用 NVIDIA GPU 离线推理，结果保存在当前目录下的 `runs/predict/`。
 
 ```bash
-TAG=v2.6.0
+TAG=v2.6.1
 IMAGE="ghcr.io/xjn0412/bear-detector-v2:$TAG"
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
   bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
 ```
 
-COCO 和自定义数据集训练均**默认固定为 640 × 640**。如果之前已下载 v2.6.0 镜像，请重新拉取相同标签。如需在强增强阶段随机调整输入尺寸，可设置 `multiscale=true`。
+COCO 和自定义数据集训练均**默认固定为 640 × 640**。如需在强增强阶段随机调整输入尺寸，可设置 `multiscale=true`。
+
+验证时，在 IoU 0.50 下选择使各类别平均 F1 最高的统一置信度阈值，并报告对应的精确率与召回率。`training/summary.json` 中的 `f1` 和 `confidence` 分别记录平均 F1 和所选阈值。最佳权重仍按 mAP50–95 选择。
 
 默认使用 `recipe=auto`（等同于 `recipe=transfer`）微调自定义数据集，连续 20 轮验证 AP 未提升时早停。使用 `recipe=coco` 仅加载骨干网络权重，重新初始化其余检测模块。使用 `recipe=auto25` 可沿用上一版的自动配方选择逻辑。上方基准数据来自本次发布之前的实验。
 
