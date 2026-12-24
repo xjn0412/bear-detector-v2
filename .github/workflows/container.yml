@@ -18,7 +18,7 @@ env:
   IMAGE: ghcr.io/xjn0412/bear-detector-v2
 jobs:
   release:
-    if: github.repository == 'xjn0412/bear-detector-v2' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release-v2.6.0]'))
+    if: github.repository == 'xjn0412/bear-detector-v2' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release-v2.6.1]'))
     strategy:
       fail-fast: false
       matrix:
@@ -55,7 +55,7 @@ jobs:
           docker run --rm --network none "$IMAGE:sha-$GITHUB_SHA-$CUDA_VARIANT" bear train --help >train-help.txt
           grep -q -- '--ignore-invalid' train-help.txt
           grep -q -- 'transfer,coco' train-help.txt
-          docker run --rm --network none "$IMAGE:sha-$GITHUB_SHA-$CUDA_VARIANT" python -c 'import importlib.metadata as m; assert m.version("bear-detector-v2") == "2.6.0"'
+          docker run --rm --network none "$IMAGE:sha-$GITHUB_SHA-$CUDA_VARIANT" python -c 'import importlib.metadata as m; assert m.version("bear-detector-v2") == "2.6.1"'
           docker run --rm --network none "$IMAGE:sha-$GITHUB_SHA-$CUDA_VARIANT" python -c 'from bear.weights import ROOT; import sys; sys.path.insert(0, str(ROOT/"tools")); import train_transfer'
       - name: Test offline imports and two local processes as a numeric user
         run: |
@@ -72,8 +72,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           case "$CUDA_VARIANT" in
-            cu128) TAG=v2.6.0-cu128 ;;
-            cu130) TAG=v2.6.0 ;;
+            cu128) TAG=v2.6.1-cu128 ;;
+            cu130) TAG=v2.6.1 ;;
             *) exit 1 ;;
           esac
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin

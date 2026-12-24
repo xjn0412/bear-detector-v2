@@ -7,35 +7,41 @@ import time
 
 
 def diagnostics(array, data):
-    """One-to-one, score-ordered IoU matching at a fixed operating point. Does not feed AP."""
-    import numpy as np
-    from collections import defaultdict
+    """Report macro precision and recall at the global maximum of mean F1."""
+    from bear.validation import matched_scores, operating_point
 
-    truth, preds = defaultdict(list), defaultdict(list)
-    for a in data["annotations"]:
-        if not a.get("iscrowd"):
-            truth[(a["image_id"], a["category_id"])].append(a["bbox"])
-    for row in array[(array[:, 5] >= 0.25) & (array[:, 3] > 0) & (array[:, 4] > 0)]:
-        preds[(int(row[0]), int(row[6]))].append(row)
-    tp = fp = fn = 0
-    for idx in set(truth) | set(preds):
-        gt = np.asarray(truth[idx], float).reshape(-1, 4)
-        used = np.zeros(len(gt), bool)
-        for row in sorted(preds[idx], key=lambda r: -r[5]):
-            if len(gt) and not used.all():
-                x, y, w, h = row[1:5]
-                overlap = np.minimum(gt[:, :2] + gt[:, 2:], [x + w, y + h]) - np.maximum(gt[:, :2], [x, y])
-                inter = overlap.clip(min=0).prod(1)
-                iou = inter / np.maximum(1e-12, gt[:, 2] * gt[:, 3] + w * h - inter)
-                iou[used] = -1
-                j = iou.argmax()
-                if iou[j] >= 0.5:
-                    used[j] = True
-                    tp += 1
-                    continue
-            fp += 1
-        fn += int((~used).sum())
-    return dict(tp=tp, fp=fp, fn=fn, precision=tp / max(1, tp + fp), recall=tp / max(1, tp + fn))
+    annotations = data["annotations"]
+    targets = (a["category_id"] for a in annotations if not a.get("iscrowd"))
+    metrics, _ = operating_point(*matched_scores(array, annotations), targets)
+    return metrics
+
+
+def append_epoch(path, info):
+    """Keep existing columns aligned when resuming pre-max-F1 runs."""
+    fields = list(info)
+    if path.exists() and path.stat().st_size:
+        with path.open(newline="") as f:
+            reader = csv.DictReader(f)
+            old = reader.fieldnames
+            fields = old + [key for key in fields if key not in old]
+            if old != fields:
+                rows = list(reader)
+                if "confidence" not in old:
+                    for row in rows:
+                        row.update(confidence=0.25, precision_micro_025=row["precision"],
+                                   recall_micro_025=row["recall"])
+        if old != fields:
+            tmp = path.with_suffix(".csv.tmp")
+            with tmp.open("w", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=fields)
+                writer.writeheader()
+                writer.writerows(rows)
+            tmp.replace(path)
+    with path.open("a", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fields)
+        if f.tell() == 0:
+            writer.writeheader()
+        writer.writerow(info)
 
 
 def duration(seconds):
@@ -65,7 +71,7 @@ class Monitor:
             )
             print(
                 f"Training up to {self.limit} epochs, unchanged {plan['horizon']}-epoch LR horizon. "
-                "P/R use confidence >= 0.25, IoU >= 0.50. AP uses the original BEAR evaluator.",
+                "Macro P/R at maximum mean F1, IoU >= 0.50. AP uses the original BEAR evaluator.",
                 flush=True,
             )
             print(
@@ -161,7 +167,7 @@ class Monitor:
         self.metrics.update(forward_ms_img=speed, val_s=time.perf_counter() - self.val_clock)
         if final:
             try:
-                preview(self.out, val.dataset, self.array, data)
+                preview(self.out, val.dataset, self.array, data, self.metrics["confidence"])
             except Exception as e:
                 print("Optional validation preview unavailable:", e)
         self.array = None
@@ -171,14 +177,11 @@ class Monitor:
         stale = self.epoch - row["best_epoch"]
         m = self.metrics
         info = {**row, **self.counts, **self.stats, **m, "stale": stale, "elapsed_s": elapsed}
-        with (self.out / "results.csv").open("a", newline="") as f:
-            writer = csv.DictWriter(f, fieldnames=list(info))
-            if f.tell() == 0:
-                writer.writeheader()
-            writer.writerow(info)
+        append_epoch(self.out / "results.csv", info)
         print(
             f"Val {self.counts['val_images']} images / {self.counts['val_instances']} objects | "
-            f"P {m['precision']:.4f} R {m['recall']:.4f} | mAP50 {row['val_ap50']:.2f}%  mAP50-95 {row['val_ap']:.2f}%"
+            f"P {m['precision']:.4f} R {m['recall']:.4f} | "
+            f"F1 {m['f1']:.4f} conf {m['confidence']:.6g} | mAP50 {row['val_ap50']:.2f}%  mAP50-95 {row['val_ap']:.2f}%"
         )
         print(
             f"Head LR {row['head_lr']:.6g} | best {row['best_ap']:.2f}% @ {row['best_epoch']} | "
@@ -211,7 +214,7 @@ class Monitor:
             elapsed_s=elapsed,
             epochs=self.epoch,
             reason=self.reason,
-            confidence=0.25,
+            selection="max_mean_f1",
             iou=0.50,
             **self.counts,
             **self.metrics,
@@ -220,6 +223,7 @@ class Monitor:
         print(
             f"Best recheck | mAP50 {ap50:.3f}% | mAP50-95 {ap:.3f}% | "
             f"P {self.metrics['precision']:.4f} R {self.metrics['recall']:.4f} | "
+            f"F1 {self.metrics['f1']:.4f} conf {self.metrics['confidence']:.6g} | "
             f"{self.metrics['forward_ms_img']:.2f} ms/img forward | total {duration(elapsed)}"
         )
         if abs(ap - best) > 0.01:
@@ -232,7 +236,7 @@ class Monitor:
 
 
 def plot(out, metrics):
-    """Create a compact training history and micro-averaged detection error summary."""
+    """Create a compact training history and macro validation summary with pooled counts."""
     from PIL import Image, ImageDraw, ImageFont
 
     with (out / "results.csv").open() as f:
@@ -280,8 +284,8 @@ def plot(out, metrics):
             label(x + 455, y + 184, f"Epoch {len(seq)}", 15)
     pen.rounded_rectangle((30, 560, 1170, 795), 12, fill="white")
     label(50, 580, "Best checkpoint   /   Detection counts", 22)
-    label(50, 625, "Confidence >= 0.25, IoU >= 0.50", 18)
-    label(50, 673, f"Precision  {metrics['precision']:.3f}     Recall  {metrics['recall']:.3f}", 20)
+    label(50, 625, f"Max mean F1  {metrics['f1']:.4f}    Conf  {metrics['confidence']:.6g}    IoU  0.50", 18)
+    label(50, 673, f"Macro precision  {metrics['precision']:.3f}     Recall  {metrics['recall']:.3f}", 20)
     label(50, 738, "Background-to-background counts are undefined for detection.", 15)
     for i, txt in enumerate(["Actual object", "Actual background"]):
         label(746 + 195 * i, 580, txt, 17)
@@ -301,7 +305,7 @@ def plot(out, metrics):
     im.save(out / "results.png")
 
 
-def preview(out, dataset, array, data):
+def preview(out, dataset, array, data, confidence):
     from PIL import Image, ImageDraw
 
     sheet = Image.new("RGB", (1280, 1280), "white")
@@ -309,7 +313,7 @@ def preview(out, dataset, array, data):
         image = Image.fromarray(dataset[i][0])
         d = ImageDraw.Draw(image)
         sx, sy = image.width / record["width"], image.height / record["height"]
-        for row in array[(array[:, 0] == record["id"]) & (array[:, 5] >= 0.25)]:
+        for row in array[(array[:, 0] == record["id"]) & (array[:, 5] >= confidence)]:
             x, y, w, h = row[1:5]
             d.rectangle((x * sx, y * sy, (x + w) * sx, (y + h) * sy), outline="#00ffb0", width=2)
             d.text(

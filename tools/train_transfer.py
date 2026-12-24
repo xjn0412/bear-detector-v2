@@ -324,7 +324,7 @@ def train(root, precision, resume, limit=None, every=10):
             if slow:
                 row.update(val_ema_ap=scores["ema"][0], val_slow_ap=scores["slow"][0], selected=selected)
             with (out/"metrics.jsonl").open("a") as f:
-                print(json.dumps(row), file=f)
+                print(json.dumps({**row, **monitor.metrics}), file=f)
             monitor.report(row)
         if world > 1:
             winner = torch.tensor([best_epoch], device=device)

@@ -17,7 +17,7 @@ jobs:
     env:
       CUDA: ${{ contains(github.event.head_commit.message, '[xvue-cu128]') && '12.8' || '12.4' }}
       VARIANT: ${{ contains(github.event.head_commit.message, '[xvue-cu128]') && 'cu128' || 'cu124' }}
-      ARCHIVE: bear-xvue-v2.5.0-cu124.tar.gz
+      ARCHIVE: bear-xvue-v2.6.1-cu124.tar.gz
     steps:
       - uses: actions/checkout@v4
         with:
@@ -25,7 +25,7 @@ jobs:
       - name: Build the CUDA runtime with T, S and L
         run: |
           sudo rm -rf /usr/local/lib/android /opt/ghc /usr/share/dotnet
-          echo "IMAGE=bear-xvue:v2.5.0-$VARIANT" >> "$GITHUB_ENV"
+          echo "IMAGE=bear-xvue:v2.6.1-$VARIANT" >> "$GITHUB_ENV"
           for size in t s l; do
             python3 -m bear download model="bear2$size.pt" output=weights/release
           done
@@ -68,7 +68,7 @@ jobs:
         run: |
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           trap 'docker logout ghcr.io' EXIT
-          tag="ghcr.io/xjn0412/bear-detector-v2:v2.5.0-xvue-$VARIANT"
+          tag="ghcr.io/xjn0412/bear-detector-v2:v2.6.1-xvue-$VARIANT"
           docker tag "$IMAGE" "$tag"
           docker push "$tag"
           docker buildx imagetools inspect "$tag"

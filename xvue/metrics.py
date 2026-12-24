@@ -2,6 +2,7 @@ import json
 from collections import defaultdict
 
 import numpy as np
+from bear.validation import operating_point
 from PIL import Image, ImageDraw, ImageFont
 from pycocotools.coco import COCO
 from pycocotools.cocoeval import COCOeval
@@ -45,14 +46,14 @@ def match(dets, targets):
             for j in unmatched
             if targets[j]["category_id"] == d["category_id"]
         ]
-        overlap, index = max(candidates, default=(0, None))
+        overlap, index = max(candidates, key=lambda pair: (pair[0], -pair[1]), default=(0, None))
         d["tp"] = overlap >= 0.5
         if d["tp"]:
             unmatched.remove(index)
     return sorted(unmatched)
 
 
-def measure(data, preds, folder, scores, nt, conf):
+def measure(data, preds, folder, scores, nt, conf, *, validation=False, validation_conf=None):
     points = np.linspace(0, 1, 101)
     ap = ap50 = 0.0
     pr = np.zeros(101)
@@ -67,16 +68,11 @@ def measure(data, preds, folder, scores, nt, conf):
         ap, ap50 = ev.stats[:2]
         pm = ev.eval["precision"][0, :, :, 0, -1]
         pr = np.maximum(pm, 0).sum(1) / np.maximum((pm >= 0).sum(1), 1)
-    scores.sort(reverse=True, key=lambda t: t[0])
-    vals = np.array([s for s, _ in scores], dtype=float)
-    counts = np.r_[0, np.cumsum([ok for _, ok in scores])]
-
-    def stats(t):
-        n = np.searchsorted(-vals, -t, side="right")
-        tp = int(counts[n])
-        return tp / max(1, n), tp / max(1, nt), 2 * tp / max(1, n + nt)
-
-    p, r, _ = stats(conf)
+    targets = [a["category_id"] for a in data["annotations"]]
+    values = np.asarray(scores, dtype=float).reshape(-1, 3).T
+    chosen = None if validation else (conf if validation_conf is None else validation_conf)
+    stats, f1_curve = operating_point(*values, targets, threshold=chosen, grid=points)
+    fixed, _ = operating_point(*values, targets, threshold=conf)
     curve(
         folder / "BoxPR_curve.png",
         "Box precision and recall at IoU 0.50",
@@ -87,26 +83,29 @@ def measure(data, preds, folder, scores, nt, conf):
     )
     curve(
         folder / "BoxF1_curve.png",
-        "Box F1 at IoU 0.50",
+        f"Mean F1 at IoU 0.50     F1 {stats['f1']:.4f} at {stats['confidence']:.6g}",
         "Confidence",
         "F1",
         points,
-        [stats(t)[2] for t in points],
+        f1_curve,
     )
     return {
         "box": {
-            "precision": float(p),
-            "recall": float(r),
+            "precision": stats["precision"],
+            "recall": stats["recall"],
+            "f1": stats["f1"],
             "map50": float(ap50),
             "map50-95": float(ap),
         },
-        "confidence": conf,
+        "confidence": stats["confidence"],
+        "selection": "max_mean_f1" if validation else ("validation" if validation_conf is not None else "configured"),
+        "configured": fixed,
         "ground_truth_count": nt,
         "has_labels": bool(nt),
     }
 
 
-def assess(model, folder, data, metrics, device, conf, out=None):
+def assess(model, folder, data, metrics, device, conf, out=None, *, validation_conf=None):
     metrics.mkdir(parents=True, exist_ok=True)
     if out:
         vis = out / "test/vis_bad_cases"
@@ -120,20 +119,21 @@ def assess(model, folder, data, metrics, device, conf, out=None):
         path = folder / im["file_name"]
         with Image.open(path) as f:
             img = f.convert("RGB")
-        dets = model.predict(img, device=device, conf=min(0.001, conf))[0]["detections"]
+        dets = model.predict(img, device=device, conf=0.0)[0]["detections"]
         gt = by_id[idx]
         match(dets, gt)
         kept = []
         for d in dets:
             x, y, x2, y2 = d["xyxy"]
-            scores.append((d["score"], d.pop("tp")))
+            scores.append((d["score"], d["category_id"], d.pop("tp")))
             pred = dict(
                 image_id=idx,
                 category_id=d["category_id"],
                 bbox=[x, y, x2 - x, y2 - y],
                 score=d["score"],
             )
-            preds.append(pred)
+            if d["score"] >= min(0.001, conf):
+                preds.append(pred)
             if d["score"] >= conf:
                 kept.append(dict(d, bbox=pred["bbox"]))
         if not out:
@@ -172,7 +172,8 @@ def assess(model, folder, data, metrics, device, conf, out=None):
                     preview=f"vis_bad_cases/{idx}.jpg",
                 )
             )
-    report = measure(data, preds, metrics, scores, len(data["annotations"]), conf)
+    report = measure(data, preds, metrics, scores, len(data["annotations"]), conf,
+                     validation=out is None, validation_conf=validation_conf)
     if out:
         (out / "results.json").write_text(json.dumps(results, ensure_ascii=False))
         (out / "test/bad_cases_summary.json").write_text(json.dumps(cases, ensure_ascii=False))
@@ -180,3 +181,4 @@ def assess(model, folder, data, metrics, device, conf, out=None):
     else:
         (metrics / "val_metrics_summary.json").write_text(json.dumps(report))
     print(report, flush=True)
+    return report

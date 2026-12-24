@@ -23,7 +23,7 @@ if torch.version.cuda == "12.4":
     assert torch.__version__ == "2.6.0+cu124"
     assert torchvision.__version__ == "0.21.0+cu124"
 from importlib.metadata import version
-assert version("bear-detector-v2") == "2.5.0"
+assert version("bear-detector-v2") == "2.6.1"
 assert (ROOT / "tools/transfer_monitor.py").is_file()
 for size in "tsl":
     model, name = detector("train", dict(model="bear2" + size + ".pt"))

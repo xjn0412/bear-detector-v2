@@ -69,6 +69,20 @@ with tempfile.TemporaryDirectory() as d:
     assert report["box"]["map50"] > 0.999 and report["box"]["recall"] == 1
     assert json.loads((a.OUT / "test/bad_cases_summary.json").read_text()) == []
     obj, _ = a.split(root, "test")
+    class Duplicate(Model):
+        def predict(self, im, **kwargs):
+            result = super().predict(im, **kwargs)
+            dets = result[0]["detections"]
+            dets.append(dict(dets[0], score=0.6))
+            return result
+
+    val = assess(Duplicate(), root / "test", obj, a.OUT, "cpu", 0.25)
+    assert val["selection"] == "max_mean_f1" and val["confidence"] == .99
+    assert val["box"]["f1"] == 1 and val["configured"]["precision"] == .5
+    test = assess(Duplicate(), root / "test", obj, a.OUT / "test/metrics", "cpu", 0.25,
+                  a.OUT, validation_conf=.55)
+    assert test["confidence"] == .55 and test["box"]["precision"] == .5
+    assert len(json.loads((a.OUT / "results.json").read_text())[0]["detections"]) == 2
     obj["annotations"][0]["bbox"] = [38, 38, 25, 25]
     assess(Model(), root / "test", obj, a.OUT / "test/metrics", "cpu", 0.25, a.OUT)
     assert (a.OUT / "test/vis_bad_cases/0.jpg").is_file()

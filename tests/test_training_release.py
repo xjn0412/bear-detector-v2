@@ -107,7 +107,10 @@ class TrainingRelease(unittest.TestCase):
 
         data = dict(annotations=[dict(image_id=1, category_id=0, bbox=[1, 2, 3, 4])])
         pred = np.array([[1, 1, 2, 3, 4, 0.9, 0], [1, 1, 2, 3, 4, 0.8, 0], [1, 1, 2, 3, 4, 0.2, 1]])
-        self.assertEqual(diagnostics(pred, data), dict(tp=1, fp=1, fn=0, precision=0.5, recall=1.0))
+        metrics = diagnostics(pred, data)
+        self.assertEqual((metrics["precision"], metrics["recall"], metrics["f1"]), (1., 1., 1.))
+        self.assertEqual(metrics["confidence"], 0.9)
+        self.assertEqual(metrics["precision_micro_025"], 0.5)
         monitor = Monitor(None, 10)
         monitor.t = torch
         monitor.sums = torch.zeros(8)

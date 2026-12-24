@@ -171,7 +171,7 @@ def history(run, out):
     for name in ("summary.json", "results.png", "best_preview.jpg"):
         if (training / name).is_file():
             shutil.copy(training / name, out / name)
-    fields = "epoch time train/total_loss train/cls_loss train/dfl_loss metrics/precision(B) metrics/recall(B) metrics/mAP50(B) metrics/mAP50-95(B) val/box_loss val/cls_loss val/dfl_loss lr/pg0 lr/pg1 lr/pg2".split()
+    fields = "epoch time train/total_loss train/cls_loss train/dfl_loss metrics/precision(B) metrics/recall(B) metrics/mAP50(B) metrics/mAP50-95(B) val/box_loss val/cls_loss val/dfl_loss lr/pg0 lr/pg1 lr/pg2 metrics/f1(B) metrics/confidence(B)".split()
     with (out / "results.csv").open("w", newline="") as f:
         w = csv.writer(f)
         w.writerow(fields)
@@ -193,6 +193,8 @@ def history(run, out):
                     r["head_lr"],
                     r["detector_lr"],
                     r["vit_lr"],
+                    r.get("f1", ""),
+                    r.get("confidence", "0.25"),
                 ]
             )
     shutil.copy(run / "training/metrics.jsonl", out / "metrics.jsonl")
@@ -286,9 +288,10 @@ def run(cfg, tmp):
     history(run_dir, OUT)
     if cfg.get("export_onnx", True):
         shutil.copy(trained.export(format="onnx", output=tmp / "export"), OUT / "inference.onnx")
-    assess(trained, root / "val", val, OUT, "0", conf)
+    validation = assess(trained, root / "val", val, OUT, "0", conf)
     if test:
-        assess(trained, root / "test", test, OUT / "test/metrics", "0", conf, OUT)
+        assess(trained, root / "test", test, OUT / "test/metrics", "0", conf, OUT,
+               validation_conf=validation["confidence"])
 
 
 def main():
