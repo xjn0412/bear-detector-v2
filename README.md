@@ -76,18 +76,22 @@ We counted parameters and timed the same checkpoints on an RTX 4090 with PyTorch
 | H2-DETR-L | 62.95 | 5 | 88.48 | 3 |
 | RT-DETRv4-X | 62.47 | 6 | 87.49 | 6 |
 | H2-DETR-M | 61.65 | 7 | 86.98 | 8 |
-| RT-DETRv4-L | 61.60 | 8 | 86.83 | 9 |
+| RT-DETRv4-L | 61.60 | 8 | 86.83 | 11 |
 | H2-DETR-S | 61.30 | 9 | 87.12 | 7 |
-| RT-DETRv4-M | 61.22 | 10 | 86.70 | 10 |
-| RT-DETRv4-S | 60.77 | 11 | 86.36 | 11 |
-| YOLO26l | 54.65 | 12 | 82.50 | 12 |
-| YOLO26m | 54.09 | 13 | 80.12 | 15 |
-| YOLO26s | 53.74 | 14 | 81.31 | 13 |
-| YOLO26x | 53.65 | 15 | 80.81 | 14 |
+| RT-DETRv4-M | 61.22 | 10 | 86.70 | 12 |
+| RT-DETRv4-S | 60.77 | 11 | 86.36 | 14 |
+| YOLO26x | 59.89 | 12 | 86.90 | 9 |
+| YOLO26m | 59.33 | 13 | 86.86 | 10 |
+| YOLO26l | 59.19 | 14 | 86.66 | 13 |
+| YOLO26s | 56.88 | 15 | 84.89 | 15 |
 
-For the 42 BEAR runs we set the effective batch by training set size, scaled learning rates by the square root of the batch ratio and used seed 42 for initialization and 46 for training. The 12 reference models retain their historical seed-42 scores on the same splits, including the original YOLO26 recipe. We selected the earliest checkpoint with the highest validation AP and used 20 epochs of early stopping patience. We previously screened learning rates on NEU and reused these splits. These single-seed comparisons are exploratory, and small differences may vary across runs.
+YOLO26x led the four YOLO26 sizes with **59.89 mAP50–95**, **86.90 mAP50** and **63.96 AP75**.
 
-[Protocol](validation/benchmarks/transfer-20261226-sqrt/README.md) · [Rankings](validation/benchmarks/transfer-20261226-sqrt/summary.csv) · [All 42 BEAR v2 scores](validation/benchmarks/transfer-20261226-sqrt/scores.csv) · [Previous results](HISTORY.md)
+The 56 YOLO26 runs fine-tuned official COCO pretrained S/M/L/X weights using each checkpoint’s COCO stage-2 settings adapted to transfer. They used seed 46, MuSGD with a base learning rate of 0.00038, a 200-epoch cap and 100 epochs of early stopping patience. The 42 BEAR rows retain the square-root batch scaling results with initialization seed 42, training seed 46 and patience 20. The eight H2-DETR and RT-DETRv4 rows retain their historical seed-42 results.
+
+The new YOLO26 runs selected the earliest checkpoint with the highest native validation AP. Held-out scores use COCO box AP with 100 detections per image for scoring, square 640 × 640 FP32 inference and no test-time augmentation. The benchmark reuses the existing splits. NEU previously informed BEAR learning-rate screening, and single-seed comparisons do not isolate the effect of the training recipe.
+
+[YOLO26 protocol](validation/benchmarks/transfer-20261227-yolo26/README.md) · [Rankings](validation/benchmarks/transfer-20261227-yolo26/summary.csv) · [56 YOLO26 scores](validation/benchmarks/transfer-20261227-yolo26/scores.csv) · [42 BEAR scores](validation/benchmarks/transfer-20261226-sqrt/scores.csv) · [Historical seed-42 scores](validation/benchmarks/transfer-20261219/scores.csv) · [Previous results](HISTORY.md)
 
 <details>
 <summary>mAP50–95 by dataset (14 datasets, 15 models)</summary>
@@ -107,10 +111,10 @@ The highest score in each column is **bold**. Maritime and Smoke refer to Aerial
 | H2-DETR-S | 40.93 | 36.01 | 37.08 | 59.98 | 45.70 | 57.32 | 88.14 |
 | RT-DETRv4-M | 41.53 | 39.70 | 37.55 | 60.05 | 49.60 | 54.53 | 88.80 |
 | RT-DETRv4-S | 42.14 | 38.41 | 35.58 | 60.15 | 50.91 | 55.23 | 86.87 |
-| YOLO26l | 38.86 | 45.71 | 33.38 | 55.78 | 28.08 | 53.58 | 83.16 |
-| YOLO26m | 35.16 | **49.35** | 32.13 | 56.66 | 25.62 | 54.07 | 81.25 |
-| YOLO26s | 35.70 | 40.37 | 28.66 | 56.12 | 27.48 | 53.01 | 83.71 |
-| YOLO26x | 36.42 | 46.71 | 29.78 | 55.90 | 27.85 | 53.23 | 83.65 |
+| YOLO26x | 34.25 | 48.63 | 35.74 | 55.45 | 47.09 | 57.21 | 84.46 |
+| YOLO26m | 35.87 | 47.72 | 37.07 | 56.16 | 44.34 | 54.01 | 83.12 |
+| YOLO26l | 35.36 | **48.80** | 35.49 | 54.34 | 44.92 | 53.86 | 84.63 |
+| YOLO26s | 35.38 | 37.42 | 36.75 | 54.42 | 43.03 | 50.77 | 81.89 |
 
 | Model | BCCD | Pills | Penn–Fudan | Pothole | Maritime | Raccoon | Smoke |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -125,10 +129,10 @@ The highest score in each column is **bold**. Maritime and Smoke refer to Aerial
 | H2-DETR-S | 65.41 | 92.97 | 92.79 | 62.79 | 43.59 | 75.53 | 60.01 |
 | RT-DETRv4-M | 64.49 | 92.76 | 88.11 | 60.20 | 45.79 | 74.31 | 59.62 |
 | RT-DETRv4-S | **65.91** | 93.62 | 91.49 | 57.49 | 40.31 | 73.94 | 58.70 |
-| YOLO26l | 61.14 | 89.82 | 90.21 | 52.31 | 36.60 | 40.98 | 55.48 |
-| YOLO26m | 62.34 | 89.44 | 88.11 | 51.57 | 37.86 | 37.60 | 56.12 |
-| YOLO26s | 61.37 | 89.68 | 88.84 | 52.83 | 34.79 | 41.66 | 58.20 |
-| YOLO26x | 61.69 | 89.44 | 90.03 | 50.07 | 35.13 | 34.65 | 56.52 |
+| YOLO26x | 61.76 | 90.83 | 88.44 | 59.20 | 45.53 | 69.18 | 60.67 |
+| YOLO26m | 63.29 | 90.49 | 88.12 | 59.41 | 45.78 | 67.43 | 57.86 |
+| YOLO26l | 61.83 | 90.42 | 90.29 | 58.69 | 44.44 | 67.78 | 57.79 |
+| YOLO26s | 62.18 | 86.23 | 88.50 | 53.59 | 44.79 | 64.34 | 56.98 |
 
 </details>
 
@@ -140,7 +144,7 @@ The highest score in each column is **bold**. Maritime and Smoke refer to Aerial
 | Model | NEU-DET | PCB | GC10-DET | CR7-DET | KSDD2 | Aquarium | Wildlife |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | BEAR v2 L | **75.81** | 86.79 | **75.64** | 89.97 | 88.63 | **92.39** | **99.39** |
-| BEAR v2 S | 74.12 | **93.58** | 70.90 | 89.70 | **90.02** | 86.70 | 98.99 |
+| BEAR v2 S | 74.12 | 93.58 | 70.90 | 89.70 | **90.02** | 86.70 | 98.99 |
 | BEAR v2 T | 74.37 | 81.99 | 75.06 | 88.39 | 88.75 | 87.00 | 98.17 |
 | H2-DETR-X | 74.17 | 88.76 | 67.47 | 87.26 | 87.82 | 89.27 | 98.87 |
 | H2-DETR-L | 74.86 | 85.31 | 70.50 | 90.11 | 84.71 | 87.90 | 99.03 |
@@ -150,28 +154,28 @@ The highest score in each column is **bold**. Maritime and Smoke refer to Aerial
 | H2-DETR-S | 72.80 | 83.04 | 70.55 | 88.78 | 84.01 | 87.14 | 98.31 |
 | RT-DETRv4-M | 73.33 | 84.91 | 69.03 | 88.57 | 83.99 | 86.13 | 98.49 |
 | RT-DETRv4-S | 74.46 | 84.64 | 72.19 | 88.89 | 83.09 | 85.39 | 96.86 |
-| YOLO26l | 72.99 | 91.51 | 67.03 | 85.32 | 60.42 | 84.98 | 96.85 |
-| YOLO26m | 69.45 | 92.96 | 66.54 | 86.02 | 55.84 | 84.99 | 95.74 |
-| YOLO26s | 71.05 | 85.74 | 59.57 | 85.75 | 58.60 | 83.93 | 96.43 |
-| YOLO26x | 69.02 | 92.44 | 60.52 | 85.95 | 60.58 | 83.92 | 96.78 |
+| YOLO26x | 70.71 | 92.44 | 70.79 | 85.61 | 79.99 | 89.64 | 98.12 |
+| YOLO26m | 71.68 | **93.64** | 67.00 | 87.73 | 81.69 | 89.08 | 97.48 |
+| YOLO26l | 70.33 | 93.42 | 68.74 | 86.58 | 78.96 | 88.63 | 98.22 |
+| YOLO26s | 70.32 | 80.36 | 69.22 | 85.04 | 77.71 | 83.79 | 97.08 |
 
 | Model | BCCD | Pills | Penn–Fudan | Pothole | Maritime | Raccoon | Smoke |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | BEAR v2 L | 92.39 | 99.83 | 95.84 | 88.04 | 70.15 | 99.26 | 93.97 |
 | BEAR v2 S | 91.61 | 99.67 | 98.08 | 88.49 | 71.28 | 99.53 | 97.32 |
-| BEAR v2 T | 91.41 | **99.93** | 97.00 | 84.90 | 70.41 | 94.16 | 96.46 |
+| BEAR v2 T | 91.41 | 99.93 | 97.00 | 84.90 | 70.41 | 94.16 | 96.46 |
 | H2-DETR-X | 92.96 | 99.00 | 98.50 | 87.63 | 67.07 | 98.35 | 96.22 |
 | H2-DETR-L | 92.56 | 99.84 | 98.22 | **89.74** | 68.75 | **99.72** | **97.54** |
-| RT-DETRv4-X | **93.07** | 98.93 | 96.99 | 84.89 | **71.33** | 95.89 | 95.76 |
+| RT-DETRv4-X | **93.07** | 98.93 | 96.99 | 84.89 | 71.33 | 95.89 | 95.76 |
 | H2-DETR-M | 92.46 | 99.67 | **98.54** | 87.36 | 70.19 | 89.49 | 93.16 |
 | RT-DETRv4-L | 91.25 | 99.87 | 94.34 | 87.21 | 68.30 | 94.61 | 95.71 |
 | H2-DETR-S | 92.51 | 99.80 | 98.06 | 88.89 | 70.60 | 90.95 | 94.19 |
 | RT-DETRv4-M | 91.77 | 99.35 | 94.58 | 87.03 | 70.92 | 92.66 | 93.02 |
 | RT-DETRv4-S | 92.50 | 99.78 | 98.04 | 82.30 | 64.90 | 90.31 | 95.62 |
-| YOLO26l | 89.57 | 98.61 | 95.29 | 79.52 | 63.57 | 75.63 | 93.73 |
-| YOLO26m | 89.32 | 98.75 | 93.77 | 77.38 | 66.85 | 51.89 | 92.14 |
-| YOLO26s | 89.66 | 98.91 | 95.43 | 84.26 | 66.15 | 68.61 | 94.31 |
-| YOLO26x | 90.99 | 98.61 | 94.78 | 76.94 | 63.41 | 63.83 | 93.59 |
+| YOLO26x | 90.51 | **99.97** | 94.37 | 85.90 | **73.46** | 88.72 | 96.36 |
+| YOLO26m | 89.81 | 99.94 | 93.75 | 87.76 | 71.47 | 89.29 | 95.70 |
+| YOLO26l | 89.33 | 99.89 | 95.25 | 85.48 | 72.73 | 90.04 | 95.65 |
+| YOLO26s | 90.56 | 98.80 | 95.34 | 79.69 | 71.84 | 93.43 | 95.25 |
 
 </details>
 
