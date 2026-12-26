@@ -15,7 +15,7 @@ from faster_coco_eval import COCO, COCOeval_faster
 
 from common import config, is_class_parameter
 from transfer_augment import Augment, AdaptiveAugment
-from transfer_recipe import multiplier, stage
+from transfer_recipe import multiplier, stage, uses_adaptive_schedule
 from transfer_monitor import Monitor
 
 
@@ -39,6 +39,7 @@ class Images:
 class Split:
     def __init__(self, root, folder, plan, train):
         self.train = train
+        self.seed = plan.get("seed", 42)
         self.data = json.loads((root / ("train.json" if train else "val.json")).read_text())
         self.images = Images(folder, self.data["images"], train and (plan["tiny"] or plan.get("recipe")=="coco"))
         if not train:
@@ -60,7 +61,7 @@ class Split:
                 boxes.append([a["category_id"], (x1+x2)/(2*w), (y1+y2)/(2*h),
                               (x2-x1)/w, (y2-y1)/h])
             labels.append(np.asarray(boxes, np.float32).reshape(-1, 5))
-        if plan.get("version") == "2.6":
+        if uses_adaptive_schedule(plan):
             objects = [groups[im["id"]] for im in self.data["images"]]
             self.augment = AdaptiveAugment(self.images, labels, plan, objects)
             return
@@ -73,7 +74,7 @@ class Split:
 
     def __getitem__(self, i):
         if self.train:
-            return self.augment.run((i, 42+self.epoch*len(self)+i, self.strong, self.mix))
+            return self.augment.run((i, self.seed+self.epoch*len(self)+i, self.strong, self.mix))
         return self.images[i], self.images.records[i]
 
 
@@ -186,9 +187,10 @@ def train(root, precision, resume, limit=None, every=10):
     if world > 1:
         dist.init_process_group(backend="nccl")
     cv2.setNumThreads(1)
-    torch.manual_seed(42)
-    np.random.seed(42)
-    random.seed(42)
+    seed = plan.get("seed", 42)
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    random.seed(seed)
     cfg = config(root/"config.yml")
     model, criterion = cfg.model, cfg.criterion.to(device)
     path = Path(resume).resolve() if resume else root/"initial.pth"
@@ -244,11 +246,11 @@ def train(root, precision, resume, limit=None, every=10):
         if plan["patience"] and epoch-best_epoch >= plan["patience"]:
             break
         shuffled = list(range(len(tr.dataset)))
-        random.Random(42+epoch).shuffle(shuffled)
+        random.Random(seed+epoch).shuffle(shuffled)
         order[:] = shuffled[:plan["steps"]*batch][rank::world]
         previous = clean
         clean, tr.dataset.strong, tr.dataset.mix = stage(plan, epoch, best_epoch, clean)
-        if clean and not previous and plan.get("version") == "2.6" and best_epoch:
+        if clean and not previous and uses_adaptive_schedule(plan) and best_epoch:
             restore_best(out, model, opt, live, (shadow, slow))
             if rank == 0:
                 print(f"Restored best epoch {best_epoch} for clean training. Reset optimizer moments.", flush=True)
@@ -267,7 +269,7 @@ def train(root, precision, resume, limit=None, every=10):
                        for t in packed.split([len(b) for b in labels])]
             x = normalize(images, device)
             if tr.dataset.strong and plan.get("multiscale"):
-                side = random.Random(42+step).choice(range(480,801,32))
+                side = random.Random(seed+step).choice(range(480,801,32))
                 if side != 640:
                     x = torch.nn.functional.interpolate(x, size=(side,side), mode="bilinear", align_corners=False)
             update = (j+1) % acc == 0

@@ -5,6 +5,33 @@ from statistics import median
 SIZES = {"BearTinyBackbone": 0, "BearSmallBackbone": 1, "BearLargeBackbone": 2}
 
 
+def uses_adaptive_schedule(plan):
+    # A resume reads the original rates, seed and schedule from recipe.json.
+    return plan.get("version") in ("2.6", "2.7")
+
+
+def default_batch(n, world, recipe):
+    """Choose after auditing the training split, before partitioning it."""
+    target = 128 if recipe == "coco" else 16 if n < 400 else 32 if n < 1500 else 64
+    if not 1 <= world <= n:
+        raise ValueError("Need at least one retained training image per GPU")
+    return max(1, min(target, n) // world) * world
+
+
+def accumulation(batch, world, recipe, large, override=None):
+    """Use the largest divisor within the per-device memory budget."""
+    if world < 1 or batch < 1 or batch % world:
+        raise ValueError("Global batch must be divisible by GPUs")
+    if override is not None:
+        if override < 1 or batch % (world * override):
+            raise ValueError("Global batch must be divisible by GPUs times accumulate")
+        return override
+    limit = (4 if large else 8) * (2 if recipe == "coco" else 1)
+    per_rank = batch // world
+    micro = max(i for i in range(1, min(per_rank, limit) + 1) if per_rank % i == 0)
+    return per_rank // micro
+
+
 def choose(data, backbone, batch, epochs=None, lr=None, patience=20, recipe="auto",
            domain="general", flipud=False):
     if backbone not in SIZES:
@@ -28,7 +55,7 @@ def choose(data, backbone, batch, epochs=None, lr=None, patience=20, recipe="aut
     if domain not in ("general", "defect"):
         raise ValueError("Unknown domain")
     if recipe in ("auto", "transfer", "coco"):
-        return plan26(size, n, batch, epochs, lr, patience, recipe == "coco",
+        return adaptive_plan(size, n, batch, epochs, lr, patience, recipe == "coco",
                       domain, flipud, side, negative)
     # T/S showed the largest augmentation-only gains on tiny or dense objects.
     if recipe == "auto25":
@@ -74,17 +101,14 @@ def choose(data, backbone, batch, epochs=None, lr=None, patience=20, recipe="aut
                 domain=domain, flipud=flipud, seed=42)
 
 
-def plan26(size, n, batch, epochs, lr, patience, coco, domain, flipud, side, negative):
+def adaptive_plan(size, n, batch, epochs, lr, patience, coco, domain, flipud, side, negative):
     steps = n // batch
     tiny, sparse = side < 32, negative > .5
-    ref = 128 if coco else (16, 16, 8)[size]
-    ratio = batch / ref
-    scale = math.sqrt(ratio) if ratio < 1 else ratio
-    backbone_scale = min(2., math.sqrt(ratio))
+    anchor = (1e-3, 5e-4, 4e-4)[size]
+    scale = math.sqrt(batch / 64) if lr is None else lr / anchor
+    peak = anchor * scale if lr is None else lr
+    rates = dict(head=peak, detector=peak, local=peak, vit=peak / 20)
     if coco:
-        head = detector = (1e-3, 5e-4, 4e-4)[size]
-        local = (2e-4, 5e-5, 2e-5)[size]
-        vit = (5e-5, 1e-5, 5e-6)[size]
         base = (132, 100, 60)[size]
         horizon = epochs or base
         flat = round(horizon * (64, 48, 29)[size] / base)
@@ -96,11 +120,6 @@ def plan26(size, n, batch, epochs, lr, patience, coco, domain, flipud, side, neg
         profile = 'coco'
     else:
         tier = sum(n >= threshold for threshold in (400, 1500, 5000, 20000))
-        head = (4e-4, 3e-4, 2e-4)[size] * (.8, 1., 1., 1.1, 1.2)[tier]
-        detector = (2.4e-4, 1.8e-4, 1.2e-4)[size] * (.7, .85, 1., 1.1, 1.2)[tier]
-        factor = (.5, .75, 1., 1., 1.)[tier]
-        local = (5.6e-5, 2.625e-5, 1.2e-5)[size] * factor
-        vit = (1.2e-5, 6e-6, 2.5e-6)[size] * factor
         horizon = min(epochs or 200, (90, 70, 50, 45, 40)[tier])
         flat, clean, start = round(.45*horizon), round(.85*horizon), 0
         warm, floor = min(2000, 3*steps), (.2, .25, .35, .4, .5)[tier]
@@ -114,15 +133,11 @@ def plan26(size, n, batch, epochs, lr, patience, coco, domain, flipud, side, neg
             profile, mosaic, mixup, zoom, photo, crop = 'general', .5, .15, (.6, 1.8), .5, .6
         if sparse:
             mosaic = mixup = 0.
-    if lr is not None:
-        scale = backbone_scale = lr / head
-    rates = dict(head=lr or head*scale, detector=detector*scale,
-                 local=local*backbone_scale, vit=vit*backbone_scale)
     if not all(math.isfinite(x) and x > 0 for x in rates.values()):
         raise ValueError("Invalid scaled learning rate")
-    return dict(recipe="coco" if coco else "transfer", version="2.6", size="TSL"[size],
-                train_images=n, batch=batch, steps=steps, reference_batch=ref,
-                lr_policy="manual" if lr else "split", lr_scale=scale, backbone_scale=backbone_scale,
+    return dict(recipe="coco" if coco else "transfer", version="2.7", size="TSL"[size],
+                train_images=n, batch=batch, steps=steps, reference_batch=64,
+                lr_policy="manual" if lr else "sqrt", lr_scale=scale, backbone_scale=scale,
                 epochs=horizon if coco else (epochs or 200), horizon=horizon,
                 flat_epochs=flat, clean_epoch=max(1, clean), strong_start=start,
                 warmup_steps=min(warm, horizon*steps//4), rates=rates, lr_floor=floor,
@@ -133,12 +148,12 @@ def plan26(size, n, batch, epochs, lr, patience, coco, domain, flipud, side, neg
                 profile=profile, mosaic=mosaic if n>=4 else 0., mixup=mixup if n>=2 else 0.,
                 copy_paste=(.1,.15,.2)[size] if coco and n>=2 else 0.,
                 zoom=zoom, photometric=photo, iou_crop=crop, multiscale=False,
-                domain=domain, flipud=flipud, seed=42, clean_lr_cap=floor)
+                domain=domain, flipud=flipud, seed=42 if coco else 46, clean_lr_cap=floor)
 
 
 def stage(plan, epoch, best_epoch, was_clean):
     """Zero-based epoch, one-based best_epoch. Never move back out of the clean stage."""
-    if plan.get('version') == '2.6':
+    if uses_adaptive_schedule(plan):
         clean = was_clean or epoch >= plan['clean_epoch']
         if plan['patience']:
             stale = epoch - best_epoch
@@ -153,7 +168,7 @@ def stage(plan, epoch, best_epoch, was_clean):
 
 def multiplier(plan, step, clean):
     warm = plan["warmup_steps"]
-    if plan.get("version") == "2.6":
+    if uses_adaptive_schedule(plan):
         if step < warm:
             return ((step+1)/warm)**2
         if clean:

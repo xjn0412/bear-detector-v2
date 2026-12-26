@@ -23,12 +23,12 @@ class TransferTests(unittest.TestCase):
     def test_tiny_and_sparse(self):
         plan = choose(sample(452, 17), "BearSmallBackbone", 16)
         self.assertEqual(plan["recipe"], "transfer")
-        self.assertAlmostEqual(plan["rates"]["head"], 3e-4)
+        self.assertAlmostEqual(plan["rates"]["head"], 2.5e-4)
         self.assertEqual(plan["mosaic"], 0)
         sparse = choose(sample(2000, 90, 200), "BearLargeBackbone", 8)
         self.assertEqual(sparse["recipe"], "transfer")
         self.assertEqual(sparse["mosaic"], 0)
-        self.assertAlmostEqual(sparse["rates"]["vit"], 2.5e-6)
+        self.assertAlmostEqual(sparse["rates"]["vit"], 4e-4 * math.sqrt(8/64) / 20)
 
     def test_schedule_and_override(self):
         a = choose(sample(200, 70), "BearTinyBackbone", 16)
@@ -40,7 +40,7 @@ class TransferTests(unittest.TestCase):
         c = choose(sample(3200, 70), "BearTinyBackbone", 16, epochs=10, lr=2e-4)
         self.assertEqual(c["epochs"], 10)
         for k, rate in b["rates"].items():
-            self.assertAlmostEqual(c["rates"][k], rate/2)
+            self.assertAlmostEqual(c["rates"][k], rate*.4)
 
     def test_global_batch_scales_all_groups(self):
         data = sample(1500, 70)
@@ -77,11 +77,11 @@ class TransferTests(unittest.TestCase):
         data = sample(1223, 70)
         for devices in ("0", "0,1,2,3"):
             args = ["train", "data=data.yaml", "device=" + devices, "batch=64"]
-            for extra, expected in [([], .0012), (["lr0=0.0002"], .0002)]:
+            for extra, expected in [([], .0005), (["lr0=0.0002"], .0002)]:
                 _, kw = parse(args + extra)
                 p = choose(data, "BearSmallBackbone", kw["batch"], lr=kw["lr"])
                 self.assertAlmostEqual(p["rates"]["head"], expected, places=12)
-                self.assertAlmostEqual(p["rates"]["vit"], 6e-6 * .75 * (2 if not extra else expected / .0003), places=12)
+                self.assertAlmostEqual(p["rates"]["vit"], expected / 20, places=12)
                 self.assertEqual(p["steps"], 19)
 
     def test_invalid_or_tiny_split(self):

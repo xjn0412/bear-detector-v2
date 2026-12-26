@@ -154,7 +154,7 @@ class BEAR:
         if backbone_init is not None and recipe != "coco":
             raise ValueError("backbone_init requires recipe=coco")
         if any(r not in ("auto", "transfer", "coco") for r in (choices or [recipe])) and (accumulate is not None or multiscale is not None):
-            raise ValueError("accumulate and multiscale require a v2.6 recipe")
+            raise ValueError("accumulate and multiscale require auto, transfer or coco")
         if batch is not None and devices and batch % len(devices):
             raise ValueError("Global batch must be divisible by the GPU count")
         out = _fresh(output or _next("runs/train"))

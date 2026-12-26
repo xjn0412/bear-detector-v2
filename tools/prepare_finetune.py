@@ -53,22 +53,16 @@ def main():
  d=config(a.config).yaml_cfg;d=copy.deepcopy(d)
  kind=d['DEIM']['backbone']
  large=kind=='BearLargeBackbone'
+ from transfer_recipe import choose, default_batch, accumulation, uses_adaptive_schedule
  if a.batch is None:
-  ref=128 if a.recipe=='coco' else (8 if large or a.recipe not in ('auto','transfer') else 16)
-  a.batch=max(1,min(ref,len(tr['images']))//a.world)*a.world
+  if a.recipe in ('auto','transfer','coco'):
+   a.batch=default_batch(len(tr['images']), a.world, a.recipe)
+  else:
+   a.batch=max(1,min(8,len(tr['images']))//a.world)*a.world
  if a.recipe!='legacy':
-  from transfer_recipe import choose
   plan=choose(tr,d['DEIM']['backbone'],a.batch,a.epochs,a.lr,a.patience,a.recipe,a.domain,a.flipud)
-  if plan.get('version')=='2.6':
-   # 'batch' is the effective batch after accumulation across all ranks.
-   per_rank=a.batch//a.world
-   auto_acc=1
-   if plan['recipe']=='coco':
-    max_micro=8 if large else 16
-    auto_acc=next((i for i in range(1,per_rank+1) if not per_rank%i and per_rank//i<=max_micro),1)
-   acc=auto_acc if a.accumulate is None else a.accumulate
-   if acc<1 or a.batch%(a.world*acc):
-    raise ValueError('Global batch must be divisible by GPUs times accumulate')
+  if uses_adaptive_schedule(plan):
+   acc=accumulation(a.batch, a.world, plan['recipe'], large, a.accumulate)
    plan.update(accumulate=acc,ignore_invalid=not a.strict_labels,missing='skip' if a.strict_labels else a.missing)
    if a.multiscale is not None:plan['multiscale']=a.multiscale
    if plan['copy_paste'] and not any(ann.get('segmentation') for ann in tr['annotations']):
