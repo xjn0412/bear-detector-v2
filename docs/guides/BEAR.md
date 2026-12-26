@@ -2,7 +2,7 @@
 
 [Models and installation](../../README.md) · [中文首页](../../README.zh-CN.md) · [T](../models/BEAR_V2_T.md) · [S](../models/BEAR_V2_S_CN33.md) · [L](../models/BEAR_V2_L_CONCAT.md)
 
-Use `bear --help` or `bear track --help` to list options. The CLI accepts both `key=value` and `--key value`. You can also run `python -m bear`. The three models use 640 × 640 for validation, inference and export. New v2.6 COCO and transfer runs also train at 640 × 640 by default. Set `multiscale=true` to vary the training resolution during strong augmentation. Training, prediction, tracking and export accept `imgsz=640` in either interface and reject other sizes.
+Use `bear --help` or `bear track --help` to list options. The CLI accepts both `key=value` and `--key value`. You can also run `python -m bear`. The three models use 640 × 640 for validation, inference and export. New v2.7 COCO and transfer runs also train at 640 × 640 by default. Set `multiscale=true` to vary the training resolution during strong augmentation. Training, prediction, tracking and export accept `imgsz=640` in either interface and reject other sizes.
 
 ## Select a checkpoint
 
@@ -84,7 +84,7 @@ names: [person, helmet]
 ```
 
 ```bash
-bear train model=bear2s.pt data=data.yaml recipe=auto batch=16 imgsz=640 device=0 output=runs/helmets
+bear train model=bear2s.pt data=data.yaml recipe=auto imgsz=640 device=0 output=runs/helmets
 bear predict model=runs/helmets/training/best.pth source=test.jpg
 bear export model=runs/helmets/training/best.pth format=onnx
 ```
@@ -96,7 +96,7 @@ For COCO-format data, set `data=/data/coco` with `train2017/`, `val2017/` and bo
 ```python
 from bear import BEAR
 
-best = BEAR("bear2t.pt").train(data="data.yaml", recipe="auto", batch=16, device="0,1")
+best = BEAR("bear2t.pt").train(data="data.yaml", recipe="auto", device="0,1")
 model = BEAR(best)
 model.predict("test.jpg", save=True)
 print(model.export(format="onnx"))
@@ -104,9 +104,9 @@ print(model.export(format="onnx"))
 
 Use `check=true` to prepare the dataset and test the selected GPUs. Use `limit=2` to run two epochs with the full learning-rate schedule. To compare recipes, omit `recipe` and use `recipes=transfer,auto25`. Python accepts the same comma-separated string or a list. The call returns the best revalidated checkpoint and writes `comparison.csv`.
 
-The [training guide](../getting-started/ADAPTIVE.md) lists the v2.6 defaults. For custom fine-tuning, `recipe=auto` selects `transfer` and stops after 20 epochs without a higher validation AP. The launcher resets the classification and denoising class parameters and starts fresh optimizer and EMA state. Previously published AP numbers come from earlier runs.
+The [training guide](../getting-started/ADAPTIVE.md) lists the v2.7 defaults. For custom fine-tuning, `recipe=auto` selects `transfer` and stops after 20 epochs without a higher validation AP. The launcher resets the classification and denoising class parameters and starts fresh optimizer and EMA state. Previously published AP numbers come from earlier runs.
 
-`batch` counts all images across GPUs and accumulation steps per optimizer update. It must be divisible by the number of GPUs times `accumulate`. Above the reference batch, the classifier and detector rates scale linearly. Both backbone rates scale with the square root of the batch ratio up to 2×. Use `lr0` or `lr` to set a peak classifier rate, `device=0,1` for two GPUs and `amp=false` for FP32. Adaptive training returns `training/best.pth` by validation AP. Resume from `training/last.pth`. Use `recipe=legacy` for the original trainer.
+`batch` counts all images across GPUs and accumulation steps per optimizer update. It must be divisible by the number of GPUs times `accumulate`. The head, detector and local CNN share a peak of 0.001 (T), 0.0005 (S) or 0.0004 (L) times √(batch / 64). ViT uses 1/20 of that peak. Transfer defaults to batches 16, 32 or 64 for fewer than 400, 400–1,499 or at least 1,500 training images respectively. COCO defaults to 128. Use `lr0` or `lr` to set the shared peak rate, `device=0,1` for two GPUs and `amp=false` for FP32. Adaptive training returns `training/best.pth` by validation AP. Resume from `training/last.pth`. Use `recipe=legacy` for the original trainer.
 
 ## FP16 weights and inference
 

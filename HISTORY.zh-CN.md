@@ -2,6 +2,10 @@
 
 [当前模型](README.zh-CN.md) · [English archive](HISTORY.md)
 
+## 2026-12-19 优化版迁移评测
+
+[上一版评测](validation/benchmarks/transfer-20261219-full/README.md)使用种子 42，T、S、L 的平均 mAP50–95 分别为 61.66、63.13、64.06。[12 月 26 日的评测](validation/benchmarks/transfer-20261226-sqrt/README.md)更改了训练种子、批量和学习率。
+
 ## 2026-12-19 初版迁移评测与 COCO 对比
 
 [初版迁移评测与 210 次训练记录](validation/benchmarks/transfer-20261219/README.md)仅供历史查询。[最新评测](README.zh-CN.md#实测对比)已将 BEAR v2 T、S、L 的全部 42 项成绩替换为优化后训练方案的实测结果。

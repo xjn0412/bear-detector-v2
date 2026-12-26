@@ -2,6 +2,10 @@
 
 [Current models](README.md) · [中文存档](HISTORY.zh-CN.md)
 
+## December 19, 2026 optimized transfer benchmark
+
+The [previous seed-42 benchmark](validation/benchmarks/transfer-20261219-full/README.md) measured mean mAP50–95 of 61.66, 63.13 and 64.06 for T, S and L. The [December 26 benchmark](validation/benchmarks/transfer-20261226-sqrt/README.md) changed training seed, effective batches and learning rates.
+
 ## December 19, 2026 original transfer benchmark and COCO comparison
 
 The [original comparison and all 210 scores](validation/benchmarks/transfer-20261219/README.md) are archived here. The [current benchmark](README.md#benchmarks) replaces all 42 earlier BEAR results with runs using the optimized recipe.
