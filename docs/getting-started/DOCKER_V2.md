@@ -39,6 +39,13 @@ docker run --rm --gpus all -v "$PWD:/workspace" "$IMAGE" \
 
 Keep the dataset YAML and its referenced paths accessible inside the mount. The image resolves the bundled models from `/opt/bear/weights`. A file in the working directory named `bear2t.pt`, `bear2s.pt` or `bear2l.pt` takes precedence and must pass the official checksum check.
 
+To pin the [v2.7.0 build](https://github.com/xjn0412/bear-detector-v2/actions/runs/51970050374), use the matching manifest digest below. Both tags were built from [the same source commit](https://github.com/xjn0412/bear-detector-v2/commit/6e056f2fd5ce792280611709ff2fa57b62cefbd0).
+
+| CUDA | Image by digest |
+|---|---|
+| 12.8 | `ghcr.io/xjn0412/bear-detector-v2@sha256:9536851651b002bd58beb1bd2121e316d3a510c14eca91f38c64cb9201c20ac8` |
+| 13.0 | `ghcr.io/xjn0412/bear-detector-v2@sha256:c4acad499b09d59c0f1db6a21b7aad6cedcaf926b551d44bd5012fd5c15ad7a8` |
+
 To reproduce the earlier [v2.6.1 build](https://github.com/xjn0412/bear-detector-v2/actions/runs/51527096796), use its digest as the image name.
 
 | CUDA | Image by digest |
