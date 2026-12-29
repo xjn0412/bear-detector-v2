@@ -6,16 +6,16 @@ The Linux x86-64 image includes the T, S and L FP16 checkpoints in `/opt/bear/we
 
 ## Custom fine-tuning
 
-See [adaptive training](ADAPTIVE.md) for the v2.7.1 transfer and COCO recipes, dataset mounts, learning rates and checkpoint selection. Both recipes skip invalid samples in training and validation by default. Set `ignore_invalid=false` to stop on the first error.
+See [adaptive training](ADAPTIVE.md) for the v2.7.2 transfer and COCO recipes, dataset mounts, learning rates and checkpoint selection. Both recipes skip invalid samples in training and validation by default. Set `ignore_invalid=false` to stop on the first error.
 
 ## Pull and predict
 
-Version 2.7.1 uses square-root scaling up to and including global batch 64 and linear scaling above 64 for transfer and COCO. Validation still reports precision and recall at maximum mean F1. Resumed runs keep their saved training settings. See the [metric definitions](ADAPTIVE.md#precision-and-recall-at-maximum-mean-f1).
+Version 2.7.2 uses square-root scaling up to and including global batch 64 and linear scaling above 64 for transfer and COCO. Validation still reports precision and recall at maximum mean F1. Resumed runs keep their saved training settings. See the [metric definitions](ADAPTIVE.md#precision-and-recall-at-maximum-mean-f1).
 
-Use `v2.7.1` for CUDA 13 or `v2.7.1-cu128` for CUDA 12.8. Both support adaptive training with T, S or L. Omit `lr0` and `lr` for automatic scaling by parameter group and effective batch size. The earlier `cu130` and `latest` images bundle T and S only. No weight download or mount is required after pulling the image.
+Use `v2.7.2` for CUDA 13 or `v2.7.2-cu128` for CUDA 12.8. Both support adaptive training with T, S or L. Omit `lr0` and `lr` for automatic scaling by parameter group and effective batch size. The earlier `cu130` and `latest` images bundle T and S only. No weight download or mount is required after pulling the image.
 
 ```bash
-IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.7.1
+IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.7.2
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
   bear predict model=bear2l.pt source=/opt/bear/assets/bear-input.jpg half=true
@@ -65,18 +65,18 @@ To reproduce the previous [v2.6.0 build](https://github.com/xjn0412/bear-detecto
 Run from a directory that contains `data.yaml`, the images and the labels. This example uses four local GPUs. It keeps logs and weights under the host user’s ownership.
 
 ```bash
-IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.7.1-cu128
+IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.7.2-cu128
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all --shm-size=16g \
   --user "$(id -u):$(id -g)" -v "$PWD:/workspace" "$IMAGE" \
   bear train model=bear2s.pt data=data.yaml device=0,1,2,3 batch=48 recipe=transfer ignore_invalid=true check=true
 ```
 
-Remove `check=true` to start training. The check prepares a fresh run and tests an NCCL reduction across the selected GPUs. The launcher uses IPv4 loopback within the container. No host networking or Docker socket mount is required. Increase `accumulate` to reduce memory use while keeping the effective batch fixed. For example, `batch=48 accumulate=2` on four GPUs gives each GPU six images per forward pass.
+Remove `check=true` to start training. The check prepares a fresh run and tests an NCCL reduction across the selected GPUs. The launcher uses IPv4 loopback within the container. No host networking or Docker socket mount is required. Leave `accumulate` unset for a [startup GPU memory probe](ADAPTIVE.md#physical-batch). A manual value skips the probe and fixes the split while keeping the effective batch unchanged. For example, `batch=48 accumulate=2` on four GPUs gives each GPU six images per forward pass.
 
 ## Build from source
 
-From the project root, use Python 3.10+ and Docker BuildKit. The build below uses the same features as the published v2.7.1 image.
+From the project root, use Python 3.10+ and Docker BuildKit. The build below uses the same features as the published v2.7.2 image.
 
 ```bash
 python3 -m bear download model=bear2t.pt output=weights/release

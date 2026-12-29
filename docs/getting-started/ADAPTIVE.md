@@ -27,7 +27,7 @@ names: [scratch, dent]
 Use a fresh output name. The source build downloads the COCO checkpoints on first use. The release image includes them. Pull the image once before training offline.
 
 ```bash
-IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.7.1
+IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.7.2
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all --shm-size=8g -v "$PWD:/workspace" "$IMAGE" \
   bear train model=bear2s.pt data=data.yaml device=0 recipe=auto ignore_invalid=true output=runs/parts
@@ -132,7 +132,17 @@ COCO uses up to 2,000 warmup updates, a 50% learning-rate floor and two exponent
 
 ## Batch size and optimization
 
-`batch` is the number of images per optimizer update. It must be divisible by the GPU count times `accumulate` and cannot exceed the retained training count. A partial batch is dropped after each reshuffle. Automatic batch selection rounds down to fit the training split and GPU count, with at least one image per GPU. By default BEAR chooses the largest per-GPU microbatch that divides the per-rank batch and fits the recipe limit. Transfer limits are 8 for T/S and 4 for L. COCO limits are 16 for T/S and 8 for L. Set `accumulate` to override this choice. On eight GPUs, L uses 8 × 8 × 2 = 128 images per update.
+`batch` is the number of images per optimizer update. It must be divisible by the GPU count times `accumulate` and cannot exceed the retained training count. A partial batch is dropped after each reshuffle. Automatic batch selection rounds down to fit the training split and GPU count, with at least one image per GPU.
+
+### Physical batch
+
+For `auto`, `transfer` and `coco`, leave `accumulate` unset. Each worker probes its own free GPU memory before initializing DDP. It runs the loaded network, loss and backward pass with synthetic images, a labeled example at the 95th percentile by box count, and the training precision. The probe uses 640 pixels, or 800 when multiscale is enabled. It restores model buffers and random generator states and makes no optimizer updates. The preparation-only `check=true` command skips the probe.
+
+The search tests divisors of the global batch divided by GPU count, assuming larger batches need more memory. It checks peak reserved memory against free memory after loading the model and EMA. It allows for AdamW moments, gradient accumulation, DDP buckets and an extra 10% of free memory or 1 GiB, whichever is greater. A CUDA out-of-memory error rejects that candidate. If even one image fails on any GPU, training stops with the global batch unchanged.
+
+All GPUs use the smallest reported capacity. At global batch 64, two GPUs reporting 32 and 16 use 16 images each and two accumulation steps. The global batch, learning-rate schedule and optimizer steps per epoch stay fixed. The final `recipe.json` records `batch_mode`, `micro_batch`, `world_size`, `accumulate` and, for automatic runs, `gpu_batch_limits`. Automatic runs probe again on resume. Older saved plans retain their accumulation settings.
+
+Memory pressure can change after startup, especially with concurrent jobs or unusually dense labels. To set a smaller physical batch manually, specify an exact accumulation count. This skips the probe.
 
 ```bash
 bear train model=bear2s.pt data=data.yaml device=0,1,2,3 batch=48 accumulate=2

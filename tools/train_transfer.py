@@ -184,8 +184,6 @@ def train(root, precision, resume, limit=None, every=10):
     rank = int(os.environ.get("LOCAL_RANK", 0))
     torch.cuda.set_device(rank)
     device = torch.device("cuda", rank)
-    if world > 1:
-        dist.init_process_group(backend="nccl")
     cv2.setNumThreads(1)
     seed = plan.get("seed", 42)
     torch.manual_seed(seed)
@@ -204,9 +202,6 @@ def train(root, precision, resume, limit=None, every=10):
     opt = optimizer(model, plan)
     amp = precision != "fp32" and torch.cuda.is_bf16_supported()
     net = Forward(model, amp)
-    if world > 1:
-        net = torch.nn.parallel.DistributedDataParallel(net, device_ids=[rank],
-                                                        find_unused_parameters=True)
     live = {}
     if plan["ema_window"]:
         live.update({k: p for k, p in model.named_parameters() if p.requires_grad})
@@ -224,12 +219,44 @@ def train(root, precision, resume, limit=None, every=10):
         best, best_epoch, start, clean = ck["best"], ck["best_epoch"], ck["last_epoch"]+1, ck["clean"]
     del ck
     batch = plan["batch"]
+    auto = plan.get("batch_mode") == "auto"
+    if batch < world or batch % world:
+        raise ValueError("Global batch must be divisible by the GPU count")
+    folder = cfg.yaml_cfg["train_dataloader"]["dataset"]["img_folder"]
+    train_set = Split(root, folder, plan, True)
+    if auto:
+        # DEIM loss contains collectives. A rank-local probe OOM must never
+        # strand a peer inside an all_reduce or a DDP backward.
+        from physical_batch import probe, apply_limits
+        capacity = probe(net, criterion, opt, train_set, plan, device, world, start)
+    if world > 1:
+        dist.init_process_group(backend="nccl")
+    if auto:
+        limits = [capacity]
+        if world > 1:
+            local = torch.tensor([capacity], device=device, dtype=torch.int64)
+            gathered = [torch.empty_like(local) for _ in range(world)]
+            dist.all_gather(gathered, local)
+            limits = [t.item() for t in gathered]
+        apply_limits(plan, limits)
+        if rank == 0:
+            print(f"Safe images per GPU {limits} | using {plan['micro_batch']} on all ranks",
+                  flush=True)
     acc = plan.get("accumulate", 1)
-    if batch % (world*acc):
-        raise ValueError("Global batch must divide evenly across GPUs")
+    if not acc or acc < 1 or batch % (world*acc):
+        raise ValueError("Global batch must be divisible by GPUs times accumulate")
+    if world > 1:
+        net = torch.nn.parallel.DistributedDataParallel(net, device_ids=[rank],
+                                                        find_unused_parameters=True)
+    if rank == 0 and "batch_mode" in plan:
+        plan.update(micro_batch=batch//(world*acc), world_size=world)
+        tmp = root / "recipe.json.tmp"
+        tmp.write_text(json.dumps(plan, indent=2))
+        tmp.replace(root / "recipe.json")
+
     def loader(split, size):
         folder = cfg.yaml_cfg[split+"_dataloader"]["dataset"]["img_folder"]
-        dataset = Split(root, folder, plan, split == "train")
+        dataset = train_set if split == "train" else Split(root, folder, plan, False)
         return DataLoader(dataset, batch_size=size, num_workers=2, collate_fn=collate,
                           pin_memory=True, drop_last=split == "train", sampler=order if split == "train" else None)
     order = []
@@ -241,7 +268,7 @@ def train(root, precision, resume, limit=None, every=10):
     monitor.setup(plan, rank, world, device, out, tr, val if rank == 0 else None, start)
     if rank == 0:
         print(f"Recipe {plan['recipe']} | EMA window {plan['ema_window']} | global batch {batch} "
-              f"| {batch//(world*acc)} images/GPU x {acc} | {plan['steps']} steps", flush=True)
+              f"| {batch//(world*acc)} images/GPU x {world} GPU(s) x {acc} accumulation | {plan['steps']} steps", flush=True)
     for epoch in range(start, monitor.limit):
         if plan["patience"] and epoch-best_epoch >= plan["patience"]:
             break

@@ -19,17 +19,15 @@ def default_batch(n, world, recipe):
 
 
 def accumulation(batch, world, recipe, large, override=None):
-    """Use the largest divisor within the per-device memory budget."""
+    """Validate a manual override or defer automatic partitioning to CUDA startup."""
     if world < 1 or batch < 1 or batch % world:
         raise ValueError("Global batch must be divisible by GPUs")
     if override is not None:
         if override < 1 or batch % (world * override):
             raise ValueError("Global batch must be divisible by GPUs times accumulate")
         return override
-    limit = (4 if large else 8) * (2 if recipe == "coco" else 1)
-    per_rank = batch // world
-    micro = max(i for i in range(1, min(per_rank, limit) + 1) if per_rank % i == 0)
-    return per_rank // micro
+    # Only the training worker has the actual model, device and free memory.
+    return None
 
 
 def choose(data, backbone, batch, epochs=None, lr=None, patience=20, recipe="auto",

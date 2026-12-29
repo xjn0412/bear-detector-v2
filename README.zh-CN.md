@@ -10,7 +10,7 @@
 
 BEAR v2 支持目标检测、视频跟踪、微调和模型导出。三款模型均使用 640 × 640 输入。选择 **T** 可获得最高的 BEAR 吞吐量，**S** 在速度与精度之间折中，**L** 的 COCO 精度最高。
 
-**[v2.7.1 Docker 镜像](#docker)** · CUDA 12.8 和 13.0 版本均内置三款模型权重。[训练指南](docs/getting-started/ADAPTIVE.md)介绍了自定义数据集微调、COCO 训练和无效样本处理。[XVue CUDA 12.4](xvue/README.md) 使用独立的离线镜像。
+**[v2.7.2 Docker 镜像](#docker)** · CUDA 12.8 和 13.0 版本均内置三款模型权重。[训练指南](docs/getting-started/ADAPTIVE.md)介绍了自定义数据集微调、COCO 训练和无效样本处理。[XVue CUDA 12.4](xvue/README.md) 使用独立的离线镜像。
 
 ## 模型
 
@@ -189,19 +189,19 @@ CNN 提取局部细节，视觉 Transformer（ViT）提供三个深度的特征�
 
 ## Docker
 
-请根据主机的 NVIDIA 驱动选择兼容的 BEAR v2.7.1 镜像。
+请根据主机的 NVIDIA 驱动选择兼容的 BEAR v2.7.2 镜像。
 
 | CUDA | PyTorch | torchvision | 拉取命令 |
 |---|---|---|---|
-| 12.8 | 2.11.0 | 0.26.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.7.1-cu128` |
-| 13.0 | 2.12.0 | 0.27.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.7.1` |
+| 12.8 | 2.11.0 | 0.26.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.7.2-cu128` |
+| 13.0 | 2.12.0 | 0.27.0 | `docker pull ghcr.io/xjn0412/bear-detector-v2:v2.7.2` |
 
 两个镜像都在 `/opt/bear/weights` 中内置了 T、S、L 三款 FP16 权重，无需另行下载或挂载。两个版本均支持微调、内置跟踪器和 ONNX 导出。
 
-以下示例默认使用 CUDA 13。如需使用 CUDA 12.8，将 `TAG` 改为 `v2.7.1-cu128`。示例使用 NVIDIA GPU 离线推理，结果保存在当前目录下的 `runs/predict/`。
+以下示例默认使用 CUDA 13。如需使用 CUDA 12.8，将 `TAG` 改为 `v2.7.2-cu128`。示例使用 NVIDIA GPU 离线推理，结果保存在当前目录下的 `runs/predict/`。
 
 ```bash
-TAG=v2.7.1
+TAG=v2.7.2
 IMAGE="ghcr.io/xjn0412/bear-detector-v2:$TAG"
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all -v "$PWD:/workspace" "$IMAGE" \
@@ -212,9 +212,11 @@ COCO 和自定义数据集训练均**默认固定为 640 × 640**。如需在强
 
 验证时，在 IoU 0.50 下选择使各类别平均 F1 最高的统一置信度阈值，并报告对应的精确率与召回率。`training/summary.json` 中的 `f1` 和 `confidence` 分别记录平均 F1 和所选阈值。最佳权重仍按 mAP50–95 选择。
 
-默认使用 `recipe=auto`（等同于 `recipe=transfer`）微调自定义数据集，连续 20 轮验证 AP 未提升时早停。使用 `recipe=coco` 仅加载骨干网络权重，重新初始化其余检测模块。使用 `recipe=auto25` 可沿用上一版的自动配方选择逻辑。v2.7.1 的两种方案均以 T、S、L 的 0.001、0.0005、0.0004 为基准，全局批量不超过 64 时乘以 √(batch / 64)，超过 64 时乘以 batch / 64。ViT 使用该值的 1/20。已发布的 COCO 权重保持不变。
+默认使用 `recipe=auto`（等同于 `recipe=transfer`）微调自定义数据集，连续 20 轮验证 AP 未提升时早停。使用 `recipe=coco` 仅加载骨干网络权重，重新初始化其余检测模块。使用 `recipe=auto25` 可沿用上一版的自动配方选择逻辑。v2.7.2 的两种方案均以 T、S、L 的 0.001、0.0005、0.0004 为基准，全局批量不超过 64 时乘以 √(batch / 64)，超过 64 时乘以 batch / 64。ViT 使用该值的 1/20。已发布的 COCO 权重保持不变。
 
 默认启用 `ignore_invalid=true`。训练集和验证集中的无效样本会整张跳过，并记录原因。添加 `check=true` 可在训练前检查数据与 GPU 通信。使用 `ignore_invalid=false` 遇错即停。`batch` 为所有 GPU 完成一次梯度累积后参与参数更新的总图像数。省略 `lr0` 和 `lr` 即可自动调整学习率。
+
+使用 `auto`、`transfer` 或 `coco` 时，省略 `accumulate` 即可在训练启动时按每张 GPU 的可用显存试跑。BEAR 保持全局批量不变，在预留显存的前提下选择所有卡都能容纳的最大可整除批量。例如 `batch=64` 使用两张卡，每卡能处理 16 张时，累积 2 次后更新权重。手动指定 `accumulate` 可跳过试跑。[查看显存试跑说明](docs/getting-started/ADAPTIVE.md#physical-batch)。
 
 [自定义数据集自动微调](docs/getting-started/ADAPTIVE.md) · [CPU 推理、挂载数据集与可选的 TensorRT 和 Ultralytics 跟踪器](docs/getting-started/DOCKER_V2.md)
 

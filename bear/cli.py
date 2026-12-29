@@ -57,7 +57,7 @@ def parse(argv):
             p.add_argument("--lr", "--lr0", type=float, help="Set the peak LR directly. Auto, transfer and COCO use sqrt scaling through global batch 64 and linear scaling above 64. ViT uses 1/20.")
             p.add_argument("--amp", type=boolean, default=True)
             p.add_argument("--ignore-invalid", type=boolean, default=True, help="Audit and skip invalid YOLO or COCO samples")
-            p.add_argument("--accumulate", type=int, help="Microbatches per optimizer update")
+            p.add_argument("--accumulate", type=int, help="Override automatic GPU memory probing with a fixed number of microbatches per optimizer update")
             p.add_argument("--multiscale", type=boolean, help="Default off (640 x 640). Enable 480-800 training during strong augmentation. Validation stays at 640.")
             p.add_argument("--backbone-init", help="Optional BEAR backbone state dict for recipe=coco")
             p.add_argument("--strict-labels", type=boolean, default=False, help="Fail on invalid or missing YOLO labels")

@@ -63,7 +63,8 @@ def main():
   plan=choose(tr,d['DEIM']['backbone'],a.batch,a.epochs,a.lr,a.patience,a.recipe,a.domain,a.flipud)
   if uses_adaptive_schedule(plan):
    acc=accumulation(a.batch, a.world, plan['recipe'], large, a.accumulate)
-   plan.update(accumulate=acc,ignore_invalid=not a.strict_labels,missing='skip' if a.strict_labels else a.missing)
+   plan.update(batch_mode='auto' if acc is None else 'manual',accumulate=acc,
+               ignore_invalid=not a.strict_labels,missing='skip' if a.strict_labels else a.missing)
    if a.multiscale is not None:plan['multiscale']=a.multiscale
    if plan['copy_paste'] and not any(ann.get('segmentation') for ann in tr['annotations']):
     plan['copy_paste']=0.

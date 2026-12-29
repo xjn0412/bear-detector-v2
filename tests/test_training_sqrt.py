@@ -21,10 +21,9 @@ class BatchScalingRecipe(unittest.TestCase):
                 self.assertEqual(default_batch(n, 1, name), batch)
         self.assertEqual(default_batch(1500, 4, "coco"), 128)
         self.assertEqual(default_batch(399, 3, "auto"), 15)
-        self.assertEqual(accumulation(32, 1, "transfer", False), 4)
-        self.assertEqual(accumulation(64, 1, "transfer", True), 16)
-        self.assertEqual(accumulation(128, 4, "coco", False), 2)
-        self.assertEqual(accumulation(128, 4, "coco", True), 4)
+        for large in (True, False):
+            for recipe in ("transfer", "coco"):
+                self.assertIsNone(accumulation(128, 4, recipe, large))
         self.assertEqual(accumulation(64, 4, "transfer", True, 8), 8)
         for world, override in [(3, None), (4, 0), (4, 3)]:
             with self.assertRaises(ValueError):
