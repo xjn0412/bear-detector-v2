@@ -84,6 +84,18 @@ class TransferTests(unittest.TestCase):
                 self.assertAlmostEqual(p["rates"]["vit"], expected / 20, places=12)
                 self.assertEqual(p["steps"], 19)
 
+    def test_large_effective_batch_cli(self):
+        data = sample(1024, 70)
+        for devices, accumulate in (("0", 32), ("0,1,2,3", 8)):
+            args = ["train", "data=data.yaml", "device=" + devices, "batch=256",
+                    f"accumulate={accumulate}"]
+            for option, expected in [([], .002), (["lr0=.0003"], .0003), (["lr=.0003"], .0003)]:
+                _, kw = parse(args + option)
+                plan = choose(data, "BearSmallBackbone", kw["batch"], lr=kw["lr"])
+                self.assertEqual(plan["rates"]["head"], expected)
+                self.assertEqual(plan["rates"]["vit"], expected / 20)
+                self.assertEqual(plan["steps"], 4)
+
     def test_invalid_or_tiny_split(self):
         self.assertEqual(choose(sample(2, 60), "BearTinyBackbone", 2)["mosaic"], 0)
         for kwargs in [dict(lr=math.nan), dict(patience=0), dict(epochs=0)]:

@@ -105,7 +105,13 @@ def adaptive_plan(size, n, batch, epochs, lr, patience, coco, domain, flipud, si
     steps = n // batch
     tiny, sparse = side < 32, negative > .5
     anchor = (1e-3, 5e-4, 4e-4)[size]
-    scale = math.sqrt(batch / 64) if lr is None else lr / anchor
+    reference_batch = 64
+    if lr is not None:
+        policy, scale = "manual", lr / anchor
+    elif batch > reference_batch:
+        policy, scale = "linear", batch / reference_batch
+    else:
+        policy, scale = "sqrt", math.sqrt(batch / reference_batch)
     peak = anchor * scale if lr is None else lr
     rates = dict(head=peak, detector=peak, local=peak, vit=peak / 20)
     if coco:
@@ -136,8 +142,8 @@ def adaptive_plan(size, n, batch, epochs, lr, patience, coco, domain, flipud, si
     if not all(math.isfinite(x) and x > 0 for x in rates.values()):
         raise ValueError("Invalid scaled learning rate")
     return dict(recipe="coco" if coco else "transfer", version="2.7", size="TSL"[size],
-                train_images=n, batch=batch, steps=steps, reference_batch=64,
-                lr_policy="manual" if lr else "sqrt", lr_scale=scale, backbone_scale=scale,
+                train_images=n, batch=batch, steps=steps, reference_batch=reference_batch,
+                lr_policy=policy, lr_scale=scale, backbone_scale=scale,
                 epochs=horizon if coco else (epochs or 200), horizon=horizon,
                 flat_epochs=flat, clean_epoch=max(1, clean), strong_start=start,
                 warmup_steps=min(warm, horizon*steps//4), rates=rates, lr_floor=floor,

@@ -54,7 +54,7 @@ def parse(argv):
             p.add_argument("--domain", choices=("general", "defect"), default="general")
             p.add_argument("--flipud", type=boolean, default=False, help="Allow vertical flips for orientation-invariant data")
             p.add_argument("--batch", type=int, help="Effective global batch. Defaults to 16/32/64 by training count or 128 for COCO")
-            p.add_argument("--lr", "--lr0", type=float, help="Override square-root scaling with a peak LR for head, detector and CNN. ViT uses 1/20.")
+            p.add_argument("--lr", "--lr0", type=float, help="Set the peak LR directly. Auto, transfer and COCO use sqrt scaling through global batch 64 and linear scaling above 64. ViT uses 1/20.")
             p.add_argument("--amp", type=boolean, default=True)
             p.add_argument("--ignore-invalid", type=boolean, default=True, help="Audit and skip invalid YOLO or COCO samples")
             p.add_argument("--accumulate", type=int, help="Microbatches per optimizer update")

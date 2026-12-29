@@ -27,7 +27,7 @@ names: [scratch, dent]
 Use a fresh output name. The source build downloads the COCO checkpoints on first use. The release image includes them. Pull the image once before training offline.
 
 ```bash
-IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.7.0
+IMAGE=ghcr.io/xjn0412/bear-detector-v2:v2.7.1
 docker pull "$IMAGE"
 docker run --rm --network none --gpus all --shm-size=8g -v "$PWD:/workspace" "$IMAGE" \
   bear train model=bear2s.pt data=data.yaml device=0 recipe=auto ignore_invalid=true output=runs/parts
@@ -84,14 +84,16 @@ After the data audit, the number of retained training images determines the defa
 
 ## Peak learning rates for transfer and COCO
 
-The classifier, detector and local CNN share the same peak. Both recipes use **peak = anchor × √(effective batch / 64)**. The ViT uses **peak / 20**. Doubling the effective batch multiplies all four rates by √2. The table rounds for display.
+The classifier, detector and local CNN share the same peak. For effective batch B ≤ 64, both recipes use **peak = anchor × √(B / 64)**. For B > 64, they use **peak = anchor × B / 64**. The ViT uses **peak / 20**. The `lr_policy` field in `recipe.json` records `sqrt`, `linear` or `manual`. The table rounds for display.
 
 | Effective batch | T | S | L |
 |---|---:|---:|---:|
 | 16 | 0.00050000 | 0.00025000 | 0.00020000 |
 | 32 | 0.00070711 | 0.00035355 | 0.00028284 |
 | 64 (anchor) | 0.00100000 | 0.00050000 | 0.00040000 |
-| 128 (COCO default) | 0.00141421 | 0.00070711 | 0.00056569 |
+| 96 | 0.00150000 | 0.00075000 | 0.00060000 |
+| 128 (COCO default) | 0.00200000 | 0.00100000 | 0.00080000 |
+| 256 | 0.00400000 | 0.00200000 | 0.00160000 |
 
 An explicit `lr0` or `lr` supplies the final peak directly. The ViT ratio still applies. Inspect `recipe.json` for the full-precision rates, effective batch, accumulation and training seed. A resumed run uses its saved plan.
 
